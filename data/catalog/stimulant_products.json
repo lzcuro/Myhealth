@@ -1,11 +1,1087 @@
 {
-  "catalog_version": "0.2.0",
-  "updated": "2026-10-15",
+  "catalog_version": "0.5.1",
+  "updated": "2026-11-10",
   "spec_section": "6.2",
-  "decision": "docs/decisions/2026-10-15-spec-over-proposal.md",
+  "decision": "docs/decisions/2026-10-28-diet-score-and-sdk-nutrition.md",
   "match_policy": "exact_match_only",
   "unmatched": "unknown",
   "alias_policy": "catalog_aliases_only",
-  "description": "각성 성분 제품 카탈로그. 브랜드+제품명+용량이 일치할 때만 verified다. 등록된 aliases만 별칭으로 쓴다. 범주 평균이나 근사치로 함량을 채우지 않는다.",
-  "products": []
+  "description": "각성 성분 제품 카탈로그. 함량은 verification.status가 verified인 제품만 쓴다. 삼성 헬스 식품명은 match_titles에 사용자가 확인해 등록한 것만 정확히 일치시킨다. 범주 평균이나 근사치로 함량을 채우지 않는다. 2026-11-10: 공식 메뉴·제조사 표기·제품 영양표시로 확인된 제품만 추가(레드불·박카스·스타벅스·메가·이디야·핫식스·펩시 제로).",
+  "candidate_policy": "식품명에 candidate_keywords가 들어 있으면 각성 성분 후보다. 후보가 match_titles와 정확히 일치하지 않으면 unknown이다. 후보가 아닌 식품은 각성 성분 판정에서 제외한다.",
+  "match_title_policy": "match_titles 항목 하나는 '삼성 헬스 식품명 기록 1건 = 이 제품 servings_per_logged_item회'라는 사용자 확인이다. 브랜드만 같으면 후보 제품으로 제안만 하고 함량을 쓰지 않는다.",
+  "candidate_keywords": [
+    "커피",
+    "아메리카노",
+    "라떼",
+    "카푸치노",
+    "에스프레소",
+    "콜드브루",
+    "모카",
+    "마키아토",
+    "바닐라빈",
+    "에너지",
+    "몬스터",
+    "레드불",
+    "핫식스",
+    "더킹",
+    "박카스",
+    "타우린",
+    "카페인",
+    "콜라",
+    "펩시",
+    "녹차",
+    "홍차",
+    "말차",
+    "밀크티",
+    "아이스티",
+    "얼그레이",
+    "보이차",
+    "coffee",
+    "latte",
+    "espresso",
+    "energy",
+    "monster",
+    "red bull",
+    "cola",
+    "tea",
+    "글로우",
+    "슈가프리",
+    "메가리카노"
+  ],
+  "brand_aliases": {
+    "몬스터": [
+      "몬스터",
+      "몬스터에너지",
+      "monster"
+    ],
+    "핫식스": [
+      "핫식스",
+      "롯데칠성",
+      "hot6"
+    ],
+    "스타벅스": [
+      "스타벅스",
+      "starbucks"
+    ],
+    "메가MGC커피": [
+      "메가MGC커피",
+      "메가커피",
+      "메가엠지씨커피"
+    ],
+    "우지커피": [
+      "우지커피",
+      "oozycoffee",
+      "oozy coffee"
+    ],
+    "컴포즈커피": [
+      "컴포즈커피",
+      "컴포즈"
+    ],
+    "레드불": [
+      "레드불",
+      "redbull",
+      "red bull"
+    ],
+    "박카스": [
+      "박카스",
+      "bacchus"
+    ],
+    "이디야": [
+      "이디야",
+      "ediya",
+      "이디야커피"
+    ],
+    "펩시": [
+      "펩시",
+      "pepsi",
+      "펩시콜라"
+    ]
+  },
+  "products": [
+    {
+      "catalog_id": "stim-monster-original-473",
+      "category": "energy_drink",
+      "brand": "몬스터",
+      "product_name": "오리지널",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 473,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 100,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "공식 홈페이지",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-monster-zero-sugar-473",
+      "category": "energy_drink",
+      "brand": "몬스터",
+      "product_name": "제로 슈거",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 473,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 100,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "공식 홈페이지",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": [
+        {
+          "title": "몬스터 에너지 제로 슈거(몬스터)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-10-28",
+          "note": "사용자 확인: 몬스터 캔 용량은 제품 간 비슷하다. 기록 1건 = 473 ml 1캔."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-monster-ultra-473",
+      "category": "energy_drink",
+      "brand": "몬스터",
+      "product_name": "울트라",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 473,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 100,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "공식 홈페이지",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-monster-ultra-citra-473",
+      "category": "energy_drink",
+      "brand": "몬스터",
+      "product_name": "울트라 시트라",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 473,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 100,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "공식 홈페이지",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-monster-mango-loco-473",
+      "category": "energy_drink",
+      "brand": "몬스터",
+      "product_name": "망고 로코",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 473,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 100,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "공식 홈페이지",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-hot6-the-king-icepeach-zero-355",
+      "category": "energy_drink",
+      "brand": "핫식스",
+      "product_name": "더킹 아이스피치 제로",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 355,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 100,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_document",
+        "source_note": "롯데칠성음료 공식 자료",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-hot6-the-king-zero-355",
+      "category": "energy_drink",
+      "brand": "핫식스",
+      "product_name": "더킹 제로",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 355,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 100,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "user_confirmed",
+        "source_note": "사용자 확인 (2026-10-28): 더킹 아이스피치 제로와 다른 제품. 더킹 시리즈는 355 ml / 카페인 100 mg로 같다.",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": [
+        {
+          "title": "더킹 제로(핫식스)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-hot6-the-king-pineburst-355",
+      "category": "energy_drink",
+      "brand": "핫식스",
+      "product_name": "더킹 파인버스트",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 355,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 100,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_document",
+        "source_note": "롯데칠성음료 공식 자료. 더킹 시리즈는 355 ml / 100 mg로 같다는 사용자 확인(2026-10-28)으로 '100 mg*' 주석을 해소.",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": [
+        {
+          "title": "핫식스 더킹 파인버스트(핫식스)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-hot6-original-250",
+      "category": "energy_drink",
+      "brand": "핫식스",
+      "product_name": "오리지널",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 250,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 60,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "product_label",
+        "source_note": "롯데칠성음료 핫식스 250 ml 제품 영양표시(카페인 60 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "핫식스 오리지널(핫식스)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-hot6-glow-apple-pomelo-355",
+      "category": "energy_drink",
+      "brand": "핫식스",
+      "product_name": "글로우 애플&포멜로",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 355,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 80,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_document",
+        "source_note": "롯데칠성음료 출시 자료·제품 표기: 355 ml, 그린커피빈 유래 카페인 80 mg. 기존 stim-hot6-glow(용량 미확인)를 대체.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-hot6-glow-peach-apricot-355",
+      "category": "energy_drink",
+      "brand": "핫식스",
+      "product_name": "글로우 복숭아&살구",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 355,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 80,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_document",
+        "source_note": "롯데칠성음료 출시 자료·제품 표기: 355 ml, 그린커피빈 유래 카페인 80 mg.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-starbucks-americano-tall-355",
+      "category": "coffee",
+      "brand": "스타벅스",
+      "product_name": "카페 아메리카노 Tall",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 355,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 150,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "공식 메뉴",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": [
+        {
+          "title": "카페 아메리카노 Tall(스타벅스)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-starbucks-blonde-americano-tall-355",
+      "category": "coffee",
+      "brand": "스타벅스",
+      "product_name": "블론드 카페 아메리카노 Tall",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 355,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 170,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "공식 메뉴",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-mega-americano-710",
+      "category": "coffee",
+      "brand": "메가MGC커피",
+      "product_name": "아메리카노",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 710,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 236,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "공식 메뉴 (매장 자료)",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": [
+        {
+          "title": "아이스아메리카노(메가커피)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-10-28",
+          "note": "삼성 식품 DB는 720 g으로 적혀 있으나 매장 자료(710 ml / 236 mg)를 우선한다."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-oozy-americano-700",
+      "category": "coffee",
+      "brand": "우지커피",
+      "product_name": "아메리카노",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 700,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 230,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "공식 홈페이지",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-redbull-original-250",
+      "category": "energy_drink",
+      "brand": "레드불",
+      "product_name": "오리지널",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 250,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 62.5,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "레드불 코리아 FAQ: 250 ml 한 캔 카페인 62.5 mg (https://www.redbull.com/kr-ko/).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "레드불 에너지 드링크(레드불)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-redbull-sugarfree-250",
+      "category": "energy_drink",
+      "brand": "레드불",
+      "product_name": "슈가프리",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 250,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 62.5,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "레드불 코리아 슈가프리 250 ml 제품 페이지 + 동일 용량 에너지 드링크 FAQ(카페인 62.5 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-bacchus-d-100",
+      "category": "tonic",
+      "brand": "박카스",
+      "product_name": "디액",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 100,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 30,
+          "status": "verified"
+        },
+        "taurine": {
+          "amount_mg_per_basis": 2000,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "동아제약 박카스디액 제품 정보: 100 ml당 카페인무수물 30 mg, 타우린 2,000 mg.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "박카스D(동아제약)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-bacchus-f-120",
+      "category": "tonic",
+      "brand": "박카스",
+      "product_name": "에프액",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 120,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 30,
+          "status": "verified"
+        },
+        "taurine": {
+          "amount_mg_per_basis": 1000,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_website",
+        "source_note": "동아제약 공식몰 FAQ: 박카스에프액 120 ml, 카페인무수물 30 mg, 타우린 1,000 mg.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-starbucks-caffe-latte-tall-355",
+      "category": "coffee",
+      "brand": "스타벅스",
+      "product_name": "카페 라떼 Tall",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 355,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 75,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "스타벅스 홈페이지 영양정보(Tall 355 ml, 카페인 75 mg). 대한당뇨병학회 인용표(2023-02)와 동일.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "카페 라떼 Tall(스타벅스)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-starbucks-americano-grande-473",
+      "category": "coffee",
+      "brand": "스타벅스",
+      "product_name": "카페 아메리카노 Grande",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 473,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 225,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "스타벅스 메뉴 기준 Tall 150 mg(2샷)에서 Grande 3샷 225 mg. 공식 사이즈·샷 구성과 일치.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "카페 아메리카노 Grande(스타벅스)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-starbucks-caffe-latte-grande-473",
+      "category": "coffee",
+      "brand": "스타벅스",
+      "product_name": "카페 라떼 Grande",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 473,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 150,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "스타벅스 메뉴 기준 Tall 75 mg(1샷)에서 Grande 2샷 150 mg.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-mega-americano-hot-591",
+      "category": "coffee",
+      "brand": "메가MGC커피",
+      "product_name": "아메리카노 HOT",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 591,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 236,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "메가MGC커피 공식 메뉴(HOT 아메리카노 591 ml, 카페인 236.0 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-mega-megaricano-946",
+      "category": "coffee",
+      "brand": "메가MGC커피",
+      "product_name": "메가리카노",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 946,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 354,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "메가MGC커피 공식 메뉴(ICE 메가리카노 946 ml, 카페인 354.0 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "메가리카노(메가커피)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-mega-caffe-latte-hot-591",
+      "category": "coffee",
+      "brand": "메가MGC커피",
+      "product_name": "카페라떼 HOT",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 591,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 236,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "메가MGC커피 공식 메뉴(HOT 카페라떼 591 ml, 카페인 236.0 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-mega-caffe-latte-ice-591",
+      "category": "coffee",
+      "brand": "메가MGC커피",
+      "product_name": "카페라떼 ICE",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 591,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 236,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "메가MGC커피 공식 메뉴(ICE 카페라떼 591 ml, 카페인 236.0 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "아이스 카페라떼(메가커피)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-mega-coldbrew-hot-591",
+      "category": "coffee",
+      "brand": "메가MGC커피",
+      "product_name": "콜드브루오리지널 HOT",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 591,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 210,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "메가MGC커피 공식 메뉴(HOT 콜드브루오리지널 591 ml, 카페인 210.0 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-mega-coldbrew-ice-591",
+      "category": "coffee",
+      "brand": "메가MGC커피",
+      "product_name": "콜드브루오리지널 ICE",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 591,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 157.5,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "메가MGC커피 공식 메뉴(ICE 콜드브루오리지널 591 ml, 카페인 157.5 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "콜드브루(메가커피)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-mega-espresso-59",
+      "category": "coffee",
+      "brand": "메가MGC커피",
+      "product_name": "에스프레소",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 59,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 118,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "메가MGC커피 공식 메뉴(에스프레소 59 ml, 카페인 118.0 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-mega-espresso-doppio-147",
+      "category": "coffee",
+      "brand": "메가MGC커피",
+      "product_name": "에스프레소 도피오",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 147,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 236,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "메가MGC커피 공식 메뉴(에스프레소 도피오 147 ml, 카페인 236.0 mg).",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": []
+    },
+    {
+      "catalog_id": "stim-ediya-americano-iced-l-520",
+      "category": "coffee",
+      "brand": "이디야",
+      "product_name": "카페 아메리카노 ICE (L)",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 520,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 158,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "이디야커피 공식 메뉴: (L) ICED 카페 아메리카노 520 ml, 카페인 158 mg.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "아이스 아메리카노 L(이디야커피)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-ediya-americano-iced-ex-670",
+      "category": "coffee",
+      "brand": "이디야",
+      "product_name": "카페 아메리카노 ICE (EX)",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 670,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 237,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "official_menu",
+        "source_note": "이디야커피 공식 메뉴: (EX) ICED 카페 아메리카노 670 ml, 카페인 237 mg.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "아이스 아메리카노 EX(이디야커피)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-pepsi-zero-500",
+      "category": "soda",
+      "brand": "펩시",
+      "product_name": "제로",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 500,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 60,
+          "status": "verified"
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "source_type": "product_label",
+        "source_note": "제품 영양표시(총 내용량 500 ml당): 열량 0 kcal, 나트륨 85 mg, 탄수화물·당류·지방·트랜스지방·포화지방·콜레스테롤·단백질 0, 카페인 60 mg.",
+        "recorded_at": "2026-11-10"
+      },
+      "match_titles": [
+        {
+          "title": "펩시 제로슈거(펩시)",
+          "servings_per_logged_item": 1,
+          "confirmed_by": "user",
+          "confirmed_at": "2026-11-10",
+          "note": "사용자 확인 (2026-11-10): 제안한 삼성 헬스 식품명 그대로 연결. 기록 1건 = 1회 제공량."
+        }
+      ]
+    },
+    {
+      "catalog_id": "stim-compose-americano-700",
+      "category": "coffee",
+      "brand": "컴포즈커피",
+      "product_name": "아메리카노",
+      "serving_basis": {
+        "amount": 1,
+        "unit": "serving",
+        "metric_amount": 700,
+        "metric_unit": "ml"
+      },
+      "compounds": {
+        "caffeine": {
+          "amount_mg_per_basis": 230,
+          "status": "needs_check"
+        }
+      },
+      "verification": {
+        "status": "needs_check",
+        "source_type": "unconfirmed",
+        "source_note": "공식 영양정보 추가 확인 필요",
+        "recorded_at": "2026-10-28"
+      },
+      "match_titles": []
+    }
+  ]
 }

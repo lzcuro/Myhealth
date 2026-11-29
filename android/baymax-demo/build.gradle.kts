@@ -1,0 +1,6 @@
+// Baymax S25 시연 앱. docs/decisions/2026-11-29-s25-demo-app.md
+plugins {
+    id("com.android.application") version "8.7.3" apply false
+    id("org.jetbrains.kotlin.android") version "2.1.0" apply false
+    id("com.chaquo.python") version "17.2.0" apply false
+}

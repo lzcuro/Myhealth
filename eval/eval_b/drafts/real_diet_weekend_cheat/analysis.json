@@ -1,0 +1,3180 @@
+{
+  "schema_version": "1.0",
+  "request_id": "req-7946029d57bc",
+  "skill": "weekly_diet_analysis",
+  "period": {
+    "start_date": "2026-10-21",
+    "end_date": "2026-10-27",
+    "timezone": "Asia/Seoul"
+  },
+  "goal": {
+    "value": "general_wellness",
+    "source": "default"
+  },
+  "profile": {
+    "population": "adult",
+    "source": "synthetic"
+  },
+  "config_versions": {
+    "diet_score": "diet_score_v1",
+    "catalog": "0.5.1"
+  },
+  "data_quality": {
+    "days_in_period": 7,
+    "days_with_records": 7,
+    "days_without_records": [],
+    "eligible_days": 7,
+    "low_meal_coverage_days": [],
+    "days_confirmed_complete": 0,
+    "meal_record_count": 56,
+    "records_with_missing_macros": 0,
+    "stimulant_candidate_count": 5,
+    "stimulant_unknown_item_count": 0,
+    "unmatched_food_count": 0,
+    "is_full_period_complete": false,
+    "dropped_fields": [
+      "vitamin_a",
+      "vitamin_c",
+      "calcium",
+      "iron"
+    ]
+  },
+  "food_log": [
+    {
+      "record_id": "4a581dd8-e108-502e-802a-86e013136a9c",
+      "date": "2026-10-21",
+      "meal_type": "breakfast",
+      "title": "그릭요거트 플레인(풀무원)",
+      "nutrients": {
+        "energy_kcal": 150.0,
+        "protein_g": 11.0,
+        "carbohydrate_g": 8.0,
+        "fat_g": 8.0,
+        "saturated_fat_g": 5.0,
+        "trans_fat_g": null,
+        "sugar_g": 6.0,
+        "fiber_g": null,
+        "sodium_mg": 60.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "52e0f2cf-5437-5245-9be9-9d149cc83ccf",
+      "date": "2026-10-21",
+      "meal_type": "breakfast",
+      "title": "냉동 블루베리",
+      "nutrients": {
+        "energy_kcal": 25.5,
+        "protein_g": 0.21,
+        "carbohydrate_g": 6.085,
+        "fat_g": 0.32,
+        "saturated_fat_g": 0.026,
+        "trans_fat_g": null,
+        "sugar_g": 4.225,
+        "fiber_g": 1.35,
+        "sodium_mg": 0.5,
+        "potassium_mg": 27.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "2151ca55-3a26-5ea3-ad7b-60abc3f227fc",
+      "date": "2026-10-21",
+      "meal_type": "breakfast",
+      "title": "카페 아메리카노 Tall(스타벅스)",
+      "nutrients": {
+        "energy_kcal": 10.0,
+        "protein_g": 1.0,
+        "carbohydrate_g": 2.0,
+        "fat_g": 0.0,
+        "saturated_fat_g": 0.0,
+        "trans_fat_g": null,
+        "sugar_g": 0.0,
+        "fiber_g": null,
+        "sodium_mg": 10.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "0538d579-5d9d-56a4-ad2d-70771e6a3af3",
+      "date": "2026-10-21",
+      "meal_type": "lunch",
+      "title": "닭가슴살 샐러드(샐러디)",
+      "nutrients": {
+        "energy_kcal": 310.0,
+        "protein_g": 30.0,
+        "carbohydrate_g": 18.0,
+        "fat_g": 13.0,
+        "saturated_fat_g": 2.5,
+        "trans_fat_g": null,
+        "sugar_g": 7.0,
+        "fiber_g": 5.0,
+        "sodium_mg": 620.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "0615478c-3b67-503a-87bd-67906c9ba895",
+      "date": "2026-10-21",
+      "meal_type": "lunch",
+      "title": "고구마 1개",
+      "nutrients": {
+        "energy_kcal": 155.0,
+        "protein_g": 2.0,
+        "carbohydrate_g": 37.0,
+        "fat_g": 0.3,
+        "saturated_fat_g": 0.1,
+        "trans_fat_g": null,
+        "sugar_g": 9.0,
+        "fiber_g": 4.3,
+        "sodium_mg": 50.0,
+        "potassium_mg": 500.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "c3e10476-2824-59f4-8614-da974dae55f6",
+      "date": "2026-10-21",
+      "meal_type": "afternoon_snack",
+      "title": "통밀 크래커(리츠)",
+      "nutrients": {
+        "energy_kcal": 160.0,
+        "protein_g": 2.5,
+        "carbohydrate_g": 20.0,
+        "fat_g": 7.5,
+        "saturated_fat_g": 3.5,
+        "trans_fat_g": null,
+        "sugar_g": 2.5,
+        "fiber_g": null,
+        "sodium_mg": 270.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "05c48a44-8db5-5fe9-8048-cc02fae5f173",
+      "date": "2026-10-21",
+      "meal_type": "afternoon_snack",
+      "title": "삶은 계란",
+      "nutrients": {
+        "energy_kcal": 154.0,
+        "protein_g": 12.52,
+        "carbohydrate_g": 1.12,
+        "fat_g": 10.56,
+        "saturated_fat_g": 3.254,
+        "trans_fat_g": null,
+        "sugar_g": 1.12,
+        "fiber_g": 0.0,
+        "sodium_mg": 278.0,
+        "potassium_mg": 126.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "e16ed69d-3b75-5ab3-8390-6eaf36f6834f",
+      "date": "2026-10-21",
+      "meal_type": "dinner",
+      "title": "잡곡밥",
+      "nutrients": {
+        "energy_kcal": 353.0,
+        "protein_g": 8.0,
+        "carbohydrate_g": 75.0,
+        "fat_g": 1.5,
+        "saturated_fat_g": 0.3,
+        "trans_fat_g": null,
+        "sugar_g": 0.3,
+        "fiber_g": 3.5,
+        "sodium_mg": 5.0,
+        "potassium_mg": 160.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "4de10bd3-6328-509a-bb6b-fd71576a6153",
+      "date": "2026-10-21",
+      "meal_type": "dinner",
+      "title": "두부 반 모",
+      "nutrients": {
+        "energy_kcal": 170.0,
+        "protein_g": 17.0,
+        "carbohydrate_g": 4.0,
+        "fat_g": 10.0,
+        "saturated_fat_g": 1.5,
+        "trans_fat_g": null,
+        "sugar_g": 1.0,
+        "fiber_g": 1.0,
+        "sodium_mg": 15.0,
+        "potassium_mg": 230.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "b5ee5de9-b778-595e-9605-5403a4c60eea",
+      "date": "2026-10-21",
+      "meal_type": "dinner",
+      "title": "닭가슴살 소시지 오리지널(허닭)",
+      "nutrients": {
+        "energy_kcal": 110.0,
+        "protein_g": 15.0,
+        "carbohydrate_g": 4.0,
+        "fat_g": 4.0,
+        "saturated_fat_g": 1.2,
+        "trans_fat_g": null,
+        "sugar_g": 1.0,
+        "fiber_g": null,
+        "sodium_mg": 480.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "46245461-5b4d-5a55-908f-2217ed951122",
+      "date": "2026-10-21",
+      "meal_type": "dinner",
+      "title": "방울토마토 10개",
+      "nutrients": {
+        "energy_kcal": 30.0,
+        "protein_g": 1.2,
+        "carbohydrate_g": 6.5,
+        "fat_g": 0.3,
+        "saturated_fat_g": 0.05,
+        "trans_fat_g": null,
+        "sugar_g": 4.5,
+        "fiber_g": 1.5,
+        "sodium_mg": 10.0,
+        "potassium_mg": 250.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "58923f90-8ae0-5b61-9636-44f41d352031",
+      "date": "2026-10-22",
+      "meal_type": "breakfast",
+      "title": "베네틴 플랜트 프로틴 쉐이크 아이솔레이트 곡물맛(더베네푸드)",
+      "nutrients": {
+        "energy_kcal": 115.0,
+        "protein_g": 20.0,
+        "carbohydrate_g": 6.0,
+        "fat_g": 1.5,
+        "saturated_fat_g": 0.8,
+        "trans_fat_g": null,
+        "sugar_g": 2.0,
+        "fiber_g": null,
+        "sodium_mg": 240.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "8e16b32f-0e1d-5780-86e6-d2989ffafa1e",
+      "date": "2026-10-22",
+      "meal_type": "breakfast",
+      "title": "고구마 1개",
+      "nutrients": {
+        "energy_kcal": 155.0,
+        "protein_g": 2.0,
+        "carbohydrate_g": 37.0,
+        "fat_g": 0.3,
+        "saturated_fat_g": 0.1,
+        "trans_fat_g": null,
+        "sugar_g": 9.0,
+        "fiber_g": 4.3,
+        "sodium_mg": 50.0,
+        "potassium_mg": 500.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "bde757f7-0118-58ea-9581-bf244b6e690d",
+      "date": "2026-10-22",
+      "meal_type": "lunch",
+      "title": "연어 포케(샐러드박스)",
+      "nutrients": {
+        "energy_kcal": 520.0,
+        "protein_g": 28.0,
+        "carbohydrate_g": 58.0,
+        "fat_g": 19.0,
+        "saturated_fat_g": 3.5,
+        "trans_fat_g": null,
+        "sugar_g": 9.0,
+        "fiber_g": 6.0,
+        "sodium_mg": 780.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "0012784a-c1e2-558f-86de-064cc65821eb",
+      "date": "2026-10-22",
+      "meal_type": "lunch",
+      "title": "카페 아메리카노 Tall(스타벅스)",
+      "nutrients": {
+        "energy_kcal": 10.0,
+        "protein_g": 1.0,
+        "carbohydrate_g": 2.0,
+        "fat_g": 0.0,
+        "saturated_fat_g": 0.0,
+        "trans_fat_g": null,
+        "sugar_g": 0.0,
+        "fiber_g": null,
+        "sodium_mg": 10.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "88dcac59-fe6e-57a1-9645-c10d35b00e03",
+      "date": "2026-10-22",
+      "meal_type": "afternoon_snack",
+      "title": "삶은 계란",
+      "nutrients": {
+        "energy_kcal": 154.0,
+        "protein_g": 12.52,
+        "carbohydrate_g": 1.12,
+        "fat_g": 10.56,
+        "saturated_fat_g": 3.254,
+        "trans_fat_g": null,
+        "sugar_g": 1.12,
+        "fiber_g": 0.0,
+        "sodium_mg": 278.0,
+        "potassium_mg": 126.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "bdb71582-13da-5c55-b61c-b1b658107945",
+      "date": "2026-10-22",
+      "meal_type": "afternoon_snack",
+      "title": "닭가슴살 소시지 오리지널(허닭)",
+      "nutrients": {
+        "energy_kcal": 110.0,
+        "protein_g": 15.0,
+        "carbohydrate_g": 4.0,
+        "fat_g": 4.0,
+        "saturated_fat_g": 1.2,
+        "trans_fat_g": null,
+        "sugar_g": 1.0,
+        "fiber_g": null,
+        "sodium_mg": 480.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "7589dea4-d99d-5165-ac31-8f278920f0c8",
+      "date": "2026-10-22",
+      "meal_type": "dinner",
+      "title": "닭가슴살 브리또(한끼의품격)",
+      "nutrients": {
+        "energy_kcal": 325.0,
+        "protein_g": 17.0,
+        "carbohydrate_g": 45.0,
+        "fat_g": 9.0,
+        "saturated_fat_g": 3.8,
+        "trans_fat_g": null,
+        "sugar_g": 2.0,
+        "fiber_g": 1.0,
+        "sodium_mg": 457.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "b078cdd1-4f1c-585e-b26b-2eda4d4822fb",
+      "date": "2026-10-22",
+      "meal_type": "dinner",
+      "title": "방울토마토 10개",
+      "nutrients": {
+        "energy_kcal": 30.0,
+        "protein_g": 1.2,
+        "carbohydrate_g": 6.5,
+        "fat_g": 0.3,
+        "saturated_fat_g": 0.05,
+        "trans_fat_g": null,
+        "sugar_g": 4.5,
+        "fiber_g": 1.5,
+        "sodium_mg": 10.0,
+        "potassium_mg": 250.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "a8575ab8-ac84-5bad-910e-cbb0b797c1e2",
+      "date": "2026-10-22",
+      "meal_type": "evening_snack",
+      "title": "그릭요거트 플레인(풀무원)",
+      "nutrients": {
+        "energy_kcal": 150.0,
+        "protein_g": 11.0,
+        "carbohydrate_g": 8.0,
+        "fat_g": 8.0,
+        "saturated_fat_g": 5.0,
+        "trans_fat_g": null,
+        "sugar_g": 6.0,
+        "fiber_g": null,
+        "sodium_mg": 60.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "51a0863e-5dc4-5b3e-a304-8d993d67b25a",
+      "date": "2026-10-23",
+      "meal_type": "breakfast",
+      "title": "그릭요거트 플레인(풀무원)",
+      "nutrients": {
+        "energy_kcal": 150.0,
+        "protein_g": 11.0,
+        "carbohydrate_g": 8.0,
+        "fat_g": 8.0,
+        "saturated_fat_g": 5.0,
+        "trans_fat_g": null,
+        "sugar_g": 6.0,
+        "fiber_g": null,
+        "sodium_mg": 60.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "a4f7b3ef-7cf9-57b1-887a-a6cbde6184ce",
+      "date": "2026-10-23",
+      "meal_type": "breakfast",
+      "title": "카페 아메리카노 Tall(스타벅스)",
+      "nutrients": {
+        "energy_kcal": 10.0,
+        "protein_g": 1.0,
+        "carbohydrate_g": 2.0,
+        "fat_g": 0.0,
+        "saturated_fat_g": 0.0,
+        "trans_fat_g": null,
+        "sugar_g": 0.0,
+        "fiber_g": null,
+        "sodium_mg": 10.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "2160a5b5-495d-5364-8849-a2fc4a7ca6c4",
+      "date": "2026-10-23",
+      "meal_type": "lunch",
+      "title": "부채살 스테이크 포케(샐러드박스)",
+      "nutrients": {
+        "energy_kcal": 590.0,
+        "protein_g": 27.0,
+        "carbohydrate_g": 67.0,
+        "fat_g": 24.0,
+        "saturated_fat_g": 7.0,
+        "trans_fat_g": null,
+        "sugar_g": 9.0,
+        "fiber_g": 10.0,
+        "sodium_mg": 500.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "bde8aa58-6955-5688-9b26-6b8ddd85246d",
+      "date": "2026-10-23",
+      "meal_type": "afternoon_snack",
+      "title": "통밀 크래커(리츠)",
+      "nutrients": {
+        "energy_kcal": 160.0,
+        "protein_g": 2.5,
+        "carbohydrate_g": 20.0,
+        "fat_g": 7.5,
+        "saturated_fat_g": 3.5,
+        "trans_fat_g": null,
+        "sugar_g": 2.5,
+        "fiber_g": null,
+        "sodium_mg": 270.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "49b42faa-e7ef-5f84-a3fa-28c221abb8b7",
+      "date": "2026-10-23",
+      "meal_type": "dinner",
+      "title": "잡곡밥",
+      "nutrients": {
+        "energy_kcal": 353.0,
+        "protein_g": 8.0,
+        "carbohydrate_g": 75.0,
+        "fat_g": 1.5,
+        "saturated_fat_g": 0.3,
+        "trans_fat_g": null,
+        "sugar_g": 0.3,
+        "fiber_g": 3.5,
+        "sodium_mg": 5.0,
+        "potassium_mg": 160.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "0b586429-4b76-59d5-b942-fb6fb9074262",
+      "date": "2026-10-23",
+      "meal_type": "dinner",
+      "title": "고등어구이",
+      "nutrients": {
+        "energy_kcal": 300.0,
+        "protein_g": 24.0,
+        "carbohydrate_g": 0.0,
+        "fat_g": 22.0,
+        "saturated_fat_g": 5.0,
+        "trans_fat_g": null,
+        "sugar_g": 0.0,
+        "fiber_g": 0.0,
+        "sodium_mg": 600.0,
+        "potassium_mg": 420.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "fcf24826-4778-555f-8274-f29078c29514",
+      "date": "2026-10-23",
+      "meal_type": "dinner",
+      "title": "콩나물무침",
+      "nutrients": {
+        "energy_kcal": 45.0,
+        "protein_g": 3.0,
+        "carbohydrate_g": 4.0,
+        "fat_g": 2.5,
+        "saturated_fat_g": 0.4,
+        "trans_fat_g": null,
+        "sugar_g": 1.0,
+        "fiber_g": 2.0,
+        "sodium_mg": 280.0,
+        "potassium_mg": 160.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "2e41789f-f16b-5e9a-a1ac-f13d0344d7e8",
+      "date": "2026-10-24",
+      "meal_type": "breakfast",
+      "title": "단백질 로만밀 식빵(파리바게트)",
+      "nutrients": {
+        "energy_kcal": 280.0,
+        "protein_g": 9.0,
+        "carbohydrate_g": 51.0,
+        "fat_g": 4.4,
+        "saturated_fat_g": 2.2,
+        "trans_fat_g": null,
+        "sugar_g": 8.0,
+        "fiber_g": null,
+        "sodium_mg": 420.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "04e77356-0c6c-56c7-b8e5-0ce7d1c891b2",
+      "date": "2026-10-24",
+      "meal_type": "lunch",
+      "title": "콤비네이션 피자 2조각(도미노피자)",
+      "nutrients": {
+        "energy_kcal": 620.0,
+        "protein_g": 26.0,
+        "carbohydrate_g": 66.0,
+        "fat_g": 28.0,
+        "saturated_fat_g": 12.0,
+        "trans_fat_g": null,
+        "sugar_g": 7.0,
+        "fiber_g": null,
+        "sodium_mg": 1380.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "f774b03d-85a6-5b5c-aa22-6dc96d4b35a9",
+      "date": "2026-10-24",
+      "meal_type": "afternoon_snack",
+      "title": "요아정 요거트 아이스크림 소(요아정)",
+      "nutrients": {
+        "energy_kcal": 380.0,
+        "protein_g": 7.0,
+        "carbohydrate_g": 60.0,
+        "fat_g": 12.0,
+        "saturated_fat_g": 8.0,
+        "trans_fat_g": null,
+        "sugar_g": 48.0,
+        "fiber_g": null,
+        "sodium_mg": 120.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "ec3cb9aa-8753-5401-bcc6-46d2d14c34ed",
+      "date": "2026-10-24",
+      "meal_type": "dinner",
+      "title": "엽기떡볶이 착한맛(엽기떡볶이)",
+      "nutrients": {
+        "energy_kcal": 512.0,
+        "protein_g": 18.8,
+        "carbohydrate_g": 90.4,
+        "fat_g": 8.4,
+        "saturated_fat_g": 4.4,
+        "trans_fat_g": null,
+        "sugar_g": 8.4,
+        "fiber_g": 1.2,
+        "sodium_mg": 1896.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "8af056d7-8bc3-5473-b78f-7814d37eeaf8",
+      "date": "2026-10-24",
+      "meal_type": "dinner",
+      "title": "허니버터칩(해태)",
+      "nutrients": {
+        "energy_kcal": 330.0,
+        "protein_g": 3.5,
+        "carbohydrate_g": 34.0,
+        "fat_g": 20.0,
+        "saturated_fat_g": 9.0,
+        "trans_fat_g": null,
+        "sugar_g": 7.0,
+        "fiber_g": null,
+        "sodium_mg": 280.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "c2fc06f4-856b-5173-9174-6959c5317ae0",
+      "date": "2026-10-25",
+      "meal_type": "breakfast",
+      "title": "베네틴 플랜트 프로틴 쉐이크 아이솔레이트 곡물맛(더베네푸드)",
+      "nutrients": {
+        "energy_kcal": 115.0,
+        "protein_g": 20.0,
+        "carbohydrate_g": 6.0,
+        "fat_g": 1.5,
+        "saturated_fat_g": 0.8,
+        "trans_fat_g": null,
+        "sugar_g": 2.0,
+        "fiber_g": null,
+        "sodium_mg": 240.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "96658196-c6ab-571f-be51-c7bc3d590318",
+      "date": "2026-10-25",
+      "meal_type": "lunch",
+      "title": "닭가슴살 샐러드(샐러디)",
+      "nutrients": {
+        "energy_kcal": 310.0,
+        "protein_g": 30.0,
+        "carbohydrate_g": 18.0,
+        "fat_g": 13.0,
+        "saturated_fat_g": 2.5,
+        "trans_fat_g": null,
+        "sugar_g": 7.0,
+        "fiber_g": 5.0,
+        "sodium_mg": 620.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "0652a242-47ea-5105-9871-4de1101f347b",
+      "date": "2026-10-25",
+      "meal_type": "lunch",
+      "title": "고구마 1개",
+      "nutrients": {
+        "energy_kcal": 155.0,
+        "protein_g": 2.0,
+        "carbohydrate_g": 37.0,
+        "fat_g": 0.3,
+        "saturated_fat_g": 0.1,
+        "trans_fat_g": null,
+        "sugar_g": 9.0,
+        "fiber_g": 4.3,
+        "sodium_mg": 50.0,
+        "potassium_mg": 500.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "0533add6-9141-5fa6-87b7-1b5a7b678c2d",
+      "date": "2026-10-25",
+      "meal_type": "afternoon_snack",
+      "title": "삶은 계란",
+      "nutrients": {
+        "energy_kcal": 154.0,
+        "protein_g": 12.52,
+        "carbohydrate_g": 1.12,
+        "fat_g": 10.56,
+        "saturated_fat_g": 3.254,
+        "trans_fat_g": null,
+        "sugar_g": 1.12,
+        "fiber_g": 0.0,
+        "sodium_mg": 278.0,
+        "potassium_mg": 126.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "19141a3b-6a22-54eb-b66e-1fe7cbee75c5",
+      "date": "2026-10-25",
+      "meal_type": "dinner",
+      "title": "연어 포케(샐러드박스)",
+      "nutrients": {
+        "energy_kcal": 520.0,
+        "protein_g": 28.0,
+        "carbohydrate_g": 58.0,
+        "fat_g": 19.0,
+        "saturated_fat_g": 3.5,
+        "trans_fat_g": null,
+        "sugar_g": 9.0,
+        "fiber_g": 6.0,
+        "sodium_mg": 780.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "b909b898-4ee7-5788-9019-aa5ac169c52e",
+      "date": "2026-10-25",
+      "meal_type": "dinner",
+      "title": "잡곡밥",
+      "nutrients": {
+        "energy_kcal": 353.0,
+        "protein_g": 8.0,
+        "carbohydrate_g": 75.0,
+        "fat_g": 1.5,
+        "saturated_fat_g": 0.3,
+        "trans_fat_g": null,
+        "sugar_g": 0.3,
+        "fiber_g": 3.5,
+        "sodium_mg": 5.0,
+        "potassium_mg": 160.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "95b6c7dd-ce97-5c34-b20f-977b6cb23642",
+      "date": "2026-10-25",
+      "meal_type": "evening_snack",
+      "title": "그릭요거트 플레인(풀무원)",
+      "nutrients": {
+        "energy_kcal": 150.0,
+        "protein_g": 11.0,
+        "carbohydrate_g": 8.0,
+        "fat_g": 8.0,
+        "saturated_fat_g": 5.0,
+        "trans_fat_g": null,
+        "sugar_g": 6.0,
+        "fiber_g": null,
+        "sodium_mg": 60.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "34a8a4a5-9896-5ac8-b0b2-7f58e189f762",
+      "date": "2026-10-26",
+      "meal_type": "breakfast",
+      "title": "그릭요거트 플레인(풀무원)",
+      "nutrients": {
+        "energy_kcal": 150.0,
+        "protein_g": 11.0,
+        "carbohydrate_g": 8.0,
+        "fat_g": 8.0,
+        "saturated_fat_g": 5.0,
+        "trans_fat_g": null,
+        "sugar_g": 6.0,
+        "fiber_g": null,
+        "sodium_mg": 60.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "89ffeefc-3243-5ffb-af65-2ae020c40a68",
+      "date": "2026-10-26",
+      "meal_type": "breakfast",
+      "title": "냉동 블루베리",
+      "nutrients": {
+        "energy_kcal": 25.5,
+        "protein_g": 0.21,
+        "carbohydrate_g": 6.085,
+        "fat_g": 0.32,
+        "saturated_fat_g": 0.026,
+        "trans_fat_g": null,
+        "sugar_g": 4.225,
+        "fiber_g": 1.35,
+        "sodium_mg": 0.5,
+        "potassium_mg": 27.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "0aa6985a-2b61-5976-b261-e6eded557a36",
+      "date": "2026-10-26",
+      "meal_type": "breakfast",
+      "title": "카페 아메리카노 Tall(스타벅스)",
+      "nutrients": {
+        "energy_kcal": 10.0,
+        "protein_g": 1.0,
+        "carbohydrate_g": 2.0,
+        "fat_g": 0.0,
+        "saturated_fat_g": 0.0,
+        "trans_fat_g": null,
+        "sugar_g": 0.0,
+        "fiber_g": null,
+        "sodium_mg": 10.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "04e4f3c4-ac3b-57df-965a-da1bea2d1f08",
+      "date": "2026-10-26",
+      "meal_type": "lunch",
+      "title": "닭가슴살 브리또(한끼의품격)",
+      "nutrients": {
+        "energy_kcal": 325.0,
+        "protein_g": 17.0,
+        "carbohydrate_g": 45.0,
+        "fat_g": 9.0,
+        "saturated_fat_g": 3.8,
+        "trans_fat_g": null,
+        "sugar_g": 2.0,
+        "fiber_g": 1.0,
+        "sodium_mg": 457.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "a752dd45-8108-5e81-80e2-3ebc07b1d35f",
+      "date": "2026-10-26",
+      "meal_type": "lunch",
+      "title": "방울토마토 10개",
+      "nutrients": {
+        "energy_kcal": 30.0,
+        "protein_g": 1.2,
+        "carbohydrate_g": 6.5,
+        "fat_g": 0.3,
+        "saturated_fat_g": 0.05,
+        "trans_fat_g": null,
+        "sugar_g": 4.5,
+        "fiber_g": 1.5,
+        "sodium_mg": 10.0,
+        "potassium_mg": 250.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "b5d0326a-3a25-5ae4-84cd-97c0b2cbb5b9",
+      "date": "2026-10-26",
+      "meal_type": "afternoon_snack",
+      "title": "통밀 크래커(리츠)",
+      "nutrients": {
+        "energy_kcal": 160.0,
+        "protein_g": 2.5,
+        "carbohydrate_g": 20.0,
+        "fat_g": 7.5,
+        "saturated_fat_g": 3.5,
+        "trans_fat_g": null,
+        "sugar_g": 2.5,
+        "fiber_g": null,
+        "sodium_mg": 270.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "c2bf93c1-ba0d-5597-9eec-e865223a8d15",
+      "date": "2026-10-26",
+      "meal_type": "afternoon_snack",
+      "title": "삶은 계란",
+      "nutrients": {
+        "energy_kcal": 154.0,
+        "protein_g": 12.52,
+        "carbohydrate_g": 1.12,
+        "fat_g": 10.56,
+        "saturated_fat_g": 3.254,
+        "trans_fat_g": null,
+        "sugar_g": 1.12,
+        "fiber_g": 0.0,
+        "sodium_mg": 278.0,
+        "potassium_mg": 126.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "d63ad470-c64d-5f48-8bc6-f25910bc9181",
+      "date": "2026-10-26",
+      "meal_type": "dinner",
+      "title": "잡곡밥",
+      "nutrients": {
+        "energy_kcal": 353.0,
+        "protein_g": 8.0,
+        "carbohydrate_g": 75.0,
+        "fat_g": 1.5,
+        "saturated_fat_g": 0.3,
+        "trans_fat_g": null,
+        "sugar_g": 0.3,
+        "fiber_g": 3.5,
+        "sodium_mg": 5.0,
+        "potassium_mg": 160.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "90336e2b-e43a-514d-b171-132c060e13d0",
+      "date": "2026-10-26",
+      "meal_type": "dinner",
+      "title": "두부 반 모",
+      "nutrients": {
+        "energy_kcal": 170.0,
+        "protein_g": 17.0,
+        "carbohydrate_g": 4.0,
+        "fat_g": 10.0,
+        "saturated_fat_g": 1.5,
+        "trans_fat_g": null,
+        "sugar_g": 1.0,
+        "fiber_g": 1.0,
+        "sodium_mg": 15.0,
+        "potassium_mg": 230.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "a72ac382-5900-5824-970e-35694b8b728e",
+      "date": "2026-10-26",
+      "meal_type": "dinner",
+      "title": "계란말이",
+      "nutrients": {
+        "energy_kcal": 200.0,
+        "protein_g": 12.0,
+        "carbohydrate_g": 3.0,
+        "fat_g": 15.0,
+        "saturated_fat_g": 4.0,
+        "trans_fat_g": null,
+        "sugar_g": 2.0,
+        "fiber_g": 0.0,
+        "sodium_mg": 360.0,
+        "potassium_mg": 150.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "c3902967-bec2-5998-94a8-f867fcee8047",
+      "date": "2026-10-27",
+      "meal_type": "breakfast",
+      "title": "베네틴 플랜트 프로틴 쉐이크 아이솔레이트 곡물맛(더베네푸드)",
+      "nutrients": {
+        "energy_kcal": 115.0,
+        "protein_g": 20.0,
+        "carbohydrate_g": 6.0,
+        "fat_g": 1.5,
+        "saturated_fat_g": 0.8,
+        "trans_fat_g": null,
+        "sugar_g": 2.0,
+        "fiber_g": null,
+        "sodium_mg": 240.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "ad2c07b1-f6dd-5836-a441-16beb19eb85b",
+      "date": "2026-10-27",
+      "meal_type": "breakfast",
+      "title": "고구마 1개",
+      "nutrients": {
+        "energy_kcal": 155.0,
+        "protein_g": 2.0,
+        "carbohydrate_g": 37.0,
+        "fat_g": 0.3,
+        "saturated_fat_g": 0.1,
+        "trans_fat_g": null,
+        "sugar_g": 9.0,
+        "fiber_g": 4.3,
+        "sodium_mg": 50.0,
+        "potassium_mg": 500.0,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "eb99d284-4a74-5f1b-9685-32fd4d58200a",
+      "date": "2026-10-27",
+      "meal_type": "lunch",
+      "title": "연어 포케(샐러드박스)",
+      "nutrients": {
+        "energy_kcal": 520.0,
+        "protein_g": 28.0,
+        "carbohydrate_g": 58.0,
+        "fat_g": 19.0,
+        "saturated_fat_g": 3.5,
+        "trans_fat_g": null,
+        "sugar_g": 9.0,
+        "fiber_g": 6.0,
+        "sodium_mg": 780.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "892d95f9-2129-5aeb-a201-975c5bcd8566",
+      "date": "2026-10-27",
+      "meal_type": "lunch",
+      "title": "카페 아메리카노 Tall(스타벅스)",
+      "nutrients": {
+        "energy_kcal": 10.0,
+        "protein_g": 1.0,
+        "carbohydrate_g": 2.0,
+        "fat_g": 0.0,
+        "saturated_fat_g": 0.0,
+        "trans_fat_g": null,
+        "sugar_g": 0.0,
+        "fiber_g": null,
+        "sodium_mg": 10.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "330c2728-195f-54c8-a115-42e3e9e6fdc3",
+      "date": "2026-10-27",
+      "meal_type": "afternoon_snack",
+      "title": "닭가슴살 소시지 오리지널(허닭)",
+      "nutrients": {
+        "energy_kcal": 110.0,
+        "protein_g": 15.0,
+        "carbohydrate_g": 4.0,
+        "fat_g": 4.0,
+        "saturated_fat_g": 1.2,
+        "trans_fat_g": null,
+        "sugar_g": 1.0,
+        "fiber_g": null,
+        "sodium_mg": 480.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "b5d03742-be41-57ec-a2a7-6d6ceed71cf0",
+      "date": "2026-10-27",
+      "meal_type": "dinner",
+      "title": "닭가슴살 샐러드(샐러디)",
+      "nutrients": {
+        "energy_kcal": 310.0,
+        "protein_g": 30.0,
+        "carbohydrate_g": 18.0,
+        "fat_g": 13.0,
+        "saturated_fat_g": 2.5,
+        "trans_fat_g": null,
+        "sugar_g": 7.0,
+        "fiber_g": 5.0,
+        "sodium_mg": 620.0,
+        "potassium_mg": null,
+        "cholesterol_mg": null
+      }
+    },
+    {
+      "record_id": "6fe40b3e-e922-5d6a-8314-c34650611ad3",
+      "date": "2026-10-27",
+      "meal_type": "dinner",
+      "title": "잡곡밥",
+      "nutrients": {
+        "energy_kcal": 353.0,
+        "protein_g": 8.0,
+        "carbohydrate_g": 75.0,
+        "fat_g": 1.5,
+        "saturated_fat_g": 0.3,
+        "trans_fat_g": null,
+        "sugar_g": 0.3,
+        "fiber_g": 3.5,
+        "sodium_mg": 5.0,
+        "potassium_mg": 160.0,
+        "cholesterol_mg": null
+      }
+    }
+  ],
+  "daily_series": [
+    {
+      "date": "2026-10-21",
+      "record_status": "has_records",
+      "record_count": 11,
+      "main_meals_logged": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "meal_types_logged": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "afternoon_snack"
+      ],
+      "eligible_for_scoring": true,
+      "energy_kcal": 1627.5,
+      "protein_g": 100.4,
+      "carbohydrate_g": 181.7,
+      "fat_g": 55.5,
+      "saturated_fat_g": 17.4,
+      "trans_fat_g": null,
+      "sugar_g": 36.6,
+      "fiber_g": null,
+      "sodium_mg": 1798.5,
+      "potassium_mg": null,
+      "cholesterol_mg": null,
+      "nutrient_missing_counts": {
+        "trans_fat_g": 11,
+        "fiber_g": 4,
+        "potassium_mg": 5,
+        "cholesterol_mg": 11
+      },
+      "energy_share_pct": {
+        "protein": 24.7,
+        "carbohydrate": 44.7,
+        "fat": 30.7,
+        "saturated_fat": 9.6,
+        "sugar": 9.0
+      },
+      "energy_share_coverage": {
+        "protein": 1.0,
+        "carbohydrate": 1.0,
+        "fat": 1.0,
+        "saturated_fat": 1.0,
+        "sugar": 1.0
+      },
+      "caffeine_mg_known_subtotal": 150.0,
+      "caffeine_unknown_items": 0,
+      "caffeine_total_status": "complete",
+      "taurine_mg_known_subtotal": 0,
+      "taurine_unknown_items": 1,
+      "taurine_total_status": "incomplete",
+      "caffeine_over_limit": false,
+      "caffeine_decision_status": "below_limit"
+    },
+    {
+      "date": "2026-10-22",
+      "record_status": "has_records",
+      "record_count": 9,
+      "main_meals_logged": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "meal_types_logged": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "afternoon_snack",
+        "evening_snack"
+      ],
+      "eligible_for_scoring": true,
+      "energy_kcal": 1569.0,
+      "protein_g": 107.7,
+      "carbohydrate_g": 167.6,
+      "fat_g": 52.7,
+      "saturated_fat_g": 17.7,
+      "trans_fat_g": null,
+      "sugar_g": 34.6,
+      "fiber_g": null,
+      "sodium_mg": 2365.0,
+      "potassium_mg": null,
+      "cholesterol_mg": null,
+      "nutrient_missing_counts": {
+        "trans_fat_g": 9,
+        "fiber_g": 4,
+        "potassium_mg": 6,
+        "cholesterol_mg": 9
+      },
+      "energy_share_pct": {
+        "protein": 27.5,
+        "carbohydrate": 42.7,
+        "fat": 30.2,
+        "saturated_fat": 10.2,
+        "sugar": 8.8
+      },
+      "energy_share_coverage": {
+        "protein": 1.0,
+        "carbohydrate": 1.0,
+        "fat": 1.0,
+        "saturated_fat": 1.0,
+        "sugar": 1.0
+      },
+      "caffeine_mg_known_subtotal": 150.0,
+      "caffeine_unknown_items": 0,
+      "caffeine_total_status": "complete",
+      "taurine_mg_known_subtotal": 0,
+      "taurine_unknown_items": 1,
+      "taurine_total_status": "incomplete",
+      "caffeine_over_limit": false,
+      "caffeine_decision_status": "below_limit"
+    },
+    {
+      "date": "2026-10-23",
+      "record_status": "has_records",
+      "record_count": 7,
+      "main_meals_logged": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "meal_types_logged": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "afternoon_snack"
+      ],
+      "eligible_for_scoring": true,
+      "energy_kcal": 1608.0,
+      "protein_g": 76.5,
+      "carbohydrate_g": 176.0,
+      "fat_g": 65.5,
+      "saturated_fat_g": 21.2,
+      "trans_fat_g": null,
+      "sugar_g": 18.8,
+      "fiber_g": null,
+      "sodium_mg": 1725.0,
+      "potassium_mg": null,
+      "cholesterol_mg": null,
+      "nutrient_missing_counts": {
+        "trans_fat_g": 7,
+        "fiber_g": 3,
+        "potassium_mg": 4,
+        "cholesterol_mg": 7
+      },
+      "energy_share_pct": {
+        "protein": 19.0,
+        "carbohydrate": 43.8,
+        "fat": 36.7,
+        "saturated_fat": 11.9,
+        "sugar": 4.7
+      },
+      "energy_share_coverage": {
+        "protein": 1.0,
+        "carbohydrate": 1.0,
+        "fat": 1.0,
+        "saturated_fat": 1.0,
+        "sugar": 1.0
+      },
+      "caffeine_mg_known_subtotal": 150.0,
+      "caffeine_unknown_items": 0,
+      "caffeine_total_status": "complete",
+      "taurine_mg_known_subtotal": 0,
+      "taurine_unknown_items": 1,
+      "taurine_total_status": "incomplete",
+      "caffeine_over_limit": false,
+      "caffeine_decision_status": "below_limit"
+    },
+    {
+      "date": "2026-10-24",
+      "record_status": "has_records",
+      "record_count": 5,
+      "main_meals_logged": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "meal_types_logged": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "afternoon_snack"
+      ],
+      "eligible_for_scoring": true,
+      "energy_kcal": 2122.0,
+      "protein_g": 64.3,
+      "carbohydrate_g": 301.4,
+      "fat_g": 72.8,
+      "saturated_fat_g": 35.6,
+      "trans_fat_g": null,
+      "sugar_g": 78.4,
+      "fiber_g": null,
+      "sodium_mg": 4096.0,
+      "potassium_mg": null,
+      "cholesterol_mg": null,
+      "nutrient_missing_counts": {
+        "trans_fat_g": 5,
+        "fiber_g": 4,
+        "potassium_mg": 5,
+        "cholesterol_mg": 5
+      },
+      "energy_share_pct": {
+        "protein": 12.1,
+        "carbohydrate": 56.8,
+        "fat": 30.9,
+        "saturated_fat": 15.1,
+        "sugar": 14.8
+      },
+      "energy_share_coverage": {
+        "protein": 1.0,
+        "carbohydrate": 1.0,
+        "fat": 1.0,
+        "saturated_fat": 1.0,
+        "sugar": 1.0
+      },
+      "caffeine_mg_known_subtotal": 0,
+      "caffeine_unknown_items": 0,
+      "caffeine_total_status": "no_stimulant_items",
+      "taurine_mg_known_subtotal": 0,
+      "taurine_unknown_items": 0,
+      "taurine_total_status": "no_stimulant_items",
+      "caffeine_over_limit": null,
+      "caffeine_decision_status": "no_stimulant_items"
+    },
+    {
+      "date": "2026-10-25",
+      "record_status": "has_records",
+      "record_count": 7,
+      "main_meals_logged": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "meal_types_logged": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "afternoon_snack",
+        "evening_snack"
+      ],
+      "eligible_for_scoring": true,
+      "energy_kcal": 1757.0,
+      "protein_g": 111.5,
+      "carbohydrate_g": 203.1,
+      "fat_g": 53.9,
+      "saturated_fat_g": 15.5,
+      "trans_fat_g": null,
+      "sugar_g": 34.4,
+      "fiber_g": null,
+      "sodium_mg": 2033.0,
+      "potassium_mg": null,
+      "cholesterol_mg": null,
+      "nutrient_missing_counts": {
+        "trans_fat_g": 7,
+        "fiber_g": 2,
+        "potassium_mg": 4,
+        "cholesterol_mg": 7
+      },
+      "energy_share_pct": {
+        "protein": 25.4,
+        "carbohydrate": 46.2,
+        "fat": 27.6,
+        "saturated_fat": 7.9,
+        "sugar": 7.8
+      },
+      "energy_share_coverage": {
+        "protein": 1.0,
+        "carbohydrate": 1.0,
+        "fat": 1.0,
+        "saturated_fat": 1.0,
+        "sugar": 1.0
+      },
+      "caffeine_mg_known_subtotal": 0,
+      "caffeine_unknown_items": 0,
+      "caffeine_total_status": "no_stimulant_items",
+      "taurine_mg_known_subtotal": 0,
+      "taurine_unknown_items": 0,
+      "taurine_total_status": "no_stimulant_items",
+      "caffeine_over_limit": null,
+      "caffeine_decision_status": "no_stimulant_items"
+    },
+    {
+      "date": "2026-10-26",
+      "record_status": "has_records",
+      "record_count": 10,
+      "main_meals_logged": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "meal_types_logged": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "afternoon_snack"
+      ],
+      "eligible_for_scoring": true,
+      "energy_kcal": 1577.5,
+      "protein_g": 82.4,
+      "carbohydrate_g": 170.7,
+      "fat_g": 62.2,
+      "saturated_fat_g": 21.4,
+      "trans_fat_g": null,
+      "sugar_g": 23.6,
+      "fiber_g": null,
+      "sodium_mg": 1465.5,
+      "potassium_mg": null,
+      "cholesterol_mg": null,
+      "nutrient_missing_counts": {
+        "trans_fat_g": 10,
+        "fiber_g": 3,
+        "potassium_mg": 4,
+        "cholesterol_mg": 10
+      },
+      "energy_share_pct": {
+        "protein": 20.9,
+        "carbohydrate": 43.3,
+        "fat": 35.5,
+        "saturated_fat": 12.2,
+        "sugar": 6.0
+      },
+      "energy_share_coverage": {
+        "protein": 1.0,
+        "carbohydrate": 1.0,
+        "fat": 1.0,
+        "saturated_fat": 1.0,
+        "sugar": 1.0
+      },
+      "caffeine_mg_known_subtotal": 150.0,
+      "caffeine_unknown_items": 0,
+      "caffeine_total_status": "complete",
+      "taurine_mg_known_subtotal": 0,
+      "taurine_unknown_items": 1,
+      "taurine_total_status": "incomplete",
+      "caffeine_over_limit": false,
+      "caffeine_decision_status": "below_limit"
+    },
+    {
+      "date": "2026-10-27",
+      "record_status": "has_records",
+      "record_count": 7,
+      "main_meals_logged": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "meal_types_logged": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "afternoon_snack"
+      ],
+      "eligible_for_scoring": true,
+      "energy_kcal": 1573.0,
+      "protein_g": 104.0,
+      "carbohydrate_g": 200.0,
+      "fat_g": 39.3,
+      "saturated_fat_g": 8.4,
+      "trans_fat_g": null,
+      "sugar_g": 28.3,
+      "fiber_g": null,
+      "sodium_mg": 2185.0,
+      "potassium_mg": null,
+      "cholesterol_mg": null,
+      "nutrient_missing_counts": {
+        "trans_fat_g": 7,
+        "fiber_g": 3,
+        "potassium_mg": 5,
+        "cholesterol_mg": 7
+      },
+      "energy_share_pct": {
+        "protein": 26.4,
+        "carbohydrate": 50.9,
+        "fat": 22.5,
+        "saturated_fat": 4.8,
+        "sugar": 7.2
+      },
+      "energy_share_coverage": {
+        "protein": 1.0,
+        "carbohydrate": 1.0,
+        "fat": 1.0,
+        "saturated_fat": 1.0,
+        "sugar": 1.0
+      },
+      "caffeine_mg_known_subtotal": 150.0,
+      "caffeine_unknown_items": 0,
+      "caffeine_total_status": "complete",
+      "taurine_mg_known_subtotal": 0,
+      "taurine_unknown_items": 1,
+      "taurine_total_status": "incomplete",
+      "caffeine_over_limit": false,
+      "caffeine_decision_status": "below_limit"
+    }
+  ],
+  "weekly_summary": {
+    "nutrients": {
+      "energy_kcal": {
+        "observed_day_average": 1690.6,
+        "observed_days": 7,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": null
+      },
+      "protein_g": {
+        "observed_day_average": 92.4,
+        "observed_days": 7,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": {
+          "reference_id": "REF_KDRI2020_PROTEIN_M_19_29",
+          "min": 65,
+          "max": null,
+          "max_exclusive": false,
+          "status": "within",
+          "unit": "g",
+          "assessed": true
+        }
+      },
+      "carbohydrate_g": {
+        "observed_day_average": 200.1,
+        "observed_days": 7,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": null
+      },
+      "fat_g": {
+        "observed_day_average": 57.4,
+        "observed_days": 7,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": null
+      },
+      "saturated_fat_g": {
+        "observed_day_average": 19.6,
+        "observed_days": 7,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": null
+      },
+      "trans_fat_g": {
+        "observed_day_average": null,
+        "observed_days": 0,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": null
+      },
+      "sugar_g": {
+        "observed_day_average": 36.4,
+        "observed_days": 7,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": null
+      },
+      "fiber_g": {
+        "observed_day_average": null,
+        "observed_days": 0,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": {
+          "reference_id": "REF_ADULT_20_39_FIBER_M",
+          "min": 25,
+          "max": null,
+          "max_exclusive": false,
+          "status": null,
+          "unit": "g",
+          "assessed": false
+        }
+      },
+      "sodium_mg": {
+        "observed_day_average": 2238.3,
+        "observed_days": 7,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": null
+      },
+      "potassium_mg": {
+        "observed_day_average": null,
+        "observed_days": 0,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": {
+          "reference_id": "REF_ADULT_20_39_POTASSIUM",
+          "min": 3500,
+          "max": null,
+          "max_exclusive": false,
+          "status": null,
+          "unit": "mg",
+          "assessed": false
+        }
+      },
+      "cholesterol_mg": {
+        "observed_day_average": null,
+        "observed_days": 0,
+        "basis": "eligible_days",
+        "target": null,
+        "target_achievement_pct": null,
+        "status": "not_assessed",
+        "reference": null
+      }
+    },
+    "energy_share_pct": {
+      "basis": "recorded_energy_kcal",
+      "days_used": [
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-24",
+        "2026-10-25",
+        "2026-10-26",
+        "2026-10-27"
+      ],
+      "values": {
+        "protein": 21.9,
+        "carbohydrate": 47.3,
+        "fat": 30.6,
+        "saturated_fat": 10.4,
+        "sugar": 8.6
+      },
+      "coverage": {
+        "protein": 1.0,
+        "carbohydrate": 1.0,
+        "fat": 1.0,
+        "saturated_fat": 1.0,
+        "sugar": 1.0
+      },
+      "reference": {
+        "carbohydrate": {
+          "reference_id": "REF_ADULT_20_39_CARBOHYDRATE_SHARE",
+          "min": 50,
+          "max": 65,
+          "max_exclusive": false,
+          "status": "below"
+        },
+        "fat": {
+          "reference_id": "REF_ADULT_20_39_FAT_SHARE",
+          "min": 15,
+          "max": 30,
+          "max_exclusive": false,
+          "status": "above"
+        },
+        "saturated_fat": {
+          "reference_id": "REF_ADULT_20_39_SATURATED_FAT_SHARE",
+          "min": null,
+          "max": 10,
+          "max_exclusive": true,
+          "status": "above"
+        },
+        "sugar": {
+          "reference_id": "REF_ADULT_20_39_SUGAR_SHARE",
+          "min": null,
+          "max": 20,
+          "max_exclusive": false,
+          "status": "within"
+        }
+      },
+      "contributors": {
+        "fat": [],
+        "saturated_fat": []
+      }
+    },
+    "sodium": {
+      "limit_id": "KDRI2020_ADULT_SODIUM_CDRR",
+      "daily_limit_mg": 2300.0,
+      "days_assessed": 7,
+      "days_above": [
+        "2026-10-22",
+        "2026-10-24"
+      ],
+      "days_above_count": 2,
+      "contributors": {
+        "2026-10-22": [
+          {
+            "date": "2026-10-22",
+            "meal_type": "lunch",
+            "title": "연어 포케(샐러드박스)",
+            "amount": 780.0,
+            "share_pct": 33.0
+          },
+          {
+            "date": "2026-10-22",
+            "meal_type": "afternoon_snack",
+            "title": "닭가슴살 소시지 오리지널(허닭)",
+            "amount": 480.0,
+            "share_pct": 20.3
+          }
+        ],
+        "2026-10-24": [
+          {
+            "date": "2026-10-24",
+            "meal_type": "dinner",
+            "title": "엽기떡볶이 착한맛(엽기떡볶이)",
+            "amount": 1896.0,
+            "share_pct": 46.3
+          },
+          {
+            "date": "2026-10-24",
+            "meal_type": "lunch",
+            "title": "콤비네이션 피자 2조각(도미노피자)",
+            "amount": 1380.0,
+            "share_pct": 33.7
+          }
+        ]
+      }
+    }
+  },
+  "meal_distribution": {
+    "basis": "sum_over_observed_records",
+    "energy_kcal_by_meal": {
+      "breakfast": 1466.0,
+      "lunch": 3555.0,
+      "dinner": 4817.0,
+      "morning_snack": 0,
+      "afternoon_snack": 1696.0,
+      "evening_snack": 300.0,
+      "unknown": 0
+    },
+    "protein_g_by_meal": {
+      "breakfast": 109.4,
+      "lunch": 193.2,
+      "dinner": 227.7,
+      "morning_snack": 0,
+      "afternoon_snack": 94.6,
+      "evening_snack": 22.0,
+      "unknown": 0
+    },
+    "carbohydrate_g_by_meal": {
+      "breakfast": 185.2,
+      "lunch": 414.5,
+      "dinner": 652.4,
+      "morning_snack": 0,
+      "afternoon_snack": 132.5,
+      "evening_snack": 16.0,
+      "unknown": 0
+    },
+    "fat_g_by_meal": {
+      "breakfast": 34.1,
+      "lunch": 125.9,
+      "dinner": 141.0,
+      "morning_snack": 0,
+      "afternoon_snack": 84.7,
+      "evening_snack": 16.0,
+      "unknown": 0
+    },
+    "sodium_mg_by_meal": {
+      "breakfast": 1451.0,
+      "lunch": 5267.0,
+      "dinner": 5828.0,
+      "morning_snack": 0,
+      "afternoon_snack": 3002.0,
+      "evening_snack": 120.0,
+      "unknown": 0
+    },
+    "missing_energy_count_by_meal": {
+      "breakfast": 0,
+      "lunch": 0,
+      "dinner": 0,
+      "morning_snack": 0,
+      "afternoon_snack": 0,
+      "evening_snack": 0,
+      "unknown": 0
+    },
+    "energy_share_pct_by_meal": {
+      "breakfast": 12.4,
+      "lunch": 30.0,
+      "dinner": 40.7,
+      "morning_snack": 0.0,
+      "afternoon_snack": 14.3,
+      "evening_snack": 2.5,
+      "unknown": 0.0
+    },
+    "record_count_by_meal": {
+      "breakfast": 14,
+      "lunch": 12,
+      "dinner": 18,
+      "morning_snack": 0,
+      "afternoon_snack": 10,
+      "evening_snack": 2,
+      "unknown": 0
+    },
+    "days_with_meal": {
+      "breakfast": 7,
+      "lunch": 7,
+      "dinner": 7,
+      "morning_snack": 0,
+      "afternoon_snack": 7,
+      "evening_snack": 2,
+      "unknown": 0
+    }
+  },
+  "stimulants": {
+    "caffeine": {
+      "daily_limit_mg": 400.0,
+      "limit_source_id": "MFDS_ADULT_CAFFEINE_LIMIT",
+      "daily_values": [
+        {
+          "date": "2026-10-21",
+          "known_subtotal_mg": 150.0,
+          "total_status": "complete",
+          "over_limit": false,
+          "decision_status": "below_limit",
+          "over_by_mg": null,
+          "over_by_is_lower_bound": null
+        },
+        {
+          "date": "2026-10-22",
+          "known_subtotal_mg": 150.0,
+          "total_status": "complete",
+          "over_limit": false,
+          "decision_status": "below_limit",
+          "over_by_mg": null,
+          "over_by_is_lower_bound": null
+        },
+        {
+          "date": "2026-10-23",
+          "known_subtotal_mg": 150.0,
+          "total_status": "complete",
+          "over_limit": false,
+          "decision_status": "below_limit",
+          "over_by_mg": null,
+          "over_by_is_lower_bound": null
+        },
+        {
+          "date": "2026-10-24",
+          "known_subtotal_mg": 0,
+          "total_status": "no_stimulant_items",
+          "over_limit": null,
+          "decision_status": "no_stimulant_items",
+          "over_by_mg": null,
+          "over_by_is_lower_bound": null
+        },
+        {
+          "date": "2026-10-25",
+          "known_subtotal_mg": 0,
+          "total_status": "no_stimulant_items",
+          "over_limit": null,
+          "decision_status": "no_stimulant_items",
+          "over_by_mg": null,
+          "over_by_is_lower_bound": null
+        },
+        {
+          "date": "2026-10-26",
+          "known_subtotal_mg": 150.0,
+          "total_status": "complete",
+          "over_limit": false,
+          "decision_status": "below_limit",
+          "over_by_mg": null,
+          "over_by_is_lower_bound": null
+        },
+        {
+          "date": "2026-10-27",
+          "known_subtotal_mg": 150.0,
+          "total_status": "complete",
+          "over_limit": false,
+          "decision_status": "below_limit",
+          "over_by_mg": null,
+          "over_by_is_lower_bound": null
+        }
+      ],
+      "over_limit_dates": [],
+      "over_limit_day_count": 0,
+      "max_consecutive_over_days": 0,
+      "unknown_item_days": [],
+      "unknown_item_day_count": 0,
+      "decision_status": "below_limit",
+      "contributors": {}
+    },
+    "taurine": {
+      "daily_values": [
+        {
+          "date": "2026-10-21",
+          "known_subtotal_mg": 0,
+          "total_status": "incomplete"
+        },
+        {
+          "date": "2026-10-22",
+          "known_subtotal_mg": 0,
+          "total_status": "incomplete"
+        },
+        {
+          "date": "2026-10-23",
+          "known_subtotal_mg": 0,
+          "total_status": "incomplete"
+        },
+        {
+          "date": "2026-10-24",
+          "known_subtotal_mg": 0,
+          "total_status": "no_stimulant_items"
+        },
+        {
+          "date": "2026-10-25",
+          "known_subtotal_mg": 0,
+          "total_status": "no_stimulant_items"
+        },
+        {
+          "date": "2026-10-26",
+          "known_subtotal_mg": 0,
+          "total_status": "incomplete"
+        },
+        {
+          "date": "2026-10-27",
+          "known_subtotal_mg": 0,
+          "total_status": "incomplete"
+        }
+      ],
+      "threshold_mg": null,
+      "decision_status": "intake_tracked_no_threshold_configured"
+    },
+    "items": [
+      {
+        "record_id": "2151ca55-3a26-5ea3-ad7b-60abc3f227fc",
+        "date": "2026-10-21",
+        "meal_type": "breakfast",
+        "title": "카페 아메리카노 Tall(스타벅스)",
+        "match_status": "exact_match",
+        "catalog_id": "stim-starbucks-americano-tall-355",
+        "caffeine_mg": 150.0,
+        "taurine_mg": null,
+        "caffeine_status": "verified",
+        "taurine_status": "unknown",
+        "needs_user_clarification": false,
+        "suggested_catalog_ids": []
+      },
+      {
+        "record_id": "0012784a-c1e2-558f-86de-064cc65821eb",
+        "date": "2026-10-22",
+        "meal_type": "lunch",
+        "title": "카페 아메리카노 Tall(스타벅스)",
+        "match_status": "exact_match",
+        "catalog_id": "stim-starbucks-americano-tall-355",
+        "caffeine_mg": 150.0,
+        "taurine_mg": null,
+        "caffeine_status": "verified",
+        "taurine_status": "unknown",
+        "needs_user_clarification": false,
+        "suggested_catalog_ids": []
+      },
+      {
+        "record_id": "a4f7b3ef-7cf9-57b1-887a-a6cbde6184ce",
+        "date": "2026-10-23",
+        "meal_type": "breakfast",
+        "title": "카페 아메리카노 Tall(스타벅스)",
+        "match_status": "exact_match",
+        "catalog_id": "stim-starbucks-americano-tall-355",
+        "caffeine_mg": 150.0,
+        "taurine_mg": null,
+        "caffeine_status": "verified",
+        "taurine_status": "unknown",
+        "needs_user_clarification": false,
+        "suggested_catalog_ids": []
+      },
+      {
+        "record_id": "0aa6985a-2b61-5976-b261-e6eded557a36",
+        "date": "2026-10-26",
+        "meal_type": "breakfast",
+        "title": "카페 아메리카노 Tall(스타벅스)",
+        "match_status": "exact_match",
+        "catalog_id": "stim-starbucks-americano-tall-355",
+        "caffeine_mg": 150.0,
+        "taurine_mg": null,
+        "caffeine_status": "verified",
+        "taurine_status": "unknown",
+        "needs_user_clarification": false,
+        "suggested_catalog_ids": []
+      },
+      {
+        "record_id": "892d95f9-2129-5aeb-a201-975c5bcd8566",
+        "date": "2026-10-27",
+        "meal_type": "lunch",
+        "title": "카페 아메리카노 Tall(스타벅스)",
+        "match_status": "exact_match",
+        "catalog_id": "stim-starbucks-americano-tall-355",
+        "caffeine_mg": 150.0,
+        "taurine_mg": null,
+        "caffeine_status": "verified",
+        "taurine_status": "unknown",
+        "needs_user_clarification": false,
+        "suggested_catalog_ids": []
+      }
+    ]
+  },
+  "diet_score": {
+    "score_version": "diet_score_v1",
+    "basis": "project_defined_not_medical",
+    "components": {
+      "energy_balance": {
+        "weight": 35,
+        "status": "assessed",
+        "reason": null,
+        "score": 87.5,
+        "days_used": 7
+      },
+      "sodium": {
+        "weight": 25,
+        "status": "assessed",
+        "reason": null,
+        "score": 88.4,
+        "days_used": 7
+      },
+      "stimulant": {
+        "weight": 20,
+        "status": "assessed",
+        "reason": null,
+        "score": 100.0,
+        "days_used": 5
+      },
+      "meal_regularity": {
+        "weight": 20,
+        "status": "assessed",
+        "reason": null,
+        "score": 100.0,
+        "days_used": 7
+      }
+    },
+    "assessed_weight": 100,
+    "eligible_days": 7,
+    "required_eligible_days": 4,
+    "status": "scored",
+    "reason": null,
+    "score": 93,
+    "band": "very_good",
+    "band_ko": "매우 좋음",
+    "caps_applied": []
+  },
+  "evidence": [
+    {
+      "ref": "ev-period-start",
+      "path": "period.start_date",
+      "value": "2026-10-21",
+      "unit": "date"
+    },
+    {
+      "ref": "ev-period-end",
+      "path": "period.end_date",
+      "value": "2026-10-27",
+      "unit": "date"
+    },
+    {
+      "ref": "ev-days-in-period",
+      "path": "data_quality.days_in_period",
+      "value": 7,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-days-with-records",
+      "path": "data_quality.days_with_records",
+      "value": 7,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-eligible-days",
+      "path": "data_quality.eligible_days",
+      "value": 7,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-meal-record-count",
+      "path": "data_quality.meal_record_count",
+      "value": 56,
+      "unit": "records"
+    },
+    {
+      "ref": "ev-missing-macro-records",
+      "path": "data_quality.records_with_missing_macros",
+      "value": 0,
+      "unit": "records"
+    },
+    {
+      "ref": "ev-stimulant-unknown-items",
+      "path": "data_quality.stimulant_unknown_item_count",
+      "value": 0,
+      "unit": "records"
+    },
+    {
+      "ref": "ev-unmatched-foods",
+      "path": "data_quality.unmatched_food_count",
+      "value": 0,
+      "unit": "records"
+    },
+    {
+      "ref": "ev-avg-energy_kcal",
+      "path": "weekly_summary.nutrients.energy_kcal.observed_day_average",
+      "value": 1690.6,
+      "unit": "kcal/day"
+    },
+    {
+      "ref": "ev-avg-protein_g",
+      "path": "weekly_summary.nutrients.protein_g.observed_day_average",
+      "value": 92.4,
+      "unit": "g/day"
+    },
+    {
+      "ref": "ev-ref-protein_g-min",
+      "path": "weekly_summary.nutrients.protein_g.reference.min",
+      "value": 65,
+      "unit": "g/day"
+    },
+    {
+      "ref": "ev-avg-carbohydrate_g",
+      "path": "weekly_summary.nutrients.carbohydrate_g.observed_day_average",
+      "value": 200.1,
+      "unit": "g/day"
+    },
+    {
+      "ref": "ev-avg-fat_g",
+      "path": "weekly_summary.nutrients.fat_g.observed_day_average",
+      "value": 57.4,
+      "unit": "g/day"
+    },
+    {
+      "ref": "ev-avg-saturated_fat_g",
+      "path": "weekly_summary.nutrients.saturated_fat_g.observed_day_average",
+      "value": 19.6,
+      "unit": "g/day"
+    },
+    {
+      "ref": "ev-avg-sugar_g",
+      "path": "weekly_summary.nutrients.sugar_g.observed_day_average",
+      "value": 36.4,
+      "unit": "g/day"
+    },
+    {
+      "ref": "ev-ref-fiber_g-min",
+      "path": "weekly_summary.nutrients.fiber_g.reference.min",
+      "value": 25,
+      "unit": "g/day"
+    },
+    {
+      "ref": "ev-avg-sodium_mg",
+      "path": "weekly_summary.nutrients.sodium_mg.observed_day_average",
+      "value": 2238.3,
+      "unit": "mg/day"
+    },
+    {
+      "ref": "ev-ref-potassium_mg-min",
+      "path": "weekly_summary.nutrients.potassium_mg.reference.min",
+      "value": 3500,
+      "unit": "mg/day"
+    },
+    {
+      "ref": "ev-share-protein",
+      "path": "weekly_summary.energy_share_pct.values.protein",
+      "value": 21.9,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-carbohydrate",
+      "path": "weekly_summary.energy_share_pct.values.carbohydrate",
+      "value": 47.3,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-ref-carbohydrate-min",
+      "path": "weekly_summary.energy_share_pct.reference.carbohydrate.min",
+      "value": 50,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-ref-carbohydrate-max",
+      "path": "weekly_summary.energy_share_pct.reference.carbohydrate.max",
+      "value": 65,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-fat",
+      "path": "weekly_summary.energy_share_pct.values.fat",
+      "value": 30.6,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-ref-fat-min",
+      "path": "weekly_summary.energy_share_pct.reference.fat.min",
+      "value": 15,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-ref-fat-max",
+      "path": "weekly_summary.energy_share_pct.reference.fat.max",
+      "value": 30,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-saturated_fat",
+      "path": "weekly_summary.energy_share_pct.values.saturated_fat",
+      "value": 10.4,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-ref-saturated_fat-max",
+      "path": "weekly_summary.energy_share_pct.reference.saturated_fat.max",
+      "value": 10,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-sugar",
+      "path": "weekly_summary.energy_share_pct.values.sugar",
+      "value": 8.6,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-share-ref-sugar-max",
+      "path": "weekly_summary.energy_share_pct.reference.sugar.max",
+      "value": 20,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-sodium-limit",
+      "path": "weekly_summary.sodium.daily_limit_mg",
+      "value": 2300.0,
+      "unit": "mg/day"
+    },
+    {
+      "ref": "ev-sodium-days-above",
+      "path": "weekly_summary.sodium.days_above",
+      "value": [
+        "2026-10-22",
+        "2026-10-24"
+      ],
+      "unit": "dates"
+    },
+    {
+      "ref": "ev-sodium-days-above-count",
+      "path": "weekly_summary.sodium.days_above_count",
+      "value": 2,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-sodium-days-assessed",
+      "path": "weekly_summary.sodium.days_assessed",
+      "value": 7,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-food-sodium-2026-10-22-1",
+      "path": "weekly_summary.sodium.contributors.2026-10-22.0.amount",
+      "value": 780.0,
+      "unit": "mg",
+      "date": "2026-10-22",
+      "meal_type": "lunch",
+      "food": "연어 포케(샐러드박스)"
+    },
+    {
+      "ref": "ev-food-sodium-2026-10-22-2",
+      "path": "weekly_summary.sodium.contributors.2026-10-22.1.amount",
+      "value": 480.0,
+      "unit": "mg",
+      "date": "2026-10-22",
+      "meal_type": "afternoon_snack",
+      "food": "닭가슴살 소시지 오리지널(허닭)"
+    },
+    {
+      "ref": "ev-food-sodium-2026-10-24-1",
+      "path": "weekly_summary.sodium.contributors.2026-10-24.0.amount",
+      "value": 1896.0,
+      "unit": "mg",
+      "date": "2026-10-24",
+      "meal_type": "dinner",
+      "food": "엽기떡볶이 착한맛(엽기떡볶이)"
+    },
+    {
+      "ref": "ev-food-sodium-2026-10-24-2",
+      "path": "weekly_summary.sodium.contributors.2026-10-24.1.amount",
+      "value": 1380.0,
+      "unit": "mg",
+      "date": "2026-10-24",
+      "meal_type": "lunch",
+      "food": "콤비네이션 피자 2조각(도미노피자)"
+    },
+    {
+      "ref": "ev-caffeine-limit",
+      "path": "stimulants.caffeine.daily_limit_mg",
+      "value": 400.0,
+      "unit": "mg/day"
+    },
+    {
+      "ref": "ev-caffeine-over-days-count",
+      "path": "stimulants.caffeine.over_limit_day_count",
+      "value": 0,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-caffeine-max-consecutive",
+      "path": "stimulants.caffeine.max_consecutive_over_days",
+      "value": 0,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-caffeine-2026-10-21-known_subtotal",
+      "path": "stimulants.caffeine.daily_values.0.known_subtotal_mg",
+      "value": 150.0,
+      "unit": "mg",
+      "date": "2026-10-21"
+    },
+    {
+      "ref": "ev-caffeine-2026-10-22-known_subtotal",
+      "path": "stimulants.caffeine.daily_values.1.known_subtotal_mg",
+      "value": 150.0,
+      "unit": "mg",
+      "date": "2026-10-22"
+    },
+    {
+      "ref": "ev-caffeine-2026-10-23-known_subtotal",
+      "path": "stimulants.caffeine.daily_values.2.known_subtotal_mg",
+      "value": 150.0,
+      "unit": "mg",
+      "date": "2026-10-23"
+    },
+    {
+      "ref": "ev-caffeine-2026-10-24-known_subtotal",
+      "path": "stimulants.caffeine.daily_values.3.known_subtotal_mg",
+      "value": 0,
+      "unit": "mg",
+      "date": "2026-10-24"
+    },
+    {
+      "ref": "ev-caffeine-2026-10-25-known_subtotal",
+      "path": "stimulants.caffeine.daily_values.4.known_subtotal_mg",
+      "value": 0,
+      "unit": "mg",
+      "date": "2026-10-25"
+    },
+    {
+      "ref": "ev-caffeine-2026-10-26-known_subtotal",
+      "path": "stimulants.caffeine.daily_values.5.known_subtotal_mg",
+      "value": 150.0,
+      "unit": "mg",
+      "date": "2026-10-26"
+    },
+    {
+      "ref": "ev-caffeine-2026-10-27-known_subtotal",
+      "path": "stimulants.caffeine.daily_values.6.known_subtotal_mg",
+      "value": 150.0,
+      "unit": "mg",
+      "date": "2026-10-27"
+    },
+    {
+      "ref": "ev-taurine-2026-10-21-known_subtotal",
+      "path": "stimulants.taurine.daily_values.0.known_subtotal_mg",
+      "value": 0,
+      "unit": "mg",
+      "date": "2026-10-21"
+    },
+    {
+      "ref": "ev-taurine-2026-10-22-known_subtotal",
+      "path": "stimulants.taurine.daily_values.1.known_subtotal_mg",
+      "value": 0,
+      "unit": "mg",
+      "date": "2026-10-22"
+    },
+    {
+      "ref": "ev-taurine-2026-10-23-known_subtotal",
+      "path": "stimulants.taurine.daily_values.2.known_subtotal_mg",
+      "value": 0,
+      "unit": "mg",
+      "date": "2026-10-23"
+    },
+    {
+      "ref": "ev-taurine-2026-10-24-known_subtotal",
+      "path": "stimulants.taurine.daily_values.3.known_subtotal_mg",
+      "value": 0,
+      "unit": "mg",
+      "date": "2026-10-24"
+    },
+    {
+      "ref": "ev-taurine-2026-10-25-known_subtotal",
+      "path": "stimulants.taurine.daily_values.4.known_subtotal_mg",
+      "value": 0,
+      "unit": "mg",
+      "date": "2026-10-25"
+    },
+    {
+      "ref": "ev-taurine-2026-10-26-known_subtotal",
+      "path": "stimulants.taurine.daily_values.5.known_subtotal_mg",
+      "value": 0,
+      "unit": "mg",
+      "date": "2026-10-26"
+    },
+    {
+      "ref": "ev-taurine-2026-10-27-known_subtotal",
+      "path": "stimulants.taurine.daily_values.6.known_subtotal_mg",
+      "value": 0,
+      "unit": "mg",
+      "date": "2026-10-27"
+    },
+    {
+      "ref": "ev-day-2026-10-21-energy_kcal",
+      "path": "daily_series.0.energy_kcal",
+      "value": 1627.5,
+      "unit": "kcal",
+      "date": "2026-10-21"
+    },
+    {
+      "ref": "ev-day-2026-10-21-protein_g",
+      "path": "daily_series.0.protein_g",
+      "value": 100.4,
+      "unit": "g",
+      "date": "2026-10-21"
+    },
+    {
+      "ref": "ev-day-2026-10-21-carbohydrate_g",
+      "path": "daily_series.0.carbohydrate_g",
+      "value": 181.7,
+      "unit": "g",
+      "date": "2026-10-21"
+    },
+    {
+      "ref": "ev-day-2026-10-21-fat_g",
+      "path": "daily_series.0.fat_g",
+      "value": 55.5,
+      "unit": "g",
+      "date": "2026-10-21"
+    },
+    {
+      "ref": "ev-day-2026-10-21-sugar_g",
+      "path": "daily_series.0.sugar_g",
+      "value": 36.6,
+      "unit": "g",
+      "date": "2026-10-21"
+    },
+    {
+      "ref": "ev-day-2026-10-21-sodium_mg",
+      "path": "daily_series.0.sodium_mg",
+      "value": 1798.5,
+      "unit": "mg",
+      "date": "2026-10-21"
+    },
+    {
+      "ref": "ev-day-2026-10-22-energy_kcal",
+      "path": "daily_series.1.energy_kcal",
+      "value": 1569.0,
+      "unit": "kcal",
+      "date": "2026-10-22"
+    },
+    {
+      "ref": "ev-day-2026-10-22-protein_g",
+      "path": "daily_series.1.protein_g",
+      "value": 107.7,
+      "unit": "g",
+      "date": "2026-10-22"
+    },
+    {
+      "ref": "ev-day-2026-10-22-carbohydrate_g",
+      "path": "daily_series.1.carbohydrate_g",
+      "value": 167.6,
+      "unit": "g",
+      "date": "2026-10-22"
+    },
+    {
+      "ref": "ev-day-2026-10-22-fat_g",
+      "path": "daily_series.1.fat_g",
+      "value": 52.7,
+      "unit": "g",
+      "date": "2026-10-22"
+    },
+    {
+      "ref": "ev-day-2026-10-22-sugar_g",
+      "path": "daily_series.1.sugar_g",
+      "value": 34.6,
+      "unit": "g",
+      "date": "2026-10-22"
+    },
+    {
+      "ref": "ev-day-2026-10-22-sodium_mg",
+      "path": "daily_series.1.sodium_mg",
+      "value": 2365.0,
+      "unit": "mg",
+      "date": "2026-10-22"
+    },
+    {
+      "ref": "ev-day-2026-10-23-energy_kcal",
+      "path": "daily_series.2.energy_kcal",
+      "value": 1608.0,
+      "unit": "kcal",
+      "date": "2026-10-23"
+    },
+    {
+      "ref": "ev-day-2026-10-23-protein_g",
+      "path": "daily_series.2.protein_g",
+      "value": 76.5,
+      "unit": "g",
+      "date": "2026-10-23"
+    },
+    {
+      "ref": "ev-day-2026-10-23-carbohydrate_g",
+      "path": "daily_series.2.carbohydrate_g",
+      "value": 176.0,
+      "unit": "g",
+      "date": "2026-10-23"
+    },
+    {
+      "ref": "ev-day-2026-10-23-fat_g",
+      "path": "daily_series.2.fat_g",
+      "value": 65.5,
+      "unit": "g",
+      "date": "2026-10-23"
+    },
+    {
+      "ref": "ev-day-2026-10-23-sugar_g",
+      "path": "daily_series.2.sugar_g",
+      "value": 18.8,
+      "unit": "g",
+      "date": "2026-10-23"
+    },
+    {
+      "ref": "ev-day-2026-10-23-sodium_mg",
+      "path": "daily_series.2.sodium_mg",
+      "value": 1725.0,
+      "unit": "mg",
+      "date": "2026-10-23"
+    },
+    {
+      "ref": "ev-day-2026-10-24-energy_kcal",
+      "path": "daily_series.3.energy_kcal",
+      "value": 2122.0,
+      "unit": "kcal",
+      "date": "2026-10-24"
+    },
+    {
+      "ref": "ev-day-2026-10-24-protein_g",
+      "path": "daily_series.3.protein_g",
+      "value": 64.3,
+      "unit": "g",
+      "date": "2026-10-24"
+    },
+    {
+      "ref": "ev-day-2026-10-24-carbohydrate_g",
+      "path": "daily_series.3.carbohydrate_g",
+      "value": 301.4,
+      "unit": "g",
+      "date": "2026-10-24"
+    },
+    {
+      "ref": "ev-day-2026-10-24-fat_g",
+      "path": "daily_series.3.fat_g",
+      "value": 72.8,
+      "unit": "g",
+      "date": "2026-10-24"
+    },
+    {
+      "ref": "ev-day-2026-10-24-sugar_g",
+      "path": "daily_series.3.sugar_g",
+      "value": 78.4,
+      "unit": "g",
+      "date": "2026-10-24"
+    },
+    {
+      "ref": "ev-day-2026-10-24-sodium_mg",
+      "path": "daily_series.3.sodium_mg",
+      "value": 4096.0,
+      "unit": "mg",
+      "date": "2026-10-24"
+    },
+    {
+      "ref": "ev-day-2026-10-25-energy_kcal",
+      "path": "daily_series.4.energy_kcal",
+      "value": 1757.0,
+      "unit": "kcal",
+      "date": "2026-10-25"
+    },
+    {
+      "ref": "ev-day-2026-10-25-protein_g",
+      "path": "daily_series.4.protein_g",
+      "value": 111.5,
+      "unit": "g",
+      "date": "2026-10-25"
+    },
+    {
+      "ref": "ev-day-2026-10-25-carbohydrate_g",
+      "path": "daily_series.4.carbohydrate_g",
+      "value": 203.1,
+      "unit": "g",
+      "date": "2026-10-25"
+    },
+    {
+      "ref": "ev-day-2026-10-25-fat_g",
+      "path": "daily_series.4.fat_g",
+      "value": 53.9,
+      "unit": "g",
+      "date": "2026-10-25"
+    },
+    {
+      "ref": "ev-day-2026-10-25-sugar_g",
+      "path": "daily_series.4.sugar_g",
+      "value": 34.4,
+      "unit": "g",
+      "date": "2026-10-25"
+    },
+    {
+      "ref": "ev-day-2026-10-25-sodium_mg",
+      "path": "daily_series.4.sodium_mg",
+      "value": 2033.0,
+      "unit": "mg",
+      "date": "2026-10-25"
+    },
+    {
+      "ref": "ev-day-2026-10-26-energy_kcal",
+      "path": "daily_series.5.energy_kcal",
+      "value": 1577.5,
+      "unit": "kcal",
+      "date": "2026-10-26"
+    },
+    {
+      "ref": "ev-day-2026-10-26-protein_g",
+      "path": "daily_series.5.protein_g",
+      "value": 82.4,
+      "unit": "g",
+      "date": "2026-10-26"
+    },
+    {
+      "ref": "ev-day-2026-10-26-carbohydrate_g",
+      "path": "daily_series.5.carbohydrate_g",
+      "value": 170.7,
+      "unit": "g",
+      "date": "2026-10-26"
+    },
+    {
+      "ref": "ev-day-2026-10-26-fat_g",
+      "path": "daily_series.5.fat_g",
+      "value": 62.2,
+      "unit": "g",
+      "date": "2026-10-26"
+    },
+    {
+      "ref": "ev-day-2026-10-26-sugar_g",
+      "path": "daily_series.5.sugar_g",
+      "value": 23.6,
+      "unit": "g",
+      "date": "2026-10-26"
+    },
+    {
+      "ref": "ev-day-2026-10-26-sodium_mg",
+      "path": "daily_series.5.sodium_mg",
+      "value": 1465.5,
+      "unit": "mg",
+      "date": "2026-10-26"
+    },
+    {
+      "ref": "ev-day-2026-10-27-energy_kcal",
+      "path": "daily_series.6.energy_kcal",
+      "value": 1573.0,
+      "unit": "kcal",
+      "date": "2026-10-27"
+    },
+    {
+      "ref": "ev-day-2026-10-27-protein_g",
+      "path": "daily_series.6.protein_g",
+      "value": 104.0,
+      "unit": "g",
+      "date": "2026-10-27"
+    },
+    {
+      "ref": "ev-day-2026-10-27-carbohydrate_g",
+      "path": "daily_series.6.carbohydrate_g",
+      "value": 200.0,
+      "unit": "g",
+      "date": "2026-10-27"
+    },
+    {
+      "ref": "ev-day-2026-10-27-fat_g",
+      "path": "daily_series.6.fat_g",
+      "value": 39.3,
+      "unit": "g",
+      "date": "2026-10-27"
+    },
+    {
+      "ref": "ev-day-2026-10-27-sugar_g",
+      "path": "daily_series.6.sugar_g",
+      "value": 28.3,
+      "unit": "g",
+      "date": "2026-10-27"
+    },
+    {
+      "ref": "ev-day-2026-10-27-sodium_mg",
+      "path": "daily_series.6.sodium_mg",
+      "value": 2185.0,
+      "unit": "mg",
+      "date": "2026-10-27"
+    },
+    {
+      "ref": "ev-meal-energy-breakfast",
+      "path": "meal_distribution.energy_kcal_by_meal.breakfast",
+      "value": 1466.0,
+      "unit": "kcal"
+    },
+    {
+      "ref": "ev-meal-energy-share-breakfast",
+      "path": "meal_distribution.energy_share_pct_by_meal.breakfast",
+      "value": 12.4,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-meal-days-breakfast",
+      "path": "meal_distribution.days_with_meal.breakfast",
+      "value": 7,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-meal-energy-lunch",
+      "path": "meal_distribution.energy_kcal_by_meal.lunch",
+      "value": 3555.0,
+      "unit": "kcal"
+    },
+    {
+      "ref": "ev-meal-energy-share-lunch",
+      "path": "meal_distribution.energy_share_pct_by_meal.lunch",
+      "value": 30.0,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-meal-days-lunch",
+      "path": "meal_distribution.days_with_meal.lunch",
+      "value": 7,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-meal-energy-dinner",
+      "path": "meal_distribution.energy_kcal_by_meal.dinner",
+      "value": 4817.0,
+      "unit": "kcal"
+    },
+    {
+      "ref": "ev-meal-energy-share-dinner",
+      "path": "meal_distribution.energy_share_pct_by_meal.dinner",
+      "value": 40.7,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-meal-days-dinner",
+      "path": "meal_distribution.days_with_meal.dinner",
+      "value": 7,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-meal-energy-afternoon_snack",
+      "path": "meal_distribution.energy_kcal_by_meal.afternoon_snack",
+      "value": 1696.0,
+      "unit": "kcal"
+    },
+    {
+      "ref": "ev-meal-energy-share-afternoon_snack",
+      "path": "meal_distribution.energy_share_pct_by_meal.afternoon_snack",
+      "value": 14.3,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-meal-days-afternoon_snack",
+      "path": "meal_distribution.days_with_meal.afternoon_snack",
+      "value": 7,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-meal-energy-evening_snack",
+      "path": "meal_distribution.energy_kcal_by_meal.evening_snack",
+      "value": 300.0,
+      "unit": "kcal"
+    },
+    {
+      "ref": "ev-meal-energy-share-evening_snack",
+      "path": "meal_distribution.energy_share_pct_by_meal.evening_snack",
+      "value": 2.5,
+      "unit": "%"
+    },
+    {
+      "ref": "ev-meal-days-evening_snack",
+      "path": "meal_distribution.days_with_meal.evening_snack",
+      "value": 2,
+      "unit": "days"
+    },
+    {
+      "ref": "ev-score",
+      "path": "diet_score.score",
+      "value": 93,
+      "unit": "points"
+    },
+    {
+      "ref": "ev-score-energy_balance",
+      "path": "diet_score.components.energy_balance.score",
+      "value": 87.5,
+      "unit": "points"
+    },
+    {
+      "ref": "ev-score-sodium",
+      "path": "diet_score.components.sodium.score",
+      "value": 88.4,
+      "unit": "points"
+    },
+    {
+      "ref": "ev-score-stimulant",
+      "path": "diet_score.components.stimulant.score",
+      "value": 100.0,
+      "unit": "points"
+    },
+    {
+      "ref": "ev-score-meal_regularity",
+      "path": "diet_score.components.meal_regularity.score",
+      "value": 100.0,
+      "unit": "points"
+    }
+  ],
+  "insights": [
+    {
+      "id": "ins-01",
+      "rule_id": "SODIUM_ABOVE_REFERENCE_DAYS",
+      "priority": 2,
+      "severity": "warning",
+      "facts": {
+        "days_above": [
+          "2026-10-22",
+          "2026-10-24"
+        ],
+        "days_above_count": 2,
+        "days_assessed": 7,
+        "limit_id": "KDRI2020_ADULT_SODIUM_CDRR"
+      },
+      "evidence_refs": [
+        "ev-sodium-days-above",
+        "ev-sodium-days-above-count",
+        "ev-sodium-limit",
+        "ev-avg-sodium_mg",
+        "ev-day-2026-10-22-sodium_mg",
+        "ev-day-2026-10-24-sodium_mg",
+        "ev-food-sodium-2026-10-22-1",
+        "ev-food-sodium-2026-10-22-2",
+        "ev-food-sodium-2026-10-24-1",
+        "ev-food-sodium-2026-10-24-2"
+      ]
+    },
+    {
+      "id": "ins-02",
+      "rule_id": "ENERGY_SHARE_OUT_OF_REFERENCE",
+      "priority": 3,
+      "severity": "info",
+      "facts": {
+        "nutrient": "carbohydrate",
+        "share_pct": 47.3,
+        "status": "below",
+        "reference_id": "REF_ADULT_20_39_CARBOHYDRATE_SHARE"
+      },
+      "evidence_refs": [
+        "ev-share-carbohydrate",
+        "ev-share-ref-carbohydrate-min",
+        "ev-share-ref-carbohydrate-max"
+      ]
+    },
+    {
+      "id": "ins-03",
+      "rule_id": "ENERGY_SHARE_OUT_OF_REFERENCE",
+      "priority": 3,
+      "severity": "info",
+      "facts": {
+        "nutrient": "fat",
+        "share_pct": 30.6,
+        "status": "above",
+        "reference_id": "REF_ADULT_20_39_FAT_SHARE"
+      },
+      "evidence_refs": [
+        "ev-share-fat",
+        "ev-share-ref-fat-min",
+        "ev-share-ref-fat-max"
+      ]
+    },
+    {
+      "id": "ins-04",
+      "rule_id": "ENERGY_SHARE_OUT_OF_REFERENCE",
+      "priority": 3,
+      "severity": "info",
+      "facts": {
+        "nutrient": "saturated_fat",
+        "share_pct": 10.4,
+        "status": "above",
+        "reference_id": "REF_ADULT_20_39_SATURATED_FAT_SHARE"
+      },
+      "evidence_refs": [
+        "ev-share-saturated_fat",
+        "ev-share-ref-saturated_fat-max"
+      ]
+    },
+    {
+      "id": "ins-05",
+      "rule_id": "MACRO_SHARE_AVAILABLE",
+      "priority": 9,
+      "severity": "info",
+      "facts": {
+        "values": {
+          "protein": 21.9,
+          "carbohydrate": 47.3,
+          "fat": 30.6
+        },
+        "basis": "recorded_energy_kcal",
+        "days_used": [
+          "2026-10-21",
+          "2026-10-22",
+          "2026-10-23",
+          "2026-10-24",
+          "2026-10-25",
+          "2026-10-26",
+          "2026-10-27"
+        ]
+      },
+      "evidence_refs": [
+        "ev-share-protein",
+        "ev-share-carbohydrate",
+        "ev-share-fat"
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "id": "ins-01",
+      "rule_id": "SODIUM_ABOVE_REFERENCE_DAYS",
+      "priority": 2,
+      "severity": "warning",
+      "facts": {
+        "days_above": [
+          "2026-10-22",
+          "2026-10-24"
+        ],
+        "days_above_count": 2,
+        "days_assessed": 7,
+        "limit_id": "KDRI2020_ADULT_SODIUM_CDRR"
+      },
+      "evidence_refs": [
+        "ev-sodium-days-above",
+        "ev-sodium-days-above-count",
+        "ev-sodium-limit",
+        "ev-avg-sodium_mg",
+        "ev-day-2026-10-22-sodium_mg",
+        "ev-day-2026-10-24-sodium_mg",
+        "ev-food-sodium-2026-10-22-1",
+        "ev-food-sodium-2026-10-22-2",
+        "ev-food-sodium-2026-10-24-1",
+        "ev-food-sodium-2026-10-24-2"
+      ]
+    }
+  ],
+  "limitations": [],
+  "charts": {
+    "caffeine_daily": {
+      "chart_id": "caffeine_daily",
+      "type": "line",
+      "title": "일별 카페인 섭취량",
+      "x_key": "date",
+      "series": [
+        {
+          "key": "caffeine_known_subtotal_mg",
+          "label": "확인된 섭취량",
+          "unit": "mg"
+        },
+        {
+          "key": "configured_limit_mg",
+          "label": "일일 기준",
+          "unit": "mg"
+        }
+      ],
+      "data": [
+        {
+          "date": "2026-10-21",
+          "caffeine_known_subtotal_mg": 150.0,
+          "configured_limit_mg": 400.0,
+          "status": "complete"
+        },
+        {
+          "date": "2026-10-22",
+          "caffeine_known_subtotal_mg": 150.0,
+          "configured_limit_mg": 400.0,
+          "status": "complete"
+        },
+        {
+          "date": "2026-10-23",
+          "caffeine_known_subtotal_mg": 150.0,
+          "configured_limit_mg": 400.0,
+          "status": "complete"
+        },
+        {
+          "date": "2026-10-24",
+          "caffeine_known_subtotal_mg": 0,
+          "configured_limit_mg": 400.0,
+          "status": "no_stimulant_items"
+        },
+        {
+          "date": "2026-10-25",
+          "caffeine_known_subtotal_mg": 0,
+          "configured_limit_mg": 400.0,
+          "status": "no_stimulant_items"
+        },
+        {
+          "date": "2026-10-26",
+          "caffeine_known_subtotal_mg": 150.0,
+          "configured_limit_mg": 400.0,
+          "status": "complete"
+        },
+        {
+          "date": "2026-10-27",
+          "caffeine_known_subtotal_mg": 150.0,
+          "configured_limit_mg": 400.0,
+          "status": "complete"
+        }
+      ]
+    },
+    "daily_energy_sodium": {
+      "chart_id": "daily_energy_sodium",
+      "type": "bar",
+      "title": "일별 열량·나트륨 (기록된 식사 기준)",
+      "x_key": "date",
+      "series": [
+        {
+          "key": "energy_kcal",
+          "label": "열량",
+          "unit": "kcal"
+        },
+        {
+          "key": "sodium_mg",
+          "label": "나트륨",
+          "unit": "mg"
+        },
+        {
+          "key": "sodium_reference_mg",
+          "label": "나트륨 참조 기준",
+          "unit": "mg"
+        }
+      ],
+      "data": [
+        {
+          "date": "2026-10-21",
+          "energy_kcal": 1627.5,
+          "sodium_mg": 1798.5,
+          "sodium_reference_mg": 2300.0,
+          "status": "has_records",
+          "eligible_for_scoring": true
+        },
+        {
+          "date": "2026-10-22",
+          "energy_kcal": 1569.0,
+          "sodium_mg": 2365.0,
+          "sodium_reference_mg": 2300.0,
+          "status": "has_records",
+          "eligible_for_scoring": true
+        },
+        {
+          "date": "2026-10-23",
+          "energy_kcal": 1608.0,
+          "sodium_mg": 1725.0,
+          "sodium_reference_mg": 2300.0,
+          "status": "has_records",
+          "eligible_for_scoring": true
+        },
+        {
+          "date": "2026-10-24",
+          "energy_kcal": 2122.0,
+          "sodium_mg": 4096.0,
+          "sodium_reference_mg": 2300.0,
+          "status": "has_records",
+          "eligible_for_scoring": true
+        },
+        {
+          "date": "2026-10-25",
+          "energy_kcal": 1757.0,
+          "sodium_mg": 2033.0,
+          "sodium_reference_mg": 2300.0,
+          "status": "has_records",
+          "eligible_for_scoring": true
+        },
+        {
+          "date": "2026-10-26",
+          "energy_kcal": 1577.5,
+          "sodium_mg": 1465.5,
+          "sodium_reference_mg": 2300.0,
+          "status": "has_records",
+          "eligible_for_scoring": true
+        },
+        {
+          "date": "2026-10-27",
+          "energy_kcal": 1573.0,
+          "sodium_mg": 2185.0,
+          "sodium_reference_mg": 2300.0,
+          "status": "has_records",
+          "eligible_for_scoring": true
+        }
+      ]
+    },
+    "energy_share": {
+      "chart_id": "energy_share",
+      "type": "bar",
+      "title": "총열량 대비 비율 (기록된 식사 기준)",
+      "basis": "recorded_energy_kcal",
+      "data": [
+        {
+          "nutrient": "protein",
+          "share_pct": 21.9,
+          "min": null,
+          "max": null
+        },
+        {
+          "nutrient": "carbohydrate",
+          "share_pct": 47.3,
+          "min": 50,
+          "max": 65
+        },
+        {
+          "nutrient": "fat",
+          "share_pct": 30.6,
+          "min": 15,
+          "max": 30
+        },
+        {
+          "nutrient": "saturated_fat",
+          "share_pct": 10.4,
+          "min": null,
+          "max": 10
+        },
+        {
+          "nutrient": "sugar",
+          "share_pct": 8.6,
+          "min": null,
+          "max": 20
+        }
+      ]
+    },
+    "meal_distribution": {
+      "chart_id": "meal_distribution",
+      "type": "stacked_bar",
+      "title": "끼니별 열량 분포",
+      "data": [
+        {
+          "meal_type": "breakfast",
+          "energy_kcal": 1466.0,
+          "share_pct": 12.4
+        },
+        {
+          "meal_type": "lunch",
+          "energy_kcal": 3555.0,
+          "share_pct": 30.0
+        },
+        {
+          "meal_type": "dinner",
+          "energy_kcal": 4817.0,
+          "share_pct": 40.7
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "energy_kcal": 1696.0,
+          "share_pct": 14.3
+        },
+        {
+          "meal_type": "evening_snack",
+          "energy_kcal": 300.0,
+          "share_pct": 2.5
+        }
+      ]
+    }
+  }
+}

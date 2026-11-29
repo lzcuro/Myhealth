@@ -5,8 +5,7 @@ fewshot: 0
 models: []
 backends: []
 eval_sets:
-  - eval_a
-  - eval_b
+  - eval_b  # eval_a는 2026-11-29 보류 (docs/decisions/2026-11-29-scope-diet-coaching-only.md)
 notes: >
   모델 카드(config/models)와 프롬프트 버전이 정해진 뒤 models, backends,
   prompt_version을 채운다. 결과 디렉터리 이름은

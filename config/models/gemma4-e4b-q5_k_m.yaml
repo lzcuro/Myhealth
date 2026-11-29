@@ -1,0 +1,35 @@
+id: gemma4-e4b-q5_k_m
+family: gemma
+adapter: gemma
+role: quantization_ladder
+parameters: e4b
+quantization: q5_k_m
+format: gguf
+backend: llama_cpp
+device_backend: litert_lm
+weights:
+  source: https://huggingface.co/google/gemma-4-E4B-it
+  revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+  source_sha256: cfbd3d2f1cd71bd471c37fe2bf8546d5028d41e5736f64e1ca6c6b8893125503
+  bf16_sha256: e957c97f62fcd2842383fb9de16bb0593bd28e9cc384b135af3061582b0ebe38
+  conversion: gemma4-e4b-bf16의 BF16 GGUF를 llama-cpp-python 0.3.36의 llama_model_quantize로 Q5_K_M(LLAMA_FTYPE_MOSTLY_Q5_K_M)로
+    양자화했다. token_embedding_type=Q6_K로 token_embd와 per_layer_token_embd를 고정했다. scripts/quantize_ladder.py
+  path: models/gemma-4-E4B-it/gemma-4-E4B-it-Q5_K_M-embdQ6_K.gguf
+  sha256: 72f53d7f29f5009c0a8df448a9a86bd88d0f1b7c0884345f6e7d6e05297bebf8
+  size_bytes: 5762909408
+  license: apache-2.0
+  created_at: '2026-11-24'
+tensors:
+  params: 7518069290
+  bits_per_weight: 6.115
+  type_share:
+    Q6_K: 0.5412
+    Q5_K: 0.455
+    BF16: 0.0037
+    F32: 0.0001
+  embedding_types:
+    per_layer_token_embd.weight: Q6_K
+    token_embd.weight: Q6_K
+context_length: 131072
+prompt_version: diet_coaching_v1
+notes: 양자화 단계 실험용이다. 가중치는 models/ 아래에 두고 커밋하지 않는다.

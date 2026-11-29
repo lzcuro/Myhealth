@@ -1,0 +1,28 @@
+id: kanana1.5-2.1b-q4
+family: kanana
+adapter: kanana
+role: on_device_candidate
+parameters: 2.1b
+quantization: q4_k_m
+format: gguf
+backend: llama_cpp
+device_backend: litert_lm
+weights:
+  source: https://huggingface.co/kakaocorp/kanana-1.5-2.1b-instruct-2505
+  revision: 7df4bc35ccd610e451809d7106e1c3cf82bfd44c
+  source_sha256: 9a9d12e01656388e49114191ab235b8bec3b2214264341732798c698f0dd039f  # model.safetensors
+  conversion: >
+    llama.cpp convert_hf_to_gguf.py (ggml-org/llama.cpp 44d50873b56b568c28ef2ad8d6445069feaa9fbd, transformers 4.57.6, torch 2.11.0 CPU)
+    로 BF16 GGUF를 만든 뒤 llama-cpp-python 0.3.36의 llama_model_quantize로 Q4_K_M(LLAMA_FTYPE_MOSTLY_Q4_K_M)을 만들었다.
+    291개 텐서 중 32개는 Q4_K 블록에 맞지 않아 llama.cpp가 더 높은 정밀도로 대신 양자화했다(평균 5.23 BPW).
+  bf16_sha256: 50f785f6d7faed7736516fbf810f0bffdb0f857722533b69da26cdfdcf0fb985
+  path: models/kanana-1.5-2.1b-instruct-2505/kanana-1.5-2.1b-instruct-2505-Q4_K_M.gguf
+  sha256: 1409d3b6cc2bfcbff09a1c6836e930e6e8692c896a295e21356f029cd5054e68
+  size_bytes: 1522796768
+  license: apache-2.0
+  downloaded_at: "2026-11-23"
+context_length: 32768
+prompt_version: diet_coaching_v1
+notes: >
+  Kakao 공식 GGUF가 없어 공식 safetensors를 직접 변환·양자화했다. 다른 비교 모델은 배포된 GGUF를 그대로 쓴다.
+  채팅 템플릿은 agent/adapters/kanana.py가 tokenizer_config.json의 chat_template(v3-llama3.1)을 따른다.

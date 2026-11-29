@@ -18,7 +18,7 @@ data/*
 docs/paper/
 
 # 가중치
-models/
+/models/
 
 # 다른 경로에 두어도 DB·가중치는 커밋하지 않는다.
 *.sqlite
@@ -40,3 +40,32 @@ local.properties
 
 # OS / editor
 .DS_Store
+
+# 비밀 값
+.env
+*.log
+
+# 평가 run 원문 출력(모델별 run 디렉터리, GPT 골든 코칭). 로컬에만 둔다 (AGENTS.md 금지 항목: 평가 원문 출력을 외부로 보내지 않는다).
+# 요약은 eval/reports/에 있다.
+tests/exaone/
+tests/gemma/
+tests/gemma_mobile/
+tests/gemma_quant/
+tests/kanana/
+tests/qwen/
+tests/golden/coaching/
+
+# 스크립트가 다시 만드는 생성물
+eval/eval_b/synthetic/
+eval/eval_b/trend/scenarios/
+eval/eval_b/drafts/*/llm_input.json
+eval/eval_b/fixtures/*/llm_input.json
+
+# 주간 진행 보고 원고 (로컬 메모)
+/weekly_status/
+
+# Android 빌드 산출물, 기기용 모델
+android/**/build/
+android/**/.idea/
+*.apk
+*.litertlm

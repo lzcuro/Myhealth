@@ -1,0 +1,61 @@
+# 식단 점수 (0~100). 프로젝트가 정한 산식이며 공식 기준이나 의학적 평가가 아니다.
+# 참조 수치는 consumption_limits.yaml, nutrition_reference.yaml의 id로만 가져온다.
+# 결정: docs/decisions/2026-10-28-diet-score-and-sdk-nutrition.md
+
+schema_version: "0.1.0"
+score_version: "diet_score_v1"
+updated: "2026-10-28"
+
+# 하루를 점수 계산에 쓰려면 아침·점심·저녁 중 이만큼이 기록돼 있어야 한다.
+# 한 끼만 적힌 날의 합계는 하루 섭취량을 대표하지 못한다.
+eligible_day:
+  min_main_meals_logged: 2
+
+# 점수를 내려면 기간 일수 7일당 이만큼의 eligible day가 필요하다. 14일이면 8일.
+min_eligible_days_per_7: 4
+
+# 총열량 대비 비율은 해당 영양소가 기록된 식품의 열량이 전체 기록 열량의 이 비율 이상일 때만 낸다.
+energy_share_min_energy_coverage: 0.8
+
+# 판정 가능한 component 가중치 합이 이 값보다 작으면 점수를 내지 않는다.
+min_assessable_weight: 60
+
+components:
+  energy_balance:
+    weight: 35
+    # nutrition_reference.yaml의 energy_share_pct 기준(탄수화물·지방·포화지방·당) 중 프로필에 맞는 것을 모두 쓴다.
+    # 하루 점수 = 비율을 낼 수 있었던 영양소 점수의 평균.
+    # 범위를 벗어난 거리(%p)가 이 값이면 해당 영양소 점수 0
+    zero_at_distance_pp: 15
+    min_days: 2
+
+  sodium:
+    weight: 25
+    limit_id: KDRI2020_ADULT_SODIUM_CDRR
+    # 기준값의 이 배수에서 0점. 기준 이하 1점, 그 사이는 선형
+    zero_at_ratio: 2.0
+    min_days: 2
+
+  stimulant:
+    weight: 20
+    # 확정 초과일 0점, 판정 가능한 미초과일(below_limit) 1점.
+    # partially_assessable 날과 각성 성분 후보가 없는 날(no_stimulant_items)은 제외한다.
+    # 확정 초과일이 있으면 min_days와 무관하게 판정한다. 하루 초과도 점수에 들어간다.
+    min_days: 2
+
+  meal_regularity:
+    weight: 20
+    # 기록된 날마다 (기록된 주요 끼니 수 / 3)의 평균
+    min_days: 2
+
+# 점수 상한. 조건이 맞으면 점수가 max_band보다 높은 밴드에 들지 않게 깎는다.
+# 결정: docs/decisions/2026-11-03-score-caffeine-cap-and-no-pregnancy.md
+caps:
+  - {when: caffeine_over_limit_day, max_band: good}  # 카페인 확정 초과일이 하루라도 있으면 "매우 좋음" 불가
+
+bands:
+  - {min: 90, label: very_good, label_ko: "매우 좋음"}
+  - {min: 75, label: good, label_ko: "좋음"}
+  - {min: 60, label: fair, label_ko: "보통"}
+  - {min: 40, label: poor, label_ko: "나쁨"}
+  - {min: 0, label: very_poor, label_ko: "매우 나쁨"}

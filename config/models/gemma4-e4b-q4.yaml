@@ -1,0 +1,33 @@
+id: gemma4-e4b-q4
+family: gemma
+adapter: gemma
+role: on_device_candidate
+parameters: e4b
+quantization: q4_0_qat
+format: gguf
+backend: llama_cpp
+device_backend: litert_lm
+weights:
+  source: https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf
+  path: models/gemma-4-E4B-it-qat-q4_0/gemma-4-E4B_q4_0-it.gguf
+  sha256: 676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee
+  size_bytes: 5154941280
+  license: apache-2.0
+  downloaded_at: "2026-11-02"
+tensors:
+  params: 7463013674
+  bits_per_weight: 5.509
+  type_share:
+    Q4_0: 0.5286
+    Q6_K: 0.4676
+    F16: 0.0037
+    F32: 0.0001
+  embedding_types:
+    per_layer_token_embd.weight: Q6_K
+    token_embd.weight: Q6_K
+context_length: 131072
+prompt_version: diet_coaching_v1
+notes: >
+  Google 공식 QAT(양자화 인식 학습) Q4_0 GGUF다. 직접 양자화한 파일이 아니다.
+  가중치는 models/ 아래에 두고 커밋하지 않는다. 채팅 템플릿은 2026-07-09판 Gemma 4 템플릿을
+  agent/adapters/gemma.py가 따른다.

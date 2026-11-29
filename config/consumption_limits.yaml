@@ -44,3 +44,16 @@ limits:
     source_version: "https://www.mfds.go.kr/brd/m_227/view.do?seq=27563"
     applies_when: "profile.population == child_adolescent and profile.body_weight_kg is not null"
     notes: "어린이·청소년 체중 kg당 하루 2.5 mg 이하. 체중이 없으면 이 한도를 적용하지 않는다."
+
+  # 2026-10-28 추가. 결정: docs/decisions/2026-10-28-diet-score-and-sdk-nutrition.md
+  - id: KDRI2020_ADULT_SODIUM_CDRR
+    substance: sodium
+    population: adult
+    window: day
+    metric: total_mg
+    value: 2300
+    unit: mg
+    source: "보건복지부·한국영양학회. 2020 한국인 영양소 섭취기준. 나트륨 만성질환위험감소섭취량"
+    source_version: "2020 KDRIs"
+    applies_when: "profile.population == adult"
+    notes: "만성질환 위험 감소를 위한 참조값이며 개인 처방이 아니다. 기록된 식사 기준 일합계와 비교한다."

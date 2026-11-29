@@ -1,0 +1,98 @@
+// docs/decisions/2026-11-29-s25-demo-app.md
+// - Python 파이프라인(저장소의 src/baymax)을 Chaquopy로 그대로 넣는다. 설정(config/, data/catalog/)은 assets로 넣는다.
+// - LLM은 LiteRT-LM(.litertlm). 모델 파일은 APK에 넣지 않고 adb push로 앱 저장소에 둔다.
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("com.chaquo.python")
+}
+
+val repoRoot: File = rootProject.projectDir.resolve("../..").canonicalFile
+
+android {
+    namespace = "com.baymax.demo"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.baymax.demo"
+        minSdk = 29
+        targetSdk = 34
+        versionCode = 1
+        versionName = "0.1.0-demo"
+        ndk {
+            abiFilters += listOf("arm64-v8a")  // S25. 에뮬레이터는 쓰지 않는다
+        }
+    }
+
+    buildTypes {
+        debug { isDebuggable = true }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")  // 시연용. 배포 서명이 아니다
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+        // LiteRT-LM AAR이 더 새 Kotlin으로 빌드됐을 때 메타데이터 버전 오류를 피한다
+        freeCompilerArgs += listOf("-Xskip-metadata-version-check")
+    }
+
+    sourceSets {
+        getByName("main") {
+            assets.srcDir(layout.buildDirectory.dir("generated/baymaxAssets"))
+        }
+    }
+
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.12"
+        // 저장소 src/baymax의 prompts/*.md, *.yaml을 파일로 읽으므로 풀어 둔다
+        extractPackages("baymax")
+        // pip을 쓰지 않고(PyYAML은 순수 Python 소스를 app/src/main/python/yaml에 넣었다) .pyc도 만들지 않아
+        // 빌드 PC에 Python이 없어도 된다
+        pyc {
+            src = false
+        }
+    }
+    sourceSets {
+        getByName("main") {
+            srcDir(repoRoot.resolve("src"))
+        }
+    }
+}
+
+// config/, data/catalog/를 assets로 복사한다. 원본은 읽기만 한다.
+// 시연용 3주 합성 시나리오 5개는 app/src/main/assets/demo/에 들어 있다
+// (eval/eval_b/trend/scenarios/<id>/sdk_3weeks.json 사본. 그 디렉터리는 생성물이라 git에 올리지 않는다).
+val copyBaymaxAssets by tasks.registering(Sync::class) {
+    into(layout.buildDirectory.dir("generated/baymaxAssets"))
+    from(repoRoot.resolve("config")) {
+        into("baymax_root/config")
+        exclude("models/**")
+    }
+    from(repoRoot.resolve("data/catalog")) {
+        into("baymax_root/data/catalog")
+    }
+}
+tasks.named("preBuild") { dependsOn(copyBaymaxAssets) }
+
+dependencies {
+    implementation(files(repoRoot.resolve("android/samsung-health-data-sdk-1.1.0/HealthDiary/app/libs/samsung-health-data-1.1.0.aar")))
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("com.google.code.gson:gson:2.11.0")
+}

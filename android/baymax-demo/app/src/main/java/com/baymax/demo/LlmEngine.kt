@@ -80,7 +80,9 @@ class LlmEngine(private val context: Context) {
 
     companion object {
         const val MODEL_FILE = "gemma-4-E4B-it.litertlm"
-        const val MAX_NUM_TOKENS = 5120   // 입력 약 2,000~2,700토큰 + 출력 최대 1,536토큰 (KV 캐시 크기)
+        // 입력 + 출력이 들어갈 KV 캐시 크기. trend50 PC run의 입력은 최대 3,712토큰(채팅 템플릿 포함)이고
+        // 출력 상한 1,536을 더하면 5,248이라 5,120으로는 모자랐다. 여유를 두고 6,144로 잡는다.
+        const val MAX_NUM_TOKENS = 6144
         const val MAX_OUTPUT_TOKENS = 1536
     }
 }

@@ -8,6 +8,7 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
+import kotlinx.coroutines.runBlocking
 import java.io.File
 
 /**
@@ -30,8 +31,12 @@ class LlmEngine(private val context: Context) {
     /** 앱 전용 외부 저장소. adb push /sdcard/Android/data/com.baymax.demo/files/ 로 넣는다. */
     fun modelFile(): File = File(context.getExternalFilesDir(null), MODEL_FILE)
 
-    /** GPU로 먼저 올리고, 실패하면 CPU로 올린다. */
-    fun load(preferGpu: Boolean = true): String {
+    /**
+     * 기본은 CPU. S25(Adreno, LiteRT-LM 0.20.0) GPU는 토큰이 겹치거나 빠진 출력을 냈다(trend_032: 89.6g → "8.6g",
+     * "46.4.4%"). 같은 입력의 CPU 출력은 정상이었다. GPU는 비교용으로만 고른다 (2026-11-30-coaching-retry-with-feedback.md).
+     * preferGpu면 GPU로 먼저 올리고, 실패하면 CPU로 올린다.
+     */
+    fun load(preferGpu: Boolean = false): String {
         if (engine != null) return backendName
         val path = modelFile()
         require(path.isFile) { "모델 파일이 없습니다: ${path.absolutePath}" }
@@ -60,7 +65,8 @@ class LlmEngine(private val context: Context) {
         throw IllegalStateException("모델을 올리지 못했습니다: ${last?.message}", last)
     }
 
-    fun generate(system: String, user: String): Output {
+    /** onPartial이 있으면 스트리밍으로 받아 지금까지의 원문 전체를 넘긴다. 출력은 sendMessage와 같다(greedy). */
+    fun generate(system: String, user: String, onPartial: ((String) -> Unit)? = null): Output {
         val e = checkNotNull(engine) { "모델이 아직 올라가지 않았습니다" }
         val config = ConversationConfig(
             systemInstruction = Contents.of(system),
@@ -69,6 +75,19 @@ class LlmEngine(private val context: Context) {
         )
         val t0 = System.nanoTime()
         e.createConversation(config).use { conversation ->
+            if (onPartial != null) {
+                val sb = StringBuilder()
+                runBlocking {
+                    conversation.sendMessageAsync(user).collect { msg ->
+                        val piece = msg.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
+                        // 조각(delta)으로 오면 이어 붙이고, 누적본으로 오면 바꿔 넣는다
+                        if (sb.isNotEmpty() && piece.length > sb.length && piece.startsWith(sb)) sb.setLength(0)
+                        sb.append(piece)
+                        onPartial(sb.toString())
+                    }
+                }
+                return Output(sb.toString(), null, (System.nanoTime() - t0) / 1e9)
+            }
             val reply = conversation.sendMessage(user)
             // Message에는 종료 이유가 없다(0.20.0). 텍스트 조각만 이어 붙인다
             val text = reply.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }

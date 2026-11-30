@@ -33,8 +33,13 @@ class PythonPipeline(private val context: Context) {
             ).toString()
         )
 
-    fun finish(workDir: File, outputText: String): JSONObject =
-        JSONObject(bridge.callAttr("finish", workDir.absolutePath, outputText).toString())
+    /** attempt: 몇 번째 생성의 출력인가(1부터). 다시 생성할 실패면 결과에 "retry"가 붙는다. */
+    fun finish(workDir: File, outputText: String, attempt: Int = 1): JSONObject =
+        JSONObject(bridge.callAttr("finish", workDir.absolutePath, outputText, attempt).toString())
+
+    /** 다시 생성할 때의 코칭 입력: 원래 입력 + 실패 피드백. */
+    fun retryUser(user: String, feedback: String): String =
+        bridge.callAttr("retry_user", user, feedback).toString()
 
     private fun copyAssetDir(path: String, dest: File) {
         val children = context.assets.list(path) ?: emptyArray()

@@ -5,6 +5,8 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    // Samsung Health Data SDK(로컬 AAR이라 의존성이 따라오지 않는다)가 kotlinx.parcelize.Parceler를 쓴다. 없으면 실데이터 읽기에서 NoClassDefFoundError
+    id("org.jetbrains.kotlin.plugin.parcelize")
     id("com.chaquo.python")
 }
 

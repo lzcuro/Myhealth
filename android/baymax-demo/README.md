@@ -63,12 +63,15 @@ ssh -N -L 8765:127.0.0.1:8765 <서버 계정>@<서버 주소>
    adb shell mkdir -p /sdcard/Android/data/com.baymax.demo/files
    adb push gemma-4-E4B-it.litertlm /sdcard/Android/data/com.baymax.demo/files/
    ```
-3. 설정에서 LLM **기기** → "기기 모델 미리 올리기"(10~30초, GPU 실패 시 CPU).
+3. 설정에서 LLM **기기** → "기기 모델 미리 올리기 (CPU)"(약 5초). S25 GPU는 출력이 깨져(숫자·단어 겹침) "GPU로 올리기 (실험)"은 비교용이다. CPU 생성은 trend_032에서 약 112초다.
 4. 데이터 **내 Samsung Health**(개발자 모드, 첫 실행 때 식단 읽기 동의) 또는 시연 시나리오 → 코칭.
+5. 파싱에 실패하거나 Grounding으로 요약·관찰이 비면 실패 정보를 입력에 붙여 한 번 다시 생성한다. 그동안 사용자 화면에는 앱 판정이 먼저 나온다(`docs/decisions/2026-11-30-coaching-retry-with-feedback.md`).
+
+무선 디버깅(USB 데이터 연결이 안 될 때): 개발자 옵션 → 무선 디버깅 → "페어링 코드로 기기 페어링"의 IP:포트와 코드로 `adb pair <IP:페어링 포트> <코드>`, 그다음 무선 디버깅 메인 화면의 IP:포트로 `adb connect <IP:포트>`. 무선 디버깅을 다시 켜면 연결 포트가 바뀐다. 학교·기관 Wi‑Fi는 mDNS를 막아 포트 자동 탐색이 안 된다. Git Bash에서 `MSYS_NO_PATHCONV=1`을 쓰면 `adb push`의 PC 쪽 경로는 Windows 경로(`C:\...`)로 적는다.
 
 ## 실행 기록 가져오기 (합성 시나리오만)
 
-매 실행은 앱 내부 `files/runs/<시각>.json`에 남는다(프롬프트, 원문, Grounding, 지연, LLM 방식).
+매 실행은 앱 내부 `files/runs/<시각>.json`에 남는다(프롬프트, 원문, Grounding, 지연, LLM 방식, 재생성했으면 `attempts`에 생성마다의 원문·검증·피드백).
 ```
 adb exec-out run-as com.baymax.demo ls files/runs
 adb exec-out run-as com.baymax.demo cat files/runs/<파일>.json > run.json
@@ -94,3 +97,5 @@ adb exec-out run-as com.baymax.demo cat files/runs/<파일>.json > run.json
 | 상태줄 "모델 파일이 없습니다" | 기기 모드만 필요. 4-2의 adb push 경로와 파일 이름 |
 | "식단 읽기 권한이 없습니다" | Samsung Health → 설정 → 데이터 권한, 개발자 모드 |
 | Python 오류(`PyException`) | Logcat `python.stderr` 태그 |
+| 실데이터 `NoClassDefFoundError: kotlinx/parcelize/Parceler` | Samsung Health SDK가 쓰는 parcelize 런타임. `app/build.gradle.kts`에 `org.jetbrains.kotlin.plugin.parcelize` 플러그인 |
+| 기기 출력에 숫자·단어가 겹침("46.4.4%") | GPU 백엔드. "기기 모델 미리 올리기 (CPU)"로 다시 올린다 |

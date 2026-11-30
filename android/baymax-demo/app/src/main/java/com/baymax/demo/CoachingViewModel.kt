@@ -29,6 +29,9 @@ enum class StageId(val title: String, val what: String) {
     USER("⑤ 사용자 화면", "요약·관찰·추천, 실패하면 엔진 판정 문장"),
 }
 
+/** 재생성 이유(baymax.agent.retry) → 화면 문구 */
+private val RETRY_LABEL = mapOf("parse_failed" to "파싱 실패", "grounding_emptied" to "근거 검사로 요약·관찰이 비어")
+
 enum class StageStatus { WAITING, RUNNING, DONE, FAILED }
 
 data class Stage(
@@ -60,6 +63,20 @@ data class CoachingView(
     val groundingLine: String? = null,
 )
 
+/** 사용자 화면의 진행 표시 단계. 파이프라인 탭의 StageId보다 사용자 말로 쓴다. */
+enum class LiveStep(val title: String) {
+    COLLECT("식단 기록 모으기"),
+    ANALYZE("한 주 식단 분석"),
+    WRITE("코칭 쓰기"),
+    CHECK("수치 확인"),
+}
+
+/**
+ * 진행 중인 단계와 그 안의 세부 상황. detail은 원문을 보여 주지 않고 지금 어느 부분을 쓰는지만 말한다
+ * (검증 전 문장에는 근거 없는 수치가 있을 수 있다. AGENTS.md 규칙 5).
+ */
+data class Live(val step: LiveStep, val detail: String, val startedAtMs: Long, val rewriting: Boolean = false)
+
 data class UiState(
     val source: DataSource = DataSource.DEMO,
     val demoIndex: Int = 0,
@@ -71,7 +88,24 @@ data class UiState(
     val stages: List<Stage> = StageId.entries.map { Stage(it) },
     val view: CoachingView? = null,
     val rawOutput: String? = null,
+    val live: Live? = null,
 )
+
+/** 생성 중인 JSON 원문에서 지금 쓰는 부분. 키 등장 횟수만 센다(내용은 읽지 않는다). */
+internal fun writingDetail(partial: String): String {
+    fun count(key: String) = Regex("\"$key\"\\s*:").findAll(partial).count()
+    val recs = count("action")
+    val claims = count("claim")
+    return when {
+        count("chart_refs") > 0 -> "마무리하고 있어요"
+        recs > 0 -> "해 볼 것 ${recs}번째를 쓰고 있어요"
+        count("recommendations") > 0 -> "이번 주에 해 볼 것을 고르고 있어요"
+        claims > 0 -> "살펴본 점 ${claims}번째를 쓰고 있어요"
+        count("observations") > 0 -> "살펴볼 점을 고르고 있어요"
+        count("summary") > 0 -> "한 주 요약을 쓰고 있어요"
+        else -> "분석 결과를 읽고 있어요"
+    }
+}
 
 class CoachingViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -120,9 +154,31 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun setProfile(p: Profile) = _state.update { it.copy(profile = p) }
 
-    fun preloadDeviceModel() = launchRun("기기 모델을 올리는 중 (10~30초)") {
-        engine.load()
+    /** 이미 다른 백엔드로 올라가 있으면 내리고 다시 올린다. GPU는 출력이 깨져 비교용이다(LlmEngine.load). */
+    fun preloadDeviceModel(preferGpu: Boolean = false) = launchRun("기기 모델을 올리는 중 (10~30초)") {
+        if (engine.isLoaded && (engine.backendName == "GPU") != preferGpu) engine.close()
+        engine.load(preferGpu)
         "기기 모델 준비: ${engine.backendName}, ${"%.1f".format(engine.loadSeconds)}초"
+    }
+
+    /**
+     * 시연 시나리오 전부를 기기 LLM으로 차례로 돌린다(기기 측정용). adb로만 켠다:
+     *   adb shell am start -n com.baymax.demo/.MainActivity --ez batch_demos true
+     * 실행 기록은 files/runs/에 시나리오마다 남는다(demo_id, analysis 포함). 실패한 시나리오는 건너뛰고 다음으로 간다.
+     */
+    fun runDemoBatch(activity: Activity) {
+        if (_state.value.running) return
+        launchRun("시연 ${demos.size}건 일괄 실행") {
+            val results = demos.mapIndexed { i, demo ->
+                _state.update {
+                    it.copy(source = DataSource.DEMO, demoIndex = i, llmMode = LlmMode.DEVICE,
+                        stages = StageId.entries.map { id -> Stage(id) }, view = null, rawOutput = null)
+                }
+                val r = runCatching { coach(activity, _state.value, demo) }.getOrElse { e -> "오류: ${e.message}" }
+                "${demo.id}: $r"
+            }
+            "일괄 실행 끝 (${demos.size}건): " + results.joinToString(" / ")
+        }
     }
 
     /** 코칭 버튼. activity는 Samsung Health 권한 창에만 쓴다. */
@@ -148,7 +204,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 "오류: ${e.javaClass.simpleName}: ${e.message}"
             }
-            _state.update { it.copy(running = false, status = msg) }
+            _state.update { it.copy(running = false, status = msg, live = null) }
         }
     }
 
@@ -160,6 +216,15 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         val t0 = System.nanoTime()
         val r = block()
         return r to (System.nanoTime() - t0) / 1e9
+    }
+
+    private fun live(step: LiveStep, detail: String, rewriting: Boolean = false) =
+        _state.update { it.copy(live = Live(step, detail, System.currentTimeMillis(), rewriting)) }
+
+    /** 스트리밍 원문으로 진행 문구만 바꾼다. 같은 문구면 상태를 건드리지 않는다. */
+    private fun onPartial(partial: String) {
+        val d = writingDetail(partial)
+        _state.update { st -> st.live?.takeIf { it.detail != d }?.let { st.copy(live = it.copy(detail = d)) } ?: st }
     }
 
     private fun ticker(id: StageId, label: String): Job = viewModelScope.launch {
@@ -175,6 +240,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun coach(activity: Activity, s: UiState, demo: Demo?): String {
         val app = getApplication<Application>()
         // ① 데이터
+        live(LiveStep.COLLECT, if (demo != null) "시연 기록을 불러오고 있어요" else "Samsung Health에서 식단 기록을 읽고 있어요")
         val (data, dataSec) = timed(StageId.DATA, "읽는 중") {
             if (demo != null) {
                 val f = File(app.filesDir, "work/demo_${demo.id}.json")
@@ -198,6 +264,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
 
         // ② 분석 엔진
         val workDir = File(app.filesDir, "work/run")
+        live(LiveStep.ANALYZE, "영양소와 지난주 변화를 계산하고 있어요")
         val (prepared, engineSec) = timed(StageId.ENGINE, "Python 엔진 준비·분석 중") {
             if (!pythonReady) {
                 pipeline.init(); pythonReady = true
@@ -228,12 +295,28 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
             LlmMode.REPLAY -> ReplayLlm(app)
         }
         stage(StageId.LLM) { it.copy(status = StageStatus.RUNNING, summary = "${s.llmMode.label} 준비 중") }
-        llm.ensureReady()
-        val tick = ticker(StageId.LLM, "${llm.name} 생성 중")
+        live(LiveStep.WRITE, if (llm is DeviceLlm && !engine.isLoaded) "코칭 모델을 준비하고 있어요" else "분석 결과를 읽고 있어요")
         val out = try {
-            llm.generate(prepared.getString("system"), prepared.getString("user"), demo?.id)
-        } finally {
-            tick.cancel()
+            llm.ensureReady()
+            live(LiveStep.WRITE, "분석 결과를 읽고 있어요")
+            val tick = ticker(StageId.LLM, "${llm.name} 생성 중")
+            try {
+                llm.generate(prepared.getString("system"), prepared.getString("user"), demo?.id, ::onPartial)
+            } finally {
+                tick.cancel()
+            }
+        } catch (e: Exception) {
+            // LLM 단계 실패(모델 파일 없음, 서버 응답 없음 등): 사용자 화면은 엔진 판정 문장으로 대체한다.
+            // finish()에 빈 출력을 주면 파싱 실패 경로로 fallback만 돌려준다
+            stage(StageId.LLM) { it.copy(status = StageStatus.FAILED, summary = "${e.javaClass.simpleName}: ${e.message}") }
+            val fb = pipeline.finish(workDir, "")
+            stage(StageId.VERIFY) { it.copy(summary = "LLM 출력이 없어 건너뜀") }
+            _state.update {
+                it.copy(view = view0.copy(notice = "코칭 문장을 만들지 못해 앱 판정만 보여 드립니다.",
+                    fallback = strings(fb.optJSONObject("fallback")?.optJSONArray("lines"))))
+            }
+            stage(StageId.USER) { it.copy(status = StageStatus.DONE, seconds = 0.0, summary = "엔진 판정 문장으로 대체 표시 (LLM 실패)") }
+            return "LLM 실패 → 앱 판정으로 대체: ${e.message}"
         }
         stage(StageId.LLM) {
             it.copy(status = StageStatus.DONE, seconds = out.seconds,
@@ -243,21 +326,72 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         }
         _state.update { it.copy(rawOutput = out.text) }
 
-        // ④ 검증
-        val (finished, verifySec) = timed(StageId.VERIFY, "파싱·Grounding 중") { pipeline.finish(workDir, out.text) }
+        // ④ 검증. 파싱 실패나 Grounding으로 요약·관찰이 비면 실패 정보를 입력에 붙여 한 번 다시 생성한다
+        // (docs/decisions/2026-11-30-coaching-retry-with-feedback.md)
+        live(LiveStep.CHECK, "코칭 속 수치를 기록과 맞춰 보고 있어요")
+        val (first, verifySec) = timed(StageId.VERIFY, "파싱·Grounding 중") { pipeline.finish(workDir, out.text) }
+        var finished = first
+        var finalOut = out
+        val attempts = mutableListOf(attemptLog(1, out, first, null))
+        first.optJSONObject("retry")?.let { r ->
+            val reason = r.getString("reason")
+            val label = RETRY_LABEL[reason] ?: reason
+            stage(StageId.VERIFY) {
+                it.copy(status = StageStatus.RUNNING, seconds = verifySec, summary = "$label → 실패 정보를 넣어 다시 생성",
+                    details = verifyDetails(first))
+            }
+            // 기다리는 동안 사용자 화면에는 앱 판정을 먼저 보여 준다
+            _state.update { it.copy(view = coachingView(view0, first).copy(notice = "코칭 문장을 다시 만드는 중입니다. 그동안 앱 판정을 보여 드립니다.")) }
+            live(LiveStep.WRITE, if (reason == "parse_failed") "문장을 다시 다듬고 있어요" else "기록과 맞지 않는 수치를 고쳐 쓰고 있어요", rewriting = true)
+            val user2 = pipeline.retryUser(prepared.getString("user"), r.getString("feedback"))
+            val out2 = runCatching {
+                val tick = ticker(StageId.LLM, "${llm.name} 다시 생성 중 ($label)")
+                try {
+                    llm.generate(prepared.getString("system"), user2, demo?.id) { p ->
+                        // 재생성 중에는 "고쳐 쓰는 중"이 핵심 메시지라 세부 문구는 앞에 덧붙이기만 한다
+                        _state.update { st -> st.live?.let { st.copy(live = it.copy(detail = "고쳐 쓰는 중 · " + writingDetail(p))) } ?: st }
+                    }
+                } finally {
+                    tick.cancel()
+                }
+            }.getOrElse { e ->
+                attempts += JSONObject().put("attempt", 2).put("reason", reason).put("error", "${e.javaClass.simpleName}: ${e.message}")
+                null
+            }
+            if (out2 != null) {
+                live(LiveStep.CHECK, "고쳐 쓴 코칭의 수치를 다시 맞춰 보고 있어요", rewriting = true)
+                val second = pipeline.finish(workDir, out2.text, attempt = 2)
+                attempts += attemptLog(2, out2, second, reason).put("user_feedback", r.getString("feedback"))
+                // 두 번째가 더 나쁘면(첫 번째는 읽혔는데 두 번째는 못 읽음) 첫 번째를 쓴다
+                if (second.getBoolean("ok") || !first.getBoolean("ok")) {
+                    finished = second
+                    finalOut = out2
+                }
+            }
+            stage(StageId.LLM) {
+                it.copy(status = StageStatus.DONE, seconds = out.seconds + (out2?.seconds ?: 0.0),
+                    summary = "${out.backend} · 1차 ${"%.1f".format(out.seconds)}초 + 재생성 " +
+                        (out2?.let { o -> "${"%.1f".format(o.seconds)}초" } ?: "실패"),
+                    details = listOfNotNull("모델 원문 (1차)" to out.text, out2?.let { o -> "모델 원문 (재생성)" to o.text },
+                        "재생성 입력에 붙인 피드백" to r.getString("feedback")))
+            }
+            _state.update { it.copy(rawOutput = finalOut.text) }
+        }
         val g = finished.optJSONObject("grounding")
+        val retried = attempts.size > 1
+        val retryNote = if (!retried) "" else if (finished === first) " · 재생성 결과가 더 나빠 1차 사용" else " · 재생성 결과 사용"
         stage(StageId.VERIFY) {
             if (!finished.getBoolean("ok")) it.copy(status = StageStatus.FAILED, seconds = verifySec,
-                summary = "파싱 실패 → 엔진 판정 문장으로 대체", details = listOf("오류" to finished.optString("error")))
+                summary = "파싱 실패 → 엔진 판정 문장으로 대체$retryNote", details = verifyDetails(finished))
             else it.copy(status = StageStatus.DONE, seconds = verifySec,
                 summary = "Grounding ${g?.optString("status")} · 수치 ${g?.optInt("numbers_checked")}개 검사, 근거 없음 ${g?.optInt("numbers_unsupported")} · 삭제 문장 ${g?.optJSONArray("removed")?.length() ?: 0}개" +
-                    if (finished.optBoolean("summary_emptied")) " · summary 비어 대체" else "",
-                details = listOf("삭제된 문장" to (g?.optJSONArray("removed")?.let { lines(it) }?.ifEmpty { "없음" } ?: "없음")))
+                    (if (finished.optBoolean("summary_emptied")) " · summary 비어 대체" else "") + retryNote,
+                details = verifyDetails(finished))
         }
 
         // ⑤ 사용자 화면
         val view = coachingView(view0, finished)
-        _state.update { it.copy(view = view) }
+        _state.update { it.copy(view = view, live = null) }  // 진행 표시를 닫으면 사용자 화면이 검증된 문장을 펼친다
         stage(StageId.USER) {
             it.copy(status = StageStatus.DONE, seconds = 0.0,
                 summary = when {
@@ -265,9 +399,20 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
                     else -> "엔진 판정 문장으로 대체 표시"
                 })
         }
-        saveRunLog(sourceLabel, today, s, prepared, out, finished, engineSec)
-        return "완료: 엔진 ${"%.1f".format(engineSec)}초 · LLM ${"%.1f".format(out.seconds)}초 (${out.backend})"
+        val llmSec = attempts.sumOf { it.optDouble("generate_s", 0.0) }
+        saveRunLog(sourceLabel, today, s, prepared, finalOut, finished, engineSec, attempts, demo?.id,
+            File(workDir, "analysis.json").takeIf { demo != null && it.isFile }?.readText())
+        return "완료: 엔진 ${"%.1f".format(engineSec)}초 · LLM ${"%.1f".format(llmSec)}초 (${out.backend})" +
+            if (retried) " · 재생성 1회" else ""
     }
+
+    private fun verifyDetails(f: JSONObject): List<Pair<String, String>> =
+        if (!f.getBoolean("ok")) listOf("오류" to f.optString("error"))
+        else listOf("삭제된 문장" to (f.optJSONObject("grounding")?.optJSONArray("removed")?.let { lines(it) }?.ifEmpty { "없음" } ?: "없음"))
+
+    private fun attemptLog(n: Int, o: LlmOutput, f: JSONObject, reason: String?): JSONObject =
+        JSONObject().put("attempt", n).put("reason", reason).put("generate_s", o.seconds)
+            .put("output_text", o.text).put("finished", f)
 
     private fun lines(a: JSONArray): String = (0 until a.length()).joinToString("\n") { a.getString(it) }
 
@@ -306,13 +451,19 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun saveRunLog(source: String, today: String, s: UiState, prepared: JSONObject, out: LlmOutput,
-                           finished: JSONObject, engineSec: Double) {
+                           finished: JSONObject, engineSec: Double, attempts: List<JSONObject>,
+                           demoId: String?, analysisJson: String?) {
         val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
         val log = JSONObject()
             .put("source", source).put("today", today).put("llm_mode", s.llmMode.name).put("backend", out.backend)
             .put("load_s", engine.loadSeconds).put("engine_s", engineSec).put("generate_s", out.seconds)
             .put("finish_reason", out.finishReason)
             .put("prepared", prepared).put("output_text", out.text).put("finished", finished)
+            .put("attempts", JSONArray(attempts))  // 생성마다 원문·검증 결과. 재생성이 없으면 1개
+            .put("demo_id", demoId)
+        // 시연(합성) 시나리오만 analysis를 남긴다: PC 출력과 같은 Grounding·judge 묶음을 만들 때 쓴다(scripts/make_device_judge_cases.py)
+        // 문자열 그대로 둔다. JSONObject로 넣으면 org.json이 100.0을 100으로 바꿔 PC 프롬프트와 바이트가 달라진다
+        if (analysisJson != null) log.put("analysis_json", analysisJson)
         File(getApplication<Application>().filesDir, "runs").apply { mkdirs() }.resolve("$stamp.json").writeText(log.toString(2))
     }
 

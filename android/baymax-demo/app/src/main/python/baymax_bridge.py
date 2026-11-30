@@ -4,7 +4,9 @@ PC 평가와 같은 코드(src/baymax)를 그대로 쓴다. Kotlin은 데이터 
 
   init(root)                       config/와 data/catalog/를 복사한 위치를 알려 준다. 다른 함수보다 먼저 부른다.
   prepare(sdk_json, today, ...)    3주 분석 → 주간 비교 → 추천 재료 → 코칭 프롬프트. analysis는 work_dir에 저장한다.
-  finish(work_dir, output_text)    모델 출력 파싱 → Grounding → 화면용 JSON. 파싱 실패면 엔진만으로 만든 기본 화면.
+  finish(work_dir, output_text, attempt)
+                                   모델 출력 파싱 → Grounding → 화면용 JSON. 파싱 실패면 엔진만으로 만든 기본 화면.
+                                   다시 생성할 실패면 "retry"(이유, 코칭 입력 끝에 붙일 피드백)를 함께 준다.
 
 반환값은 모두 JSON 문자열이다.
 """
@@ -176,16 +178,22 @@ def _fallback(analysis: dict[str, Any]) -> dict[str, Any]:
     return {"lines": [t for t in map(user_facing, lines) if t]}
 
 
-def finish(work_dir: str, output_text: str) -> str:
+def finish(work_dir: str, output_text: str, attempt: int = 1) -> str:
+    """attempt: 몇 번째 생성의 출력인가(1부터). MAX_RETRIES번 다시 만든 뒤에는 retry를 주지 않는다."""
+    from baymax.agent import retry
     from baymax.agent.parse import ParseError, parse_coaching_draft
     from baymax.grounding.validate_evidence import validate_evidence
 
     analysis = json.loads((Path(work_dir) / "analysis.json").read_text(encoding="utf-8"))
+    can_retry = int(attempt) <= retry.MAX_RETRIES
     try:
         draft = parse_coaching_draft(output_text)
     except (ParseError, ValueError) as e:
-        return json.dumps({"ok": False, "error": f"parse_failed: {e}", "fallback": _fallback(analysis)},
-                          ensure_ascii=False)
+        result = {"ok": False, "error": f"parse_failed: {e}", "fallback": _fallback(analysis)}
+        if can_retry and output_text.strip():  # 출력이 아예 없으면(LLM 단계 실패) 다시 만들 입력도 없다
+            result["retry"] = {"reason": retry.PARSE_FAILED,
+                               "feedback": retry.feedback(retry.PARSE_FAILED, parse_error=str(e))}
+        return json.dumps(result, ensure_ascii=False)
     grounded, report = validate_evidence(draft, analysis)
     removed = [r.get("text") if isinstance(r, dict) else str(r) for r in getattr(report, "removed", [])]
     result = {
@@ -198,4 +206,14 @@ def finish(work_dir: str, output_text: str) -> str:
     }
     if result["summary_emptied"] or not grounded.get("summary"):
         result["fallback"] = _fallback(analysis)
+    reason = retry.retry_reason(None, draft, grounded)
+    if can_retry and reason:
+        result["retry"] = {"reason": reason, "feedback": retry.feedback(reason, removed=report.removed)}
     return json.dumps(result, ensure_ascii=False)
+
+
+def retry_user(user: str, feedback_text: str) -> str:
+    """다시 생성할 때의 코칭 입력. 시스템 프롬프트는 그대로 쓴다."""
+    from baymax.agent.retry import retry_user as build
+
+    return build(user, feedback_text)

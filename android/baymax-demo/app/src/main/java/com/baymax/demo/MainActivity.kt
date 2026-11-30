@@ -90,11 +90,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        startBatchIfAsked(intent)
+        if (BuildConfig.ADMIN) startBatchIfAsked(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!BuildConfig.ADMIN) {
+            // 사용자 앱 (user flavor): 기록 달력 → 주 고르기 → 코칭. 설정·파이프라인은 보이지 않는다
+            if (savedInstanceState == null) vm.setUserSource(DataSource.SAMSUNG_HEALTH.takeUnless { vm.isEmulator } ?: DataSource.DEMO)
+            vm.warmUpDeviceModel()
+            setContent { BaymaxTheme { UserApp(vm, this) } }
+            return
+        }
         if (savedInstanceState == null) startBatchIfAsked(intent)
         setContent {
             BaymaxTheme {
@@ -120,11 +127,11 @@ private fun MainActivity.startBatchIfAsked(intent: Intent?) {
     if (intent?.getBooleanExtra("batch_demos", false) == true) vmRunBatch()
 }
 
-private val Teal = Color(0xFF0F766E)
-private val Good = Color(0xFF15803D)
-private val Bad = Color(0xFFB45309)
-private val Muted = Color(0xFF64748B)
-private val TealSoft = Color(0xFFCCFBF1)
+internal val Teal = Color(0xFF0F766E)
+internal val Good = Color(0xFF15803D)
+internal val Bad = Color(0xFFB45309)
+internal val Muted = Color(0xFF64748B)
+internal val TealSoft = Color(0xFFCCFBF1)
 
 @Composable
 fun BaymaxTheme(content: @Composable () -> Unit) = MaterialTheme(
@@ -283,8 +290,8 @@ private fun NumberField(label: String, value: String, modifier: Modifier, type: 
         keyboardOptions = KeyboardOptions(keyboardType = type))
 }
 
-@Composable private fun Label(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-@Composable private fun Hint(t: String) = Text(t, fontSize = 12.sp, color = Muted)
+@Composable internal fun Label(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+@Composable internal fun Hint(t: String) = Text(t, fontSize = 12.sp, color = Muted)
 
 @Composable
 private fun ChipRow(content: @Composable () -> Unit) =
@@ -297,7 +304,7 @@ private fun ChipRow(content: @Composable () -> Unit) =
 private const val REVEAL_CPS = 110
 
 @Composable
-private fun UserTab(state: UiState, revealed: Set<Int> = emptySet(), onRevealed: (Int) -> Unit = {}) {
+internal fun UserTab(state: UiState, revealed: Set<Int> = emptySet(), onRevealed: (Int) -> Unit = {}) {
     val v = state.view
     val live = state.live
     if (v == null) {
@@ -380,6 +387,11 @@ private fun UserTab(state: UiState, revealed: Set<Int> = emptySet(), onRevealed:
             }
         }
         if (!revealing) v.groundingLine?.let { Hint("근거 검사: $it") }
+        // 엔진 값 차트: 코칭 문장이 담지 못한 세부(기준을 넘은 날, 3주 흐름, 비율과 참조 범위)
+        if (v.visuals.isNotEmpty()) {
+            Text("한눈에 보기", fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+            v.visuals.forEach { VisualCardView(it) }
+        }
         // 엔진 값. 코칭이 진행 카드 자리에서 바로 펼쳐지도록 아래에 둔다
         SectionCard("지난주 대비") {
             if (!v.compareAvailable) Text("비교할 지난주 기록이 부족해 이번 주만 코칭합니다.")
@@ -396,7 +408,7 @@ private fun UserTab(state: UiState, revealed: Set<Int> = emptySet(), onRevealed:
 
 /** 지금 어느 단계인지. 끝난 단계 ✓, 지금 단계는 돌아가는 표시와 세부 문구, 남은 단계는 흐리게. */
 @Composable
-private fun LiveProgressCard(live: Live, onDevice: Boolean) {
+internal fun LiveProgressCard(live: Live, onDevice: Boolean) {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(live.step, live.rewriting) {
         while (true) {
@@ -442,7 +454,7 @@ private fun LiveProgressCard(live: Live, onDevice: Boolean) {
 
 /** 생성 중 자리표시. 흐린 막대가 천천히 밝아졌다 어두워진다. */
 @Composable
-private fun SkeletonLines(n: Int) {
+internal fun SkeletonLines(n: Int) {
     val a by rememberInfiniteTransition(label = "skeleton").animateFloat(
         0.35f, 0.8f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "skeleton")
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.alpha(a)) {
@@ -454,7 +466,7 @@ private fun SkeletonLines(n: Int) {
 }
 
 @Composable
-private fun SectionCard(title: String, content: @Composable () -> Unit) {
+internal fun SectionCard(title: String, content: @Composable () -> Unit) {
     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(12.dp)) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -464,7 +476,7 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Bullets(title: String, items: List<String>, color: Color) {
+internal fun Bullets(title: String, items: List<String>, color: Color) {
     if (items.isEmpty()) return
     Text(title, color = color, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
     items.forEach {

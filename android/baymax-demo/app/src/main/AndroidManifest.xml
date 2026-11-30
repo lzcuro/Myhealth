@@ -6,7 +6,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="Baymax 식단 코칭"
+        android:label="${appLabel}"
         android:largeHeap="true"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"

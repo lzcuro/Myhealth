@@ -61,7 +61,21 @@ data class CoachingView(
     val fallback: List<String> = emptyList(),
     val notice: String? = null,
     val groundingLine: String? = null,
+    /** 엔진 값 차트 카드(baymax.visuals). LLM과 무관해 분석이 끝나면 바로 보인다. */
+    val visuals: List<VisualCard> = emptyList(),
 )
+
+/** 사용자 앱 달력. 하루의 기록 원문(끼니, 식품명, 기록된 열량). */
+data class FoodItem(val meal: String, val name: String, val kcal: Double?)
+data class DayRecord(val date: LocalDate, val mainMeals: List<String>, val eligible: Boolean, val items: List<FoodItem>)
+
+/** 분석할 수 있는 7일 창. 엔진 기간과 같다(end가 분석 기준일). 숫자는 모두 Python이 센 값이다. */
+data class WeekOption(
+    val start: LocalDate, val end: LocalDate, val daysWithRecords: Int,
+    val eligibleDays: Int, val requiredEligibleDays: Int, val scorable: Boolean,
+)
+
+data class CalendarData(val today: LocalDate, val days: Map<LocalDate, DayRecord>, val weeks: List<WeekOption>, val loadedAt: Long)
 
 /** 사용자 화면의 진행 표시 단계. 파이프라인 탭의 StageId보다 사용자 말로 쓴다. */
 enum class LiveStep(val title: String) {
@@ -89,6 +103,11 @@ data class UiState(
     val view: CoachingView? = null,
     val rawOutput: String? = null,
     val live: Live? = null,
+    // 사용자 앱
+    val calendar: CalendarData? = null,
+    val calendarLoading: Boolean = false,
+    val calendarError: String? = null,
+    val weekIndex: Int = 0,
 )
 
 /** 생성 중인 JSON 원문에서 지금 쓰는 부분. 키 등장 횟수만 센다(내용은 읽지 않는다). */
@@ -125,7 +144,6 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
 
     private val pipeline = PythonPipeline(app)
     private val engine = LlmEngine(app)
-    private var pythonReady = false
     private var serverLlm: ServerLlm? = null
 
     private val _state = MutableStateFlow(
@@ -179,6 +197,94 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
             }
             "일괄 실행 끝 (${demos.size}건): " + results.joinToString(" / ")
         }
+    }
+
+    /** 사용자 앱이 쓰는 데이터 파일. 달력을 읽을 때 한 번 읽고, 코칭은 같은 파일로 한다(Samsung Health를 두 번 읽지 않는다). */
+    private var userDataFile: File? = null
+
+    /**
+     * 사용자 앱: 기록 달력을 읽는다. Samsung Health는 최근 10주(8주 달력 + 맨 앞 주의 비교용 2주)를 읽는다.
+     * 시연 데이터는 합성 시나리오 3주(기준일 2026-10-27)다.
+     */
+    fun loadCalendar(activity: Activity) {
+        if (_state.value.calendarLoading) return
+        val s = _state.value
+        _state.update { it.copy(calendarLoading = true, calendarError = null) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val app = getApplication<Application>()
+            val r = runCatching {
+                val (file, today) = if (s.source == DataSource.DEMO) {
+                    val demo = demos[s.demoIndex]
+                    val f = File(app.filesDir, "work/demo_${demo.id}.json")
+                    f.parentFile?.mkdirs()
+                    app.assets.open("demo/${demo.id}.json").use { i -> f.outputStream().use { i.copyTo(it) } }
+                    f to "2026-10-27"
+                } else {
+                    val f = File(app.filesDir, "work/samsung-health-user.json")
+                    when (val h = HealthReader(activity).readNutrition(70, f)) {
+                        is HealthReader.Result.NoPermission -> error("Samsung Health 식단 읽기 권한이 필요해요.")
+                        is HealthReader.Result.Ok -> h.file to LocalDate.now().toString()
+                    }
+                }
+                userDataFile = file
+                val weeks = if (s.source == DataSource.DEMO) 3 else 8
+                parseCalendar(pipeline.calendar(file, today, weeks))
+            }
+            _state.update {
+                r.fold(
+                    { c -> it.copy(calendar = c, calendarLoading = false, weekIndex = c.weeks.indexOfFirst { w -> w.daysWithRecords > 0 }.coerceAtLeast(0)) },
+                    { e -> it.copy(calendarLoading = false, calendarError = e.message ?: e.javaClass.simpleName) },
+                )
+            }
+        }
+    }
+
+    private fun parseCalendar(j: JSONObject): CalendarData {
+        val days = j.getJSONObject("days")
+        val map = days.keys().asSequence().associate { k ->
+            val d = days.getJSONObject(k)
+            val items = d.getJSONArray("items")
+            LocalDate.parse(k) to DayRecord(
+                LocalDate.parse(k), strings(d.optJSONArray("main_meals")), d.optBoolean("eligible"),
+                (0 until items.length()).map { i ->
+                    items.getJSONObject(i).let { x -> FoodItem(x.optString("meal"), x.optString("name"), if (x.isNull("kcal")) null else x.optDouble("kcal")) }
+                },
+            )
+        }
+        val ws = j.getJSONArray("weeks")
+        val weeks = (0 until ws.length()).map { i ->
+            ws.getJSONObject(i).let { w ->
+                WeekOption(LocalDate.parse(w.getString("start")), LocalDate.parse(w.getString("end")), w.getInt("days_with_records"),
+                    w.getInt("eligible_days"), w.getInt("required_eligible_days"), w.getBoolean("scorable"))
+            }
+        }
+        return CalendarData(LocalDate.parse(j.getString("today")), map, weeks, System.currentTimeMillis())
+    }
+
+    fun setUserSource(s: DataSource) {
+        userDataFile = null
+        _state.update { it.copy(source = s, calendar = null, calendarError = null, view = null, weekIndex = 0) }
+    }
+
+    fun selectWeek(i: Int) = _state.update { it.copy(weekIndex = i) }
+
+    /** 사용자 앱: 고른 주로 코칭. 기기에서는 기기 LLM(CPU)만, 에뮬레이터에서는 재생만 쓴다. */
+    fun runUserCoaching(activity: Activity) {
+        val s = _state.value
+        val cal = s.calendar ?: return
+        if (s.running) return
+        val week = cal.weeks.getOrNull(s.weekIndex) ?: return
+        val mode = if (isEmulator) LlmMode.REPLAY else LlmMode.DEVICE
+        val demo = demos[s.demoIndex].takeIf { s.source == DataSource.DEMO }
+        val st = s.copy(llmMode = mode)
+        _state.update { it.copy(llmMode = mode, stages = StageId.entries.map { id -> Stage(id) }, view = null, rawOutput = null) }
+        launchRun("코칭 시작") { coach(activity, st, demo, week.end.toString()) }
+    }
+
+    /** 사용자 앱: 앱을 열면 모델을 미리 올려 둔다(CPU 약 5초). 실패해도 코칭 때 다시 올린다. */
+    fun warmUpDeviceModel() {
+        if (isEmulator || engine.isLoaded || !engine.modelFile().isFile) return
+        viewModelScope.launch(Dispatchers.IO) { runCatching { engine.load() } }
     }
 
     /** 코칭 버튼. activity는 Samsung Health 권한 창에만 쓴다. */
@@ -237,12 +343,16 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun coach(activity: Activity, s: UiState, demo: Demo?): String {
+    private suspend fun coach(activity: Activity, s: UiState, demo: Demo?, weekEnd: String? = null): String {
         val app = getApplication<Application>()
         // ① 데이터
         live(LiveStep.COLLECT, if (demo != null) "시연 기록을 불러오고 있어요" else "Samsung Health에서 식단 기록을 읽고 있어요")
+        val cached = userDataFile?.takeIf { weekEnd != null && it.isFile }
         val (data, dataSec) = timed(StageId.DATA, "읽는 중") {
-            if (demo != null) {
+            if (cached != null) {
+                // 사용자 앱: 달력을 그릴 때 읽은 파일. 기준일은 고른 주의 마지막 날
+                Triple(cached, weekEnd!!, if (demo != null) "예시 기록" else "내 기록")
+            } else if (demo != null) {
                 val f = File(app.filesDir, "work/demo_${demo.id}.json")
                 f.parentFile?.mkdirs()
                 app.assets.open("demo/${demo.id}.json").use { i -> f.outputStream().use { i.copyTo(it) } }
@@ -266,9 +376,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         val workDir = File(app.filesDir, "work/run")
         live(LiveStep.ANALYZE, "영양소와 지난주 변화를 계산하고 있어요")
         val (prepared, engineSec) = timed(StageId.ENGINE, "Python 엔진 준비·분석 중") {
-            if (!pythonReady) {
-                pipeline.init(); pythonReady = true
-            }
+            pipeline.ensureInit()
             pipeline.prepare(file, today, s.profile, workDir)
         }
         val eng = prepared.getJSONObject("engine")
@@ -430,6 +538,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
             worsened = strings(cards.optJSONArray("worsened")),
             stillOut = strings(cards.optJSONArray("still_out")),
             notCompared = strings(cards.optJSONArray("not_compared")),
+            visuals = parseVisuals(p.optJSONArray("visuals")),
         )
     }
 

@@ -46,7 +46,28 @@ android {
         freeCompilerArgs += listOf("-Xskip-metadata-version-check")
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    // 같은 코드에서 두 앱을 낸다 (docs/decisions/2026-11-30-user-app-flavor.md).
+    //  - user: 사용자 화면만. Samsung Health 기록 달력 → 주 고르기 → 코칭. 기기 LLM(CPU)만 쓴다.
+    //  - admin: 지금까지의 시연·QA 앱(설정, LLM 방식, 파이프라인 탭, 일괄 실행).
+    // applicationId가 같아 둘 중 하나만 설치된다. 그래서 adb로 넣은 모델 파일(앱 외부 저장소)을 그대로 쓴다.
+    flavorDimensions += "mode"
+    productFlavors {
+        create("user") {
+            dimension = "mode"
+            buildConfigField("boolean", "ADMIN", "false")
+            manifestPlaceholders["appLabel"] = "Baymax 식단 코칭"
+        }
+        create("admin") {
+            dimension = "mode"
+            buildConfigField("boolean", "ADMIN", "true")
+            manifestPlaceholders["appLabel"] = "Baymax 관리자"
+        }
+    }
 
     sourceSets {
         getByName("main") {

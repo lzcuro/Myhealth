@@ -101,6 +101,7 @@ def prepare(root: str, sdk_json_path: str, today_iso: str, sex: str, age: int, w
     from baymax.skills.diet.executor import SCOPES, weekly_diet_trend
     from baymax.skills.diet.actions import attach_actions, build_action_material
     from baymax.skills.diet.trend import attach_trend
+    from baymax.visuals import build_visuals
 
     today = date.fromisoformat(today_iso)
     records = load_food_records([Path(sdk_json_path)])
@@ -126,6 +127,7 @@ def prepare(root: str, sdk_json_path: str, today_iso: str, sex: str, age: int, w
         "cards": _cards(analysis),
         "engine": _engine_detail(analysis),
         "input_chars": len(messages[0]["content"]) + len(messages[1]["content"]),
+        "visuals": build_visuals(analysis),  # 엔진 값 차트 카드(LLM과 무관). docs/decisions/2026-11-30-visual-cards.md
     }, ensure_ascii=False)
 
 
@@ -217,3 +219,55 @@ def retry_user(user: str, feedback_text: str) -> str:
     from baymax.agent.retry import retry_user as build
 
     return build(user, feedback_text)
+
+
+_MEAL_KO = {"breakfast": "아침", "lunch": "점심", "dinner": "저녁", "morning_snack": "오전 간식",
+            "afternoon_snack": "오후 간식", "evening_snack": "저녁 간식", "unknown": "기타"}
+_MEAL_ORDER = ["breakfast", "morning_snack", "lunch", "afternoon_snack", "dinner", "evening_snack", "unknown"]  # 하루 시간 순
+_MAIN_MEALS = ("breakfast", "lunch", "dinner")
+
+
+def calendar(root: str, sdk_json_path: str, today_iso: str, weeks: int = 8) -> str:
+    """사용자 앱의 기록 달력과 고를 수 있는 주(週). 화면은 이 값만 그린다(화면 코드에서 세거나 더하지 않는다).
+
+    days: 날짜마다 기록 원문 {끼니, 식품명, 기록된 kcal}. kcal은 Samsung Health에 적힌 값 그대로다(합계를 내지 않는다).
+    weeks: today로 끝나는 7일 창부터 거꾸로. 분석 엔진의 기간(end_date=today, 7일)과 같다.
+      eligible_days는 config/diet_score.yaml의 eligible_day 규칙(아침·점심·저녁 중 min_main_meals_logged끼 이상),
+      scorable은 min_eligible_days_per_7을 채웠는가.
+    """
+    if os.environ.get("BAYMAX_ROOT") != root:
+        init(root)
+    import math
+    from datetime import timedelta
+
+    from baymax.config import load_diet_config
+    from baymax.etl.samsung_sdk import load_food_records
+
+    score_cfg = load_diet_config().score
+    min_main = score_cfg["eligible_day"]["min_main_meals_logged"]
+    need = math.ceil(7 * score_cfg["min_eligible_days_per_7"] / 7)
+    today = date.fromisoformat(today_iso)
+    records = load_food_records([Path(sdk_json_path)])
+
+    by_day: dict[str, list[Any]] = {}
+    for r in records:
+        by_day.setdefault(r.local_date.isoformat(), []).append(r)
+    days = {}
+    for d, rs in sorted(by_day.items()):
+        rs = sorted(rs, key=lambda r: (_MEAL_ORDER.index(r.meal_type) if r.meal_type in _MEAL_ORDER else 99, r.logged_at))
+        main = {r.meal_type for r in rs if r.meal_type in _MAIN_MEALS}
+        days[d] = {"main_meals": [_MEAL_KO[m] for m in _MAIN_MEALS if m in main],
+                   "eligible": len(main) >= min_main,
+                   "items": [{"meal": _MEAL_KO.get(r.meal_type, "기타"), "name": r.name or r.title,
+                              "kcal": r.nutrients.get("energy_kcal")} for r in rs]}
+    out_weeks = []
+    for w in range(weeks):
+        end = today - timedelta(days=7 * w)
+        start = end - timedelta(days=6)
+        span = [(start + timedelta(days=i)).isoformat() for i in range(7)]
+        logged = [d for d in span if d in days]
+        eligible = [d for d in span if days.get(d, {}).get("eligible")]
+        out_weeks.append({"start": start.isoformat(), "end": end.isoformat(), "days_with_records": len(logged),
+                          "eligible_days": len(eligible), "required_eligible_days": need,
+                          "scorable": len(eligible) >= need})
+    return json.dumps({"today": today_iso, "days": days, "weeks": out_weeks}, ensure_ascii=False)

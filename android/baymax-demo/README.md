@@ -57,7 +57,9 @@ ssh -N -L 8765:127.0.0.1:8765 <서버 계정>@<서버 주소>
 
 ## 4. S25 시연 (기기 LLM)
 
-1. S25를 USB로 연결(개발자 옵션 → USB 디버깅)하고 Run ▶ (또는 `gradlew.bat assembleDebug` 후 `adb install -r app\build\outputs\apk\debug\app-debug.apk`).
+1. S25를 USB로 연결(개발자 옵션 → USB 디버깅)하고 Run ▶. 빌드는 두 가지다(`docs/decisions/2026-11-30-user-app-flavor.md`). applicationId가 같아 하나만 설치되고, 바꿔 설치해도 모델 파일은 남는다.
+   - 사용자 앱(시연 영상): Build Variant `userDebug`, 또는 `gradlew.bat assembleUserDebug` 후 `adb install -r app\build\outputs\apk\user\debug\app-user-debug.apk`
+   - 관리자 앱(설정·파이프라인·일괄 실행): `adminDebug`, `app\build\outputs\apk\admin\debug\app-admin-debug.apk`
 2. 모델(3.66 GB, <https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm>의 `gemma-4-E4B-it.litertlm`)을 넣는다:
    ```
    adb shell mkdir -p /sdcard/Android/data/com.baymax.demo/files

@@ -27,6 +27,8 @@ docs/paper/
 
 # 평가 run: 원문 출력은 로컬. manifest.json, scores.json은 커밋할 수 있다.
 eval/runs/*/predictions.jsonl
+# 기기 실행 기록 사본(원문 출력·프롬프트). judge 묶음과 manifest만 커밋한다
+eval/runs/*/device_runs/
 
 # 기기 실측 원본
 device/results/raw/

@@ -53,3 +53,10 @@
 
 - 8건 모두 파싱 통과, 근거 없는 수치 0. 합계 557초(CPU 982초).
 - trend_032·048이 느린 것은 30분 넘게 연속 실행한 뒤 발열 제한(thermal status 2)으로 본다. trend_032 단독 측정은 58초였다. 식힌 뒤 다시 재야 확정한다.
+
+## 실험 기록
+
+- 백엔드·옵션 7조건: `eval/runs/20261130_gemma4-e4b-litertlm_s25-backend-bench_diet_coaching_v3_act_fs0/` (`summary.md`, `manifest.json`)
+- GPU 기본값 시연 8건: `eval/runs/20261130_gemma4-e4b-litertlm_s25-gpu-f32-spec_diet_coaching_v3_act_fs0/`
+- CPU 시연 8건(비교 기준·judge 묶음): `eval/runs/20261130_gemma4-e4b-litertlm_s25-cpu_diet_coaching_v3_act_fs0/`
+- 앱 실행 기록 원본(프롬프트·원문 포함)은 각 폴더 `device_runs/`에 로컬로만 둔다(.gitignore). GPU FLOAT16 깨짐 원본도 벤치 폴더에 있다.

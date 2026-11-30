@@ -1,0 +1,119 @@
+{
+  "title": "S25 기기 추론 가속 실험 (trend_032, 백엔드·옵션 7조건)",
+  "device": "Galaxy S25 SM-S931N (SM8750, Android 17)",
+  "runtime": "LiteRT-LM 0.20.0 Android",
+  "model": {
+    "file": "gemma-4-E4B-it.litertlm",
+    "source": "huggingface.co/litert-community/gemma-4-E4B-it-litert-lm",
+    "bytes": 3659530240
+  },
+  "prompt_version": "diet_coaching_v3_act",
+  "sampler": "greedy topK=1, max_output 1536, maxNumTokens 7168",
+  "git_commit": "bb2eab10b42917e60c014cf6b50821c7ffd3601e",
+  "note": "조건마다 관리자 앱을 새로 띄워 `--ez bench true ...`로 1회 실행. GPU + FLOAT16(LiteRT-LM GPU 기본 정밀도) 조건은 12분 안에 끝나지 않아 기록이 없다. 같은 조건의 앞선 실행(같은 날 14:06, 15:01, 원본은 device_runs/gpu_f16_*.json)은 토큰이 깨져 파싱에 실패했다.",
+  "runs": [
+    {
+      "run_file": "20261130_174129.json",
+      "demo_id": "trend_032",
+      "engine_options": "CPU",
+      "load_s": 0.614674687,
+      "first_token_s": 47.057685242,
+      "generate_s_per_attempt": [
+        128.2
+      ],
+      "retry_reasons": [],
+      "output_chars": 2038,
+      "parse_ok": true,
+      "grounding_status": "modified",
+      "numbers_checked": 11,
+      "numbers_unsupported": 1,
+      "same_output_as_first_row": true
+    },
+    {
+      "run_file": "20261130_174359.json",
+      "demo_id": "trend_032",
+      "engine_options": "CPU 4스레드",
+      "load_s": 0.932442864,
+      "first_token_s": 55.670265865,
+      "generate_s_per_attempt": [
+        142.85
+      ],
+      "retry_reasons": [],
+      "output_chars": 2038,
+      "parse_ok": true,
+      "grounding_status": "modified",
+      "numbers_checked": 11,
+      "numbers_unsupported": 1,
+      "same_output_as_first_row": true
+    },
+    {
+      "run_file": "20261130_174757.json",
+      "demo_id": "trend_032",
+      "engine_options": "CPU 8스레드",
+      "load_s": 0.733738177,
+      "first_token_s": 41.740183526,
+      "generate_s_per_attempt": [
+        148.0
+      ],
+      "retry_reasons": [],
+      "output_chars": 2038,
+      "parse_ok": true,
+      "grounding_status": "modified",
+      "numbers_checked": 11,
+      "numbers_unsupported": 1,
+      "same_output_as_first_row": true
+    },
+    {
+      "run_file": "20261130_174929.json",
+      "demo_id": "trend_032",
+      "engine_options": "CPU 8스레드 spec-on",
+      "load_s": 1.275860625,
+      "first_token_s": 40.316054777,
+      "generate_s_per_attempt": [
+        84.96
+      ],
+      "retry_reasons": [],
+      "output_chars": 2038,
+      "parse_ok": true,
+      "grounding_status": "modified",
+      "numbers_checked": 11,
+      "numbers_unsupported": 1,
+      "same_output_as_first_row": true
+    },
+    {
+      "run_file": "20261130_175150.json",
+      "demo_id": "trend_032",
+      "engine_options": "GPU f32",
+      "load_s": 18.398087025,
+      "first_token_s": 23.635541137,
+      "generate_s_per_attempt": [
+        114.62
+      ],
+      "retry_reasons": [],
+      "output_chars": 2009,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 9,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": false
+    },
+    {
+      "run_file": "20261130_175314.json",
+      "demo_id": "trend_032",
+      "engine_options": "GPU f32 spec-on",
+      "load_s": 16.447975098,
+      "first_token_s": 18.047359004,
+      "generate_s_per_attempt": [
+        58.03
+      ],
+      "retry_reasons": [],
+      "output_chars": 2057,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 12,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": false
+    }
+  ],
+  "decision": "docs/decisions/2026-11-30-device-inference-speed.md"
+}

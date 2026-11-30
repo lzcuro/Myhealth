@@ -1,0 +1,156 @@
+{
+  "title": "S25 GPU + FLOAT32 + 추측 디코딩: 시연 시나리오 8건",
+  "device": "Galaxy S25 SM-S931N (SM8750, Android 17)",
+  "runtime": "LiteRT-LM 0.20.0 Android",
+  "model": {
+    "file": "gemma-4-E4B-it.litertlm",
+    "source": "huggingface.co/litert-community/gemma-4-E4B-it-litert-lm",
+    "bytes": 3659530240
+  },
+  "prompt_version": "diet_coaching_v3_act",
+  "sampler": "greedy topK=1, max_output 1536, maxNumTokens 7168",
+  "git_commit": "bb2eab10b42917e60c014cf6b50821c7ffd3601e",
+  "note": "관리자 앱 `--ez batch_demos true`로 연속 실행(18:06~18:26). 벤치마크 직후라 발열 제한(thermal status 2) 상태였을 수 있다. CPU 비교 기준은 `20261130_gemma4-e4b-litertlm_s25-cpu_diet_coaching_v3_act_fs0`.",
+  "runs": [
+    {
+      "run_file": "20261130_181404.json",
+      "demo_id": "trend_032",
+      "engine_options": "GPU f32 spec-on",
+      "load_s": 12.969769474,
+      "first_token_s": 13.343865151,
+      "generate_s_per_attempt": [
+        147.0
+      ],
+      "retry_reasons": [],
+      "output_chars": 2057,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 12,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": true
+    },
+    {
+      "run_file": "20261130_181434.json",
+      "demo_id": "trend_002",
+      "engine_options": "GPU f32 spec-on",
+      "load_s": 12.969769474,
+      "first_token_s": 15.263224578,
+      "generate_s_per_attempt": [
+        29.61
+      ],
+      "retry_reasons": [],
+      "output_chars": 980,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 5,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": false
+    },
+    {
+      "run_file": "20261130_181502.json",
+      "demo_id": "trend_009",
+      "engine_options": "GPU f32 spec-on",
+      "load_s": 12.969769474,
+      "first_token_s": 12.455664006,
+      "generate_s_per_attempt": [
+        27.64
+      ],
+      "retry_reasons": [],
+      "output_chars": 1080,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 5,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": false
+    },
+    {
+      "run_file": "20261130_181653.json",
+      "demo_id": "trend_012",
+      "engine_options": "GPU f32 spec-on",
+      "load_s": 12.969769474,
+      "first_token_s": 16.052892077,
+      "generate_s_per_attempt": [
+        52.5,
+        57.82
+      ],
+      "retry_reasons": [
+        "grounding_emptied"
+      ],
+      "output_chars": 2268,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 1,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": false
+    },
+    {
+      "run_file": "20261130_181723.json",
+      "demo_id": "trend_029",
+      "engine_options": "GPU f32 spec-on",
+      "load_s": 12.969769474,
+      "first_token_s": 13.329776974,
+      "generate_s_per_attempt": [
+        30.58
+      ],
+      "retry_reasons": [],
+      "output_chars": 1132,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 5,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": false
+    },
+    {
+      "run_file": "20261130_181818.json",
+      "demo_id": "trend_037",
+      "engine_options": "GPU f32 spec-on",
+      "load_s": 12.969769474,
+      "first_token_s": 19.384551347,
+      "generate_s_per_attempt": [
+        54.47
+      ],
+      "retry_reasons": [],
+      "output_chars": 1889,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 9,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": false
+    },
+    {
+      "run_file": "20261130_182017.json",
+      "demo_id": "trend_036",
+      "engine_options": "GPU f32 spec-on",
+      "load_s": 12.969769474,
+      "first_token_s": 20.551463273,
+      "generate_s_per_attempt": [
+        61.21
+      ],
+      "retry_reasons": [],
+      "output_chars": 1968,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 5,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": false
+    },
+    {
+      "run_file": "20261130_182546.json",
+      "demo_id": "trend_048",
+      "engine_options": "GPU f32 spec-on",
+      "load_s": 12.969769474,
+      "first_token_s": 76.847829294,
+      "generate_s_per_attempt": [
+        96.31
+      ],
+      "retry_reasons": [],
+      "output_chars": 1084,
+      "parse_ok": true,
+      "grounding_status": "passed",
+      "numbers_checked": 6,
+      "numbers_unsupported": 0,
+      "same_output_as_first_row": false
+    }
+  ],
+  "decision": "docs/decisions/2026-11-30-device-inference-speed.md"
+}

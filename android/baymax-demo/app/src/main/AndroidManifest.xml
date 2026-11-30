@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- 개발 서버 모드(시연 데이터만): 에뮬레이터 10.0.2.2 또는 adb reverse 127.0.0.1 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="false"
         android:label="Baymax 식단 코칭"
         android:largeHeap="true"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:usesCleartextTraffic="true">
 
         <!-- LiteRT-LM GPU 백엔드 -->
         <uses-native-library android:name="libvndksupport.so" android:required="false" />

@@ -3,7 +3,7 @@
 PC 평가와 같은 코드(src/baymax)를 그대로 쓴다. Kotlin은 데이터 읽기, 화면, LLM 호출(LiteRT-LM)만 한다.
 
   init(root)                       config/와 data/catalog/를 복사한 위치를 알려 준다. 다른 함수보다 먼저 부른다.
-  prepare(sdk_json, today, ...)    3주 분석 → 주간 비교 → 코칭 프롬프트. analysis는 work_dir에 저장한다.
+  prepare(sdk_json, today, ...)    3주 분석 → 주간 비교 → 추천 재료 → 코칭 프롬프트. analysis는 work_dir에 저장한다.
   finish(work_dir, output_text)    모델 출력 파싱 → Grounding → 화면용 JSON. 파싱 실패면 엔진만으로 만든 기본 화면.
 
 반환값은 모두 JSON 문자열이다.
@@ -17,7 +17,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-PROMPT_VERSION = "diet_coaching_v3_trend"
+PROMPT_VERSION = "diet_coaching_v3_act"  # v3_trend + 추천 재료 (docs/decisions/2026-11-30-recommendation-material.md)
 
 
 def init(root: str) -> str:
@@ -97,6 +97,7 @@ def prepare(root: str, sdk_json_path: str, today_iso: str, sex: str, age: int, w
     from baymax.agent.coaching import build_messages
     from baymax.etl.samsung_sdk import load_food_records
     from baymax.skills.diet.executor import SCOPES, weekly_diet_trend
+    from baymax.skills.diet.actions import attach_actions, build_action_material
     from baymax.skills.diet.trend import attach_trend
 
     today = date.fromisoformat(today_iso)
@@ -105,6 +106,8 @@ def prepare(root: str, sdk_json_path: str, today_iso: str, sex: str, age: int, w
             "coaching_goal": "general_wellness", "goal_source": "default", "include_chart_data": True}
     out = weekly_diet_trend(args, records, _profile(sex, int(age), float(weight)), today)
     analysis = attach_trend(out["analyses"][-1], out["trend"])
+    previous = out["analyses"][-2] if len(out["analyses"]) >= 2 else None
+    analysis = attach_actions(analysis, build_action_material(analysis, previous))
     wd = Path(work_dir)
     wd.mkdir(parents=True, exist_ok=True)
     (wd / "analysis.json").write_text(json.dumps(analysis, ensure_ascii=False), encoding="utf-8")
@@ -119,8 +122,42 @@ def prepare(root: str, sdk_json_path: str, today_iso: str, sex: str, age: int, w
         "eligible_days": dq["eligible_days"],
         "score": analysis["diet_score"].get("score"),
         "cards": _cards(analysis),
+        "engine": _engine_detail(analysis),
         "input_chars": len(messages[0]["content"]) + len(messages[1]["content"]),
     }, ensure_ascii=False)
+
+
+def _engine_detail(analysis: dict[str, Any]) -> dict[str, Any]:
+    """파이프라인 화면(개발·QA용)에 보일 엔진 판정 요약. 숫자는 엔진 값 그대로다."""
+    trend = analysis.get("trend") or {}
+    rows = {m["metric_id"]: m for m in trend.get("metrics", [])}
+    actions = analysis.get("actions") or {}
+    by_ref = {e["ref"]: e for e in analysis.get("evidence", [])}
+
+    def action_line(ins_id: str, item: dict[str, Any]) -> str:
+        if item["kind"] == "reduce":
+            foods = [f"{by_ref[r]['food']}({by_ref[r]['date'][5:]} {by_ref[r]['meal_type']})" for r in item["records"]]
+            return f"{ins_id} 줄이기 {item['nutrient']}: {', '.join(foods) or '관찰의 기여 식품'} / 방법: {', '.join(item['ways'])}"
+        avg = by_ref[item["meal_average"]]["value"]
+        return (f"{ins_id} 늘리기 {item['nutrient']}: {item['meal_type']} 한 끼 평균 {avg} / 기록 {', '.join(item['meal_foods'])}"
+                f" / 권할 식품 {', '.join(item['add_foods'])}")
+
+    changes = []
+    for mid, items in (actions.get("changes") or {}).items():
+        for c in items:
+            n_old, n_new = (by_ref[r]["value"] for r in c["refs"])
+            changes.append(f"{mid}: {c['food']} 지난주 {n_old}회 → 이번 주 {n_new}회")
+    return {
+        "insights": [f"{i['id']} {i['rule_id']} (priority {i['priority']})" for i in analysis.get("insights", [])],
+        "trend_available": bool(trend.get("available")),
+        "weeks": [f"{w['label']} {w['start_date']}~{w['end_date']} eligible {w['eligible_days']}일"
+                  + ("" if w["comparable"] else " (비교 불가)") for w in trend.get("weeks", [])],
+        "highlights": [f"{m} {rows[m]['change']} {rows[m]['values']}" for m in trend.get("highlights", [])],
+        "focus": (trend.get("focus") or {}).get("metric_id") or (trend.get("focus") or {}).get("insight_id"),
+        "actions": [action_line(k, v) for k, v in (actions.get("items") or {}).items()],
+        "changes": changes,
+        "evidence_count": len(analysis.get("evidence", [])),
+    }
 
 
 def _fallback(analysis: dict[str, Any]) -> dict[str, Any]:
@@ -154,7 +191,9 @@ def finish(work_dir: str, output_text: str) -> str:
     result = {
         "ok": True,
         "draft": grounded,
-        "grounding": {"status": getattr(report, "status", None), "removed": removed},
+        "grounding": {"status": getattr(report, "status", None), "removed": removed,
+                      "numbers_checked": getattr(report, "numbers_checked", None),
+                      "numbers_unsupported": getattr(report, "numbers_unsupported", None)},
         "summary_emptied": bool(draft.get("summary")) and not grounded.get("summary"),
     }
     if result["summary_emptied"] or not grounded.get("summary"):

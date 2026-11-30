@@ -1,0 +1,17 @@
+# diet_coaching_v3_act 입력의 해석 문장. 숫자·날짜를 넣지 않는다.
+# 결정: docs/decisions/2026-11-30-recommendation-material.md
+units:
+  mg/day: mg
+  g/day: g
+  kcal/day: kcal
+  points: 점
+  days: 일
+times: 회
+how:
+  reduce: 줄이기
+  add: 늘리기
+repeat_scope: 이번 주 같은 식품을 기록한 횟수
+meal_average_scope: "{meal}을 기록한 날의 {meal} 한 끼 평균 {nutrient}"
+change_scope:
+  w-1: 지난주 이 식품을 기록한 횟수
+  w0: 이번 주 이 식품을 기록한 횟수

@@ -4,6 +4,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("com.chaquo.python")
 }
 
@@ -20,7 +21,8 @@ android {
         versionCode = 1
         versionName = "0.1.0-demo"
         ndk {
-            abiFilters += listOf("arm64-v8a")  // S25. 에뮬레이터는 쓰지 않는다
+            // S25(arm64) + Windows PC 에뮬레이터(x86_64). LiteRT-LM·Chaquopy 모두 두 ABI를 낸다
+            abiFilters += listOf("arm64-v8a", "x86_64")
         }
     }
 
@@ -41,6 +43,8 @@ android {
         // LiteRT-LM AAR이 더 새 Kotlin으로 빌드됐을 때 메타데이터 버전 오류를 피한다
         freeCompilerArgs += listOf("-Xskip-metadata-version-check")
     }
+
+    buildFeatures { compose = true }
 
     sourceSets {
         getByName("main") {
@@ -89,7 +93,13 @@ tasks.named("preBuild") { dependsOn(copyBaymaxAssets) }
 dependencies {
     implementation(files(repoRoot.resolve("android/samsung-health-data-sdk-1.1.0/HealthDiary/app/libs/samsung-health-data-1.1.0.aar")))
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")

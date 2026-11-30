@@ -43,3 +43,15 @@ python scripts/build_trend_scenarios.py
 | 여러 지표 | 032–037 | 점수 연속 추세, 좋아진 것과 나빠진 것이 섞인 주 (032는 결정 문서 예시) |
 | 변화 없음 | 038–041 | 문제없는 주, 계속 높은 주 |
 | 기록 부족·새 사용자 | 042–048 | 이번 주·지난주·지지난 주 기록 부족, 기록 회복, 첫 주 |
+
+## judge
+
+```
+python scripts/make_trend_judge_cases.py <run_dir>     # judge_<모델 id>/preamble.md, batch_XX.md
+# preamble.md를 웹 judge에 먼저 보내고 batch를 차례로 붙여 넣는다. 응답 배열을 이어 붙여 judge_<모델 id>/judge_<모델 id>.json에 저장
+python scripts/score_trend_judge.py <run_dir>           # judge_scores.json, judge_scores.md
+```
+
+- 지침: `../judge/judge_prompt_v2.md` + `../judge/judge_prompt_v2_trend.md`(주간 비교 항목). 출력에 `trend_errors`(비교 해석 오류 인용)가 붙는다.
+- `judge_focus`는 `trend.json`에서 만든 비교 항목과, 이번 주(W0) drafts 시나리오의 항목("이번 주 관찰:"을 붙임)이다. `must_include_insights`·`forbidden`도 W0 drafts 시나리오에서 가져온다.
+- 단주 v2 judge 점수와 섞어 비교하지 않는다.

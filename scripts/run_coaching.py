@@ -47,7 +47,7 @@ def _git_commit() -> str | None:
 
 
 def _input_name(path: Path) -> str:
-    return path.parent.name if path.name == "analysis.json" else path.stem
+    return path.parent.name if path.name in ("analysis.json", "analysis_act.json") else path.stem
 
 
 def run_one(path: Path, backend, adapter, gen: GenerationConfig, thinking: bool,

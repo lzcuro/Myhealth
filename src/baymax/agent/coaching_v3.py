@@ -238,3 +238,77 @@ def build_coaching_context_v3_trend(analysis: dict[str, Any]) -> dict[str, Any]:
             out["trend"] = block
         out[k] = v
     return out
+
+
+# --- diet_coaching_v3_act: v3_trend 입력에 추천 재료(actions)를 더한다 ---
+# 결정: docs/decisions/2026-11-30-recommendation-material.md
+# insight마다 action(바꿀 기록 식품·끼니, 방법, 더할 식품군)을, trend 지표마다 foods(지난주와 기록 횟수가 바뀐 식품)를 붙인다.
+# action·foods의 뜻은 시스템 프롬프트(diet_coaching_v3_act.md)에만 적는다(입력 길이).
+
+ACT_PROMPT_VERSION = "diet_coaching_v3_act"
+ACT_CONTEXT_PATH = PROMPTS / f"{ACT_PROMPT_VERSION}.context.yaml"
+
+
+@lru_cache(maxsize=1)
+def act_phrases() -> dict[str, Any]:
+    return yaml.safe_load(ACT_CONTEXT_PATH.read_text(encoding="utf-8"))
+
+
+def _ko_units(obj: Any) -> Any:
+    """evidence 리스트의 단위를 한국어 문장에 쓰기 쉬운 표기로 바꾼다 (mg/day → mg). 범위 설명에 '하루 평균'이 이미 있다."""
+    units = act_phrases()["units"]
+    if isinstance(obj, dict):
+        return {k: _ko_units(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        if len(obj) >= 2 and isinstance(obj[1], str) and obj[1] in units:
+            return [obj[0], units[obj[1]], *obj[2:]]
+        return [_ko_units(v) for v in obj]
+    return obj
+
+
+def _action(item: dict[str, Any], by_ref: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    p = act_phrases()
+    meals = phrases()["meals"]
+    nutrient = phrases()["nutrients"].get(item["nutrient"], item["nutrient"])
+    if item["kind"] == "reduce":
+        out: dict[str, Any] = {"how": p["how"]["reduce"]}
+        if item["records"]:  # 없으면(카페인) 관찰의 ev-food-* 식품에 방법을 붙인다
+            out["records"] = {}
+        for r in item["records"]:
+            e = by_ref[r]
+            out["records"][r] = [e["value"], e["unit"], e["date"], meals.get(e["meal_type"], e["meal_type"]), e["food"]]
+        out["ways"] = item["ways"]
+        if item["repeats"]:
+            out["repeats"] = {r: [by_ref[r]["value"], p["times"], p["repeat_scope"], by_ref[r]["food"]]
+                              for r in item["repeats"]}
+        return out
+    e = by_ref[item["meal_average"]]
+    meal = meals.get(item["meal_type"], item["meal_type"])
+    return {"how": p["how"]["add"], "meal": meal,
+            "meal_average": {item["meal_average"]: [e["value"], e["unit"].split("/")[0],
+                                                    p["meal_average_scope"].format(meal=meal, nutrient=nutrient)]},
+            "meal_foods": item["meal_foods"], "add_foods": item["add_foods"]}
+
+
+def build_coaching_context_v3_act(analysis: dict[str, Any]) -> dict[str, Any]:
+    context = build_coaching_context_v3_trend(analysis)
+    material = analysis.get("actions")
+    if not material:
+        return _ko_units(context)
+    by_ref = {e["ref"]: e for e in analysis["evidence"]}
+    p = act_phrases()
+    selected = [i for i in analysis["insights"] if i["priority"] <= MAX_INSIGHT_PRIORITY][:MAX_INSIGHTS]
+    for ins, block in zip(selected, context["insights"]):
+        if ins["id"] in material["items"]:
+            block["action"] = _action(material["items"][ins["id"]], by_ref)
+    if "trend" in context and material.get("changes"):
+        highlights = analysis["trend"]["highlights"]
+        for mid, block in zip(highlights, context["trend"]["metrics"]):
+            if mid in material["changes"]:
+                block["foods"] = [
+                    {"food": c["food"],
+                     "evidence": {r: [by_ref[r]["value"], p["times"], p["change_scope"]["w0" if r.endswith("-w0") else "w-1"]]
+                                  for r in c["refs"]}}
+                    for c in material["changes"][mid]
+                ]
+    return _ko_units(context)

@@ -2,6 +2,7 @@ package com.baymax.demo
 
 import android.content.Context
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
@@ -69,7 +70,9 @@ class LlmEngine(private val context: Context) {
         val t0 = System.nanoTime()
         e.createConversation(config).use { conversation ->
             val reply = conversation.sendMessage(user)
-            return Output(reply.toString(), reply.finishReason, (System.nanoTime() - t0) / 1e9)
+            // Message에는 종료 이유가 없다(0.20.0). 텍스트 조각만 이어 붙인다
+            val text = reply.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
+            return Output(text, null, (System.nanoTime() - t0) / 1e9)
         }
     }
 
@@ -80,9 +83,9 @@ class LlmEngine(private val context: Context) {
 
     companion object {
         const val MODEL_FILE = "gemma-4-E4B-it.litertlm"
-        // 입력 + 출력이 들어갈 KV 캐시 크기. trend50 PC run의 입력은 최대 3,712토큰(채팅 템플릿 포함)이고
-        // 출력 상한 1,536을 더하면 5,248이라 5,120으로는 모자랐다. 여유를 두고 6,144로 잡는다.
-        const val MAX_NUM_TOKENS = 6144
+        // 입력 + 출력이 들어갈 KV 캐시 크기. diet_coaching_v3_act 입력은 trend50에서 최대 약 4,500토큰(채팅 템플릿 포함)이고
+        // 출력 상한 1,536을 더하면 6,000을 넘는다. 여유를 두고 7,168로 잡는다.
+        const val MAX_NUM_TOKENS = 7168
         const val MAX_OUTPUT_TOKENS = 1536
     }
 }

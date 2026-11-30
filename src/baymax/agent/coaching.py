@@ -86,7 +86,7 @@ def build_coaching_context(analysis: dict[str, Any]) -> dict[str, Any]:
     return context
 
 
-PROMPT_VERSIONS = ("diet_coaching_v1", "diet_coaching_v3", "diet_coaching_v3_trend")
+PROMPT_VERSIONS = ("diet_coaching_v1", "diet_coaching_v3", "diet_coaching_v3_trend", "diet_coaching_v3_act")
 
 
 def build_context(analysis: dict[str, Any], version: str = PROMPT_VERSION) -> dict[str, Any]:
@@ -100,6 +100,10 @@ def build_context(analysis: dict[str, Any], version: str = PROMPT_VERSION) -> di
         from baymax.agent.coaching_v3 import build_coaching_context_v3_trend
 
         return build_coaching_context_v3_trend(analysis)
+    if version == "diet_coaching_v3_act":
+        from baymax.agent.coaching_v3 import build_coaching_context_v3_act
+
+        return build_coaching_context_v3_act(analysis)
     raise ValueError(f"unknown prompt version: {version}")
 
 
@@ -111,6 +115,8 @@ def prompt_files(version: str = PROMPT_VERSION) -> list[Path]:
     files = sorted(PROMPTS.glob(f"{version}.*"))
     if version == "diet_coaching_v3_trend":
         files = sorted([*files, PROMPTS / "diet_coaching_v3.context.yaml"])
+    if version == "diet_coaching_v3_act":  # v3·v3_trend의 해석 문장도 읽는다
+        files = sorted([*files, PROMPTS / "diet_coaching_v3.context.yaml", PROMPTS / "diet_coaching_v3_trend.context.yaml"])
     return files
 
 

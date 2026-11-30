@@ -8,6 +8,7 @@
         sdk_3weeks.json     이어 붙인 SDK 형식 기록 (uid에 주 표시를 붙여 같은 원본을 두 번 써도 겹치지 않는다)
         profile.json        모든 시나리오에 같은 프로필 (주마다 기준 id가 바뀌지 않게)
         analysis_w-2.json, analysis_w-1.json, analysis_w0.json   weekly_diet_analysis (rolling 7일 × 3)
+        analysis_act.json   analysis.json + 추천 재료(actions). diet_coaching_v3_act 입력
         trend.json          build_weekly_trend
         analysis.json       이번 주(W0) 분석에 trend를 붙인 것. 코칭 입력과 Grounding이 읽는다 (run_coaching --inputs)
       eval/eval_b/trend/check.md  기대 판정과 엔진 판정 비교 (--out의 상위 디렉터리)
@@ -31,6 +32,7 @@ from baymax.etl.samsung_profile import population_of  # noqa: E402
 from baymax.etl.samsung_sdk import load_food_records  # noqa: E402
 from baymax.skills.diet.executor import SCOPES, weekly_diet_trend  # noqa: E402
 from baymax.skills.diet.schema import Profile  # noqa: E402
+from baymax.skills.diet.actions import attach_actions, build_action_material  # noqa: E402
 from baymax.skills.diet.trend import attach_trend, week_labels  # noqa: E402
 
 DRAFTS = ROOT / "eval" / "eval_b" / "drafts"
@@ -126,7 +128,11 @@ def main() -> int:
         for label, analysis in zip(week_labels(len(out["analyses"])), out["analyses"]):
             _dump(d / f"analysis_{label.lower()}.json", analysis)
         _dump(d / "trend.json", out["trend"])
-        _dump(d / "analysis.json", attach_trend(out["analyses"][-1], out["trend"]))
+        with_trend = attach_trend(out["analyses"][-1], out["trend"])
+        _dump(d / "analysis.json", with_trend)
+        # 추천 재료를 더한 입력 (diet_coaching_v3_act). analysis.json은 v3_trend run 입력이라 그대로 둔다
+        _dump(d / "analysis_act.json",
+              attach_actions(with_trend, build_action_material(with_trend, out["analyses"][-2] if len(out["analyses"]) >= 2 else None)))
         problems = check(comp, out["trend"])
         failed += bool(problems)
         result = "OK" if not problems else "**" + "; ".join(problems) + "**"

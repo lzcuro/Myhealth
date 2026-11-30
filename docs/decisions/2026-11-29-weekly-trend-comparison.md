@@ -115,6 +115,7 @@
 - 기존 1주 시나리오 100건과 섞지 않는다. 디렉터리는 `eval/eval_b/trend/`(기존은 `eval/eval_b/drafts/`), 시나리오 id는 `trend_` 접두어, run 디렉터리 이름에는 `drafts100` 대신 `trend50`을 쓴다. 원본 시나리오는 이름으로만 참조하고 복사하거나 고치지 않는다.
 - 자동 검사: 출력 문장이 엔진 판정과 반대 방향을 말한 경우(악화인데 "줄었다", "좋아졌다")와, `not_comparable` 지표를 개선·악화로 말한 경우를 잡는다.
 - Grounding 점수, judge(`judge_prompt_v2`, `analysis_context`는 `trend` 블록이 붙은 v3 입력)를 같이 본다.
+  - (2026-11-30 구현) judge 지침은 `judge_prompt_v2.md`에 주간 비교 항목 `judge_prompt_v2_trend.md`를 덧붙인다: 비교 방향 뒤집기, still_out을 개선으로, 주 값 바꿔 붙이기(Grounding이 못 잡는 "지난주 7일 중 1일" 같은 오류), 비교하지 않은 지표 비교, 변화 원인 단정을 해석 오류(5점 이하)로 보고 `trend_errors`에 인용한다. `judge_focus`는 `trend.json`에서 만든 비교 항목 + 이번 주 drafts 시나리오의 항목이다. 묶음은 `scripts/make_trend_judge_cases.py`, 집계는 `scripts/score_trend_judge.py`. 외부 전송 범위는 `2026-11-10-llm-judge-web-gpt-synthetic-only.md`와 같다(합성 drafts를 날짜만 옮긴 시나리오). 점수는 단주 v2 run과 섞어 비교하지 않는다.
 - 기존 100건(1주)은 v3 그대로 비교 기준으로 둔다. `trend.available`이 false면 입력이 지금 v3와 같아야 한다(단위 테스트).
 - 입력 길이를 v3와 비교해 기록한다. 기기 지연 때문에 `trend` 블록은 `highlights` 지표만 넣는다.
 

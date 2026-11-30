@@ -173,9 +173,9 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
     fun setProfile(p: Profile) = _state.update { it.copy(profile = p) }
 
     /** 이미 다른 백엔드로 올라가 있으면 내리고 다시 올린다. GPU는 출력이 깨져 비교용이다(LlmEngine.load). */
-    fun preloadDeviceModel(preferGpu: Boolean = false) = launchRun("기기 모델을 올리는 중 (10~30초)") {
-        if (engine.isLoaded && (engine.backendName == "GPU") != preferGpu) engine.close()
-        engine.load(preferGpu)
+    fun preloadDeviceModel(preferGpu: Boolean = true) = launchRun("기기 모델을 올리는 중 (10~30초)") {
+        engine.configure(LlmEngine.DEFAULT.copy(gpu = preferGpu))
+        engine.load()
         "기기 모델 준비: ${engine.backendName}, ${"%.1f".format(engine.loadSeconds)}초"
     }
 
@@ -281,10 +281,27 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         launchRun("코칭 시작") { coach(activity, st, demo, week.end.toString()) }
     }
 
-    /** 사용자 앱: 앱을 열면 모델을 미리 올려 둔다(CPU 약 5초). 실패해도 코칭 때 다시 올린다. */
+    /** 사용자 앱: 앱을 열면 모델을 미리 올려 둔다(GPU 약 17초, 코칭을 누르기 전에 끝난다). 실패해도 코칭 때 다시 올린다. */
     fun warmUpDeviceModel() {
         if (isEmulator || engine.isLoaded || !engine.modelFile().isFile) return
         viewModelScope.launch(Dispatchers.IO) { runCatching { engine.load() } }
+    }
+
+    /**
+     * 추론 가속 실험(관리자 앱, adb로만): 엔진 옵션을 바꿔 trend_032를 한 번 돌린다. 실행 기록에 옵션·첫 글자 시간이 남는다.
+     *   adb shell am start -n com.baymax.demo/.MainActivity --ez bench true --ez gpu false --ei threads 8 --es act f32 --es spec on
+     */
+    fun runBench(activity: Activity, o: LlmEngine.Options) {
+        if (_state.value.running) return
+        engine.configure(o)
+        _state.update {
+            it.copy(source = DataSource.DEMO, demoIndex = 0, llmMode = LlmMode.DEVICE,
+                stages = StageId.entries.map { id -> Stage(id) }, view = null, rawOutput = null)
+        }
+        launchRun("가속 실험: ${o.label()}") {
+            engine.load()
+            coach(activity, _state.value, demos[0])
+        }
     }
 
     /** 코칭 버튼. activity는 Samsung Health 권한 창에만 쓴다. */
@@ -567,6 +584,8 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
             .put("source", source).put("today", today).put("llm_mode", s.llmMode.name).put("backend", out.backend)
             .put("load_s", engine.loadSeconds).put("engine_s", engineSec).put("generate_s", out.seconds)
             .put("finish_reason", out.finishReason)
+            .put("first_token_s", out.firstTokenSeconds)
+            .put("engine_options", engine.options.label())
             .put("prepared", prepared).put("output_text", out.text).put("finished", finished)
             .put("attempts", JSONArray(attempts))  // 생성마다 원문·검증 결과. 재생성이 없으면 1개
             .put("demo_id", demoId)

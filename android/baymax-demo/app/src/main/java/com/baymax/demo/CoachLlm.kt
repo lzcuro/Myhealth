@@ -24,6 +24,7 @@ data class LlmOutput(
     val backend: String,
     val promptTokens: Int? = null,
     val completionTokens: Int? = null,
+    val firstTokenSeconds: Double? = null,
 )
 
 interface CoachLlm {
@@ -42,7 +43,7 @@ class DeviceLlm(private val engine: LlmEngine) : CoachLlm {
 
     override fun generate(system: String, user: String, scenarioId: String?, onPartial: ((String) -> Unit)?): LlmOutput {
         val o = engine.generate(system, user, onPartial)
-        return LlmOutput(o.text, o.seconds, o.finishReason, "기기 ${engine.backendName}")
+        return LlmOutput(o.text, o.seconds, o.finishReason, "기기 ${engine.backendName}", firstTokenSeconds = o.firstTokenSeconds)
     }
 }
 

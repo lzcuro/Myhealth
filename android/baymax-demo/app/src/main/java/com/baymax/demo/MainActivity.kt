@@ -7,7 +7,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -87,6 +90,7 @@ class MainActivity : ComponentActivity() {
     private val vm: CoachingViewModel by viewModels()
 
     fun vmRunBatch() = vm.runDemoBatch(this)
+    fun vmRunBench(o: LlmEngine.Options) = vm.runBench(this, o)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -125,6 +129,14 @@ class MainActivity : ComponentActivity() {
 
 private fun MainActivity.startBatchIfAsked(intent: Intent?) {
     if (intent?.getBooleanExtra("batch_demos", false) == true) vmRunBatch()
+    if (intent?.getBooleanExtra("bench", false) == true) vmRunBench(
+        LlmEngine.Options(
+            gpu = intent.getBooleanExtra("gpu", false),
+            threads = intent.getIntExtra("threads", 0).takeIf { it > 0 },
+            activation = intent.getStringExtra("act"),
+            speculative = intent.getStringExtra("spec"),
+        )
+    )
 }
 
 internal val Teal = Color(0xFF0F766E)
@@ -238,10 +250,10 @@ private fun Settings(
                 }
                 LlmMode.DEVICE -> {
                     ChipRow {
-                        OutlinedButton(onClick = { onPreload(false) }, enabled = !state.running) { Text("기기 모델 미리 올리기 (CPU)") }
-                        OutlinedButton(onClick = { onPreload(true) }, enabled = !state.running) { Text("GPU로 올리기 (실험)") }
+                        OutlinedButton(onClick = { onPreload(true) }, enabled = !state.running) { Text("기기 모델 미리 올리기 (GPU)") }
+                        OutlinedButton(onClick = { onPreload(false) }, enabled = !state.running) { Text("CPU로 올리기 (비교)") }
                     }
-                    Hint("S25 GPU는 지금 출력이 깨집니다(숫자·단어 겹침). 코칭은 CPU로 하고 GPU는 비교용입니다.")
+                    Hint("기본은 GPU(FLOAT32 연산·추측 디코딩)입니다. GPU를 못 쓰면 CPU로 올립니다.")
                     if (isEmulator) Hint("에뮬레이터 CPU로는 몇 분 이상 걸립니다. 화면 QA는 재생·개발 서버를 쓰세요.")
                 }
                 LlmMode.REPLAY -> Hint("PC에서 같은 시나리오로 생성한 출력을 그대로 씁니다. 분석·검증 단계는 실제로 돕니다.")
@@ -387,10 +399,14 @@ internal fun UserTab(state: UiState, revealed: Set<Int> = emptySet(), onRevealed
             }
         }
         if (!revealing) v.groundingLine?.let { Hint("근거 검사: $it") }
-        // 엔진 값 차트: 코칭 문장이 담지 못한 세부(기준을 넘은 날, 3주 흐름, 비율과 참조 범위)
-        if (v.visuals.isNotEmpty()) {
-            Text("한눈에 보기", fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
-            v.visuals.forEach { VisualCardView(it) }
+        // 엔진 값 차트: 코칭 문장이 담지 못한 세부(기준을 넘은 날, 3주 흐름, 비율과 참조 범위).
+        // AI 코칭이 다 펼쳐진 뒤에 이어서 보여 준다(코칭이 먼저 읽히도록). LLM이 실패하면 대체 화면과 함께 바로 보인다
+        AnimatedVisibility(visible = v.visuals.isNotEmpty() && live == null && !revealing,
+            enter = fadeIn(tween(500)) + expandVertically(tween(500))) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("한눈에 보기", fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+                v.visuals.forEach { VisualCardView(it) }
+            }
         }
         // 엔진 값. 코칭이 진행 카드 자리에서 바로 펼쳐지도록 아래에 둔다
         SectionCard("지난주 대비") {
@@ -447,7 +463,7 @@ internal fun LiveProgressCard(live: Live, onDevice: Boolean) {
                     }
                 }
             }
-            if (onDevice && live.step == LiveStep.WRITE) Hint("코칭은 이 휴대폰 안에서만 만들어요. 1~2분쯤 걸려요.")
+            if (onDevice && live.step == LiveStep.WRITE) Hint("코칭은 이 휴대폰 안에서만 만들어요. 1분쯤 걸려요.")
         }
     }
 }

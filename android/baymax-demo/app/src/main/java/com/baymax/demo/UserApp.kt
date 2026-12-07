@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,9 +82,9 @@ import java.util.Locale
 @Composable
 fun UserApp(vm: CoachingViewModel, activity: Activity) {
     val state by vm.state.collectAsState()
-    // home | result | chat. 상담에서 돌아오면 들어오기 전 화면으로 간다
-    var screen by rememberSaveable { mutableStateOf("home") }
-    var chatFrom by rememberSaveable { mutableStateOf("home") }
+    // today | home(식단) | result | chat. 상담에서 돌아오면 들어오기 전 화면으로 간다
+    var screen by rememberSaveable { mutableStateOf("today") }
+    var chatFrom by rememberSaveable { mutableStateOf("today") }
     var revealed by remember { mutableStateOf(setOf<Int>()) }
 
     LaunchedEffect(state.source) {
@@ -91,16 +92,25 @@ fun UserApp(vm: CoachingViewModel, activity: Activity) {
     }
     BackHandler(enabled = screen == "result" && !state.running) { screen = "home" }
     BackHandler(enabled = screen == "chat") { screen = chatFrom }
+    BackHandler(enabled = screen == "home") { screen = "today" }
     val openChat = { from: String -> chatFrom = from; screen = "chat" }
+    val onTab = { t: Tab ->
+        when (t) {
+            Tab.TODAY -> screen = "today"
+            Tab.DIET -> screen = "home"
+            Tab.CHAT -> openChat(screen)
+        }
+    }
 
     when (screen) {
         "result" -> ResultScreen(state, revealed, { revealed = revealed + it }, onBack = { screen = "home" },
             onChat = { openChat("result") })
         "chat" -> ChatScreen(state, onSend = vm::sendChat, onClear = vm::clearChat, onBack = { screen = chatFrom })
-        else -> HomeScreen(state, vm, activity, onCoach = {
+        "home" -> HomeScreen(state, vm, activity, onCoach = {
             vm.runUserCoaching(activity)
             screen = "result"
-        }, onChat = { openChat("home") })
+        }, tabBar = { TabBar(Tab.DIET, onTab) })
+        else -> TodayScreen(state, vm, activity, tabBar = { TabBar(Tab.TODAY, onTab) })
     }
 }
 
@@ -117,7 +127,7 @@ private fun range(a: LocalDate, b: LocalDate) = if (a.month == b.month) "${a.ko(
 private fun LocalDate.dow() = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN)
 
 @Composable
-private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity, onCoach: () -> Unit, onChat: () -> Unit) {
+private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity, onCoach: () -> Unit, tabBar: @Composable () -> Unit) {
     val cal = state.calendar
     val week = cal?.weeks?.getOrNull(state.weekIndex)
     var openDay by remember { mutableStateOf<DayRecord?>(null) }
@@ -125,21 +135,17 @@ private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity
 
     Scaffold(
         topBar = {
-            Row(Modifier.fillMaxWidth().background(Color.White).padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 12.dp),
+            Row(Modifier.fillMaxWidth().background(Paper).statusBarsPadding().padding(start = 20.dp, end = 12.dp, top = 20.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Baymax", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Teal)
-                    Text("이번 주 식단을 돌아보고 다음 주를 준비해요", fontSize = 14.sp, color = Muted)
-                }
-                OutlinedButton(onClick = onChat, shape = RoundedCornerShape(50), border = BorderStroke(1.dp, Teal),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
-                    Text("상담하기", color = Teal, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text("한 주 식단", fontSize = 14.sp, color = Muted)
+                    Text("식단", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = InkTone, letterSpacing = (-0.5).sp)
                 }
             }
         },
         bottomBar = {
-            Surface(shadowElevation = 8.dp, color = Color.White) {
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
+            Column {
+                Column(Modifier.fillMaxWidth().background(Paper).padding(horizontal = 16.dp, vertical = 10.dp)) {
                     // 상담 답을 만드는 중에는 코칭을 막는다(기기 LLM은 한 번에 하나만 생성한다)
                     val canRun = week != null && week.daysWithRecords > 0 && !state.llmBusy
                     Button(onClick = onCoach, enabled = canRun, modifier = Modifier.fillMaxWidth().height(54.dp),
@@ -151,9 +157,10 @@ private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity
                         }, fontSize = if (state.chatBusy) 14.sp else 16.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
+                tabBar()
             }
         },
-        containerColor = Color(0xFFF8FAFC),
+        containerColor = Paper,
     ) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {

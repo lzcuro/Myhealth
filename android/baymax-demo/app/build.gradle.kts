@@ -128,4 +128,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.google.code.gson:gson:2.11.0")
+    // 수분 알림 점검(30분 주기). 2.10은 compileSdk 35 이상을 요구해 2.9.1에 둔다
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }

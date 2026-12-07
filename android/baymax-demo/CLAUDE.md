@@ -25,7 +25,7 @@ Python 쪽은 PC 평가와 바이트 단위로 같은 프롬프트를 만드는 
 ## 지켜야 할 것
 
 - **화면의 건강 수치는 엔진 값이나 Grounding을 통과한 LLM 문장만** 쓴다(AGENTS.md 규칙 5). 화면 코드에서 숫자를 계산하거나 지어내지 않는다. 지난주 대비 목록(`cards`)은 엔진이 만든 문자열을 그대로 보여 준다.
-- **실데이터는 기기 밖으로 보내지 않는다.** "내 Samsung Health" 데이터는 기기 LLM으로만 코칭한다. 개발 서버·재생은 시연 시나리오에서만 켜진다(`CoachingViewModel.runCoaching`, `ServerLlm.generate`가 막는다). 이 제한을 풀지 않는다. 실데이터 실행 기록(`files/runs/`)을 외부로 보내지 않는다.
+- **실데이터는 기기 밖으로 보내지 않는다.** "내 Samsung Health" 데이터는 기기 LLM으로만 코칭한다. 개발 서버·재생은 시연 시나리오에서만 켜진다(`CoachingViewModel.runCoaching`, `ServerLlm.generate`가 막는다). 이 제한을 풀지 않는다. 실데이터 실행 기록(`files/runs/`)을 외부로 보내지 않는다. 예외는 메뉴 추천의 식품 이름 검색어 하나다(`docs/decisions/2026-12-07-scope-today-features-and-external-food-search.md` 결정 6). 섭취량·시각·프로필은 검색에 붙이지 않는다.
 - 진단·처방·질환 단정 문구를 화면에 넣지 않는다. 기준 초과는 "참조 기준"으로만 말한다.
 - 사용자에게 보이는 문구는 한국어로 쓴다. 필드 이름, ref(`ev-…`), 영어 단위가 사용자 화면에 나오지 않게 한다(파이프라인 탭은 개발용이라 괜찮다).
 - LLM 출력이 실패하거나 summary가 비면 엔진 판정 문장(`fallback`)으로 대체하는 경로를 지운다면 반드시 대체 화면을 둔다.
@@ -56,6 +56,7 @@ Python 쪽은 PC 평가와 바이트 단위로 같은 프롬프트를 만드는 
 | 요약·관찰·추천 | LLM 출력 → `baymax_bridge.finish()` → `draft`(Grounding 통과본) |
 | 근거 검사 한 줄, ④ 상세 | `finish()` → `grounding`(status, removed, numbers_checked, numbers_unsupported) |
 | 대체 문장 | `finish()` → `fallback.lines` (파싱 실패·summary 삭제 때) |
+| 오늘 탭(수분·에너지 수지) | `baymax_bridge.today()` (엔진 문장 그대로). 알림은 `HydrationWorker` → `hydration_check()`. 예시 모드는 `make_demo_today()`. QA: `adb shell am start -n com.baymax.demo/.MainActivity --ez hydration_now true` |
 
 `prepare()`·`finish()`의 반환 필드를 새로 쓰고 싶으면 서버 세션에 요청한다(브리지는 Python이다).
 

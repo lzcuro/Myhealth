@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (BuildConfig.ADMIN) startBatchIfAsked(intent)
+        else if (intent.getBooleanExtra("hydration_now", false)) HydrationNotifier.runNow(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,6 +104,9 @@ class MainActivity : ComponentActivity() {
             // 사용자 앱 (user flavor): 기록 달력 → 주 고르기 → 코칭. 설정·파이프라인은 보이지 않는다
             if (savedInstanceState == null) vm.setUserSource(DataSource.SAMSUNG_HEALTH.takeUnless { vm.isEmulator } ?: DataSource.DEMO)
             vm.warmUpDeviceModel()
+            // 수분 알림: 30분마다 엔진이 판정한다(알림 권한이 없으면 작업자가 아무것도 올리지 않는다)
+            HydrationNotifier.schedule(this)
+            if (intent?.getBooleanExtra("hydration_now", false) == true) HydrationNotifier.runNow(this)
             setContent { BaymaxTheme { UserApp(vm, this) } }
             return
         }

@@ -112,6 +112,12 @@ data class UiState(
     val chat: List<HealthChat.Msg> = emptyList(),
     val chatBusy: Boolean = false,
     val chatStartedAtMs: Long = 0L,
+    // 오늘(수분·에너지 수지). LLM과 무관해 코칭·상담 중에도 쓴다
+    val today: TodayData? = null,
+    val todayLoading: Boolean = false,
+    val todayError: String? = null,
+    val todayNotice: String? = null,
+    val waterAdding: Boolean = false,
 ) {
     /** 기기 LLM이 코칭이나 상담 답을 만드는 중. 이때는 새 LLM 입력(코칭 버튼, 상담 보내기)을 막는다. */
     val llmBusy get() = running || chatBusy
@@ -150,6 +156,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     private val pipeline = PythonPipeline(app)
+    private val todayRepo = TodayRepo(app)
     private val engine = LlmEngine(app)
     private var serverLlm: ServerLlm? = null
 
@@ -158,6 +165,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
             serverUrl = if (isEmulator) "http://10.0.2.2:8765" else "http://127.0.0.1:8765",
             llmMode = if (isEmulator) LlmMode.REPLAY else LlmMode.DEVICE,
             status = modelStatus(),
+            profile = todayRepo.profile,  // 알림 작업자와 같은 값(SharedPreferences)
         )
     )
     val state: StateFlow<UiState> = _state
@@ -177,7 +185,10 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         serverLlm = null
         _state.update { it.copy(serverUrl = u) }
     }
-    fun setProfile(p: Profile) = _state.update { it.copy(profile = p) }
+    fun setProfile(p: Profile) {
+        todayRepo.profile = p
+        _state.update { it.copy(profile = p) }
+    }
 
     /** 이미 다른 백엔드로 올라가 있으면 내리고 다시 올린다. GPU는 출력이 깨져 비교용이다(LlmEngine.load). */
     fun preloadDeviceModel(preferGpu: Boolean = true) = launchRun("기기 모델을 올리는 중 (10~30초)") {
@@ -228,7 +239,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
                     f to "2026-10-27"
                 } else {
                     val f = File(app.filesDir, "work/samsung-health-user.json")
-                    when (val h = HealthReader(activity).readNutrition(70, f)) {
+                    when (val h = HealthReader(activity, activity).readAll(70, f)) {
                         is HealthReader.Result.NoPermission -> error("Samsung Health 식단 읽기 권한이 필요해요.")
                         is HealthReader.Result.Ok -> h.file to LocalDate.now().toString()
                     }
@@ -270,8 +281,40 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setUserSource(s: DataSource) {
         userDataFile = null
+        todayRepo.demo = s == DataSource.DEMO
         // 기록 출처가 바뀌면 상담 기록도 지운다(예시 기록과 내 기록의 대화가 섞이지 않게)
-        _state.update { it.copy(source = s, calendar = null, calendarError = null, view = null, weekIndex = 0, chat = emptyList()) }
+        _state.update { it.copy(source = s, calendar = null, calendarError = null, view = null, weekIndex = 0, chat = emptyList(),
+            today = null, todayError = null, todayNotice = null) }
+    }
+
+    // ---------- 오늘 ----------
+
+    /** 오늘 화면. refresh면 Samsung Health를 다시 읽는다(예시 모드는 오늘 날짜 합성 기록). */
+    fun loadToday(activity: Activity?, refresh: Boolean = true) {
+        if (_state.value.todayLoading) return
+        _state.update { it.copy(todayLoading = true, todayError = null) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val r = runCatching { todayRepo.load(activity, refresh) }
+            _state.update {
+                r.fold({ t -> it.copy(today = t, todayLoading = false) },
+                    { e -> it.copy(todayLoading = false, todayError = e.message ?: e.javaClass.simpleName) })
+            }
+        }
+    }
+
+    /** 물 한 컵 기록 → 다시 판정. */
+    fun addWater(activity: Activity?) {
+        val ml = _state.value.today?.hydration?.quickAddMl ?: return
+        if (_state.value.waterAdding) return
+        _state.update { it.copy(waterAdding = true, todayNotice = null) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val ok = runCatching { todayRepo.addWater(ml) }.getOrDefault(false)
+            val r = runCatching { todayRepo.load(activity, refresh = !todayRepo.demo) }
+            _state.update {
+                it.copy(waterAdding = false, today = r.getOrNull() ?: it.today,
+                    todayNotice = if (ok) null else "삼성 헬스에 기록하지 못했어요. 삼성 헬스에서 수분 쓰기를 허용해 주세요.")
+            }
+        }
     }
 
     fun selectWeek(i: Int) = _state.update { it.copy(weekIndex = i) }
@@ -384,7 +427,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
                 Triple(f, "2026-10-27", "시연 ${demo.id}")  // 합성 시나리오의 이번 주는 10/21~10/27
             } else {
                 val f = File(app.filesDir, "work/samsung-health-21d.json")
-                when (val r = HealthReader(activity).readNutrition(21, f)) {
+                when (val r = HealthReader(activity, activity).readNutrition(21, f)) {
                     is HealthReader.Result.NoPermission -> error("식단 읽기 권한이 없습니다. Samsung Health에서 허용해 주세요.")
                     is HealthReader.Result.Ok -> Triple(r.file, LocalDate.now().toString(), "내 기록")
                 }

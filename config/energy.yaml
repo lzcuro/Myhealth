@@ -1,0 +1,44 @@
+# 에너지 수지 규칙. docs/decisions/2026-12-07-scope-today-features-and-external-food-search.md 결정 3
+# 엔진(baymax.skills.activity.energy)만 읽는다.
+version: energy.v1
+
+# 기초대사량: Mifflin-St Jeor 식.
+# 출처: Mifflin MD et al. A new predictive equation for resting energy expenditure in healthy individuals.
+#       Am J Clin Nutr. 1990;51(2):241-247.
+# 고른 이유: 키·체중·나이·성별만 쓰고(삼성 헬스 프로필에 모두 있다), 신체활동 계수가 따로 없어
+#           활동량은 기기 측정값으로 채울 수 있다. KDRIs 에너지필요추정량 식은 활동 계수를 사람이 골라야 한다.
+bmr:
+  id: mifflin_st_jeor_1990
+  weight_coef: 10.0
+  height_coef: 6.25
+  age_coef: -5.0
+  sex_const: {M: 5.0, F: -161.0}
+
+# 소모량 출처의 우선순위.
+# device_total: 삼성 헬스 TOTAL_CALORIES_BURNED. 기초대사량이 들어 있다고 가정한다(열린 질문, 실기기 값으로 확인).
+# bmr_plus_active: 기초대사량(하루치를 지난 시간 비율로 나눔) + TOTAL_ACTIVE_CALORIES_BURNED.
+burned_priority: [device_total, bmr_plus_active]
+device_total_includes_bmr: true   # needs_check
+
+# 하루 판정 조건: 그날 식단 기록이 아침·점심·저녁 중 이만큼 있어야 섭취량을 그날 합으로 본다.
+# 기록 없는 끼니를 0kcal로 보지 않기 위해서다(diet_score.yaml의 eligible_day와 같은 값을 쓴다).
+intake_day_rule: diet_score.eligible_day
+
+# 주간 누적: 섭취·소모 둘 다 판정 가능한 날만 더한다.
+week:
+  days: 7
+  min_assessable_days: 3
+
+# 지방 환산(주간 표시에만). 실제 연소량이 아니다.
+# 출처: Wishnofsky M. Caloric equivalents of gained or lost weight. Am J Clin Nutr. 1958;6(5):542-546.
+#       (체지방 1 lb ≈ 3,500 kcal → 1 kg ≈ 7,700 kcal). Hall KD(2008, Int J Obes)는 이 환산이 실제 체중 변화를
+#       과대 예측한다고 보고했다. 그래서 화면에 "실제 연소량이 아닌 환산값"이라고 적는다.
+fat_equivalent:
+  id: wishnofsky_1958
+  kcal_per_kg: 7700
+  label: "실제 연소량이 아닌 환산값"
+
+# 음식 환산: 활동으로 쓴 kcal을 그날 기록한 음식 중 열량이 가장 큰 한 가지와 비교한다.
+food_equivalent:
+  compare_with: largest_item_today
+  min_item_kcal: 100   # 너무 작은 항목(간식 한 조각)과는 비교하지 않는다

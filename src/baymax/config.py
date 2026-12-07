@@ -69,3 +69,13 @@ def load_model_card(model_id: str, root: Path = ROOT) -> dict[str, Any]:
     if card.get("id") != model_id:
         raise ValueError(f"model card id mismatch: {card.get('id')} != {model_id}")
     return card
+
+
+def load_hydration_config(root: Path = ROOT) -> dict[str, Any]:
+    """config/hydration.yaml (수분 알림 규칙)."""
+    return _load_yaml(root / "config" / "hydration.yaml")
+
+
+def load_energy_config(root: Path = ROOT) -> dict[str, Any]:
+    """config/energy.yaml (기초대사량, 소모량 출처, 지방·음식 환산)."""
+    return _load_yaml(root / "config" / "energy.yaml")

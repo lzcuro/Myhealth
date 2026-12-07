@@ -117,3 +117,65 @@ def to_food_record(raw: dict[str, Any]) -> FoodRecord:
 def load_food_records(paths: Iterable[Path]) -> list[FoodRecord]:
     records = [to_food_record(raw) for raw in load_raw_nutrition(paths)]
     return sorted(records, key=lambda r: (r.logged_at, r.record_id))
+
+
+# ---------- sdk_export.v2: 프로필·활동·운동·수분 (docs/decisions/2026-12-07-today-snapshot-format.md) ----------
+# None = 권한 없음 또는 v1 파일(키 없음). 빈 배열 = 기록 없음. 둘을 구분해 돌려주고 0으로 채우지 않는다.
+
+V2_KEYS = ("profile", "activity_daily", "exercise", "water", "water_goal_ml")
+GENDER_MAP = {"GENDER_MALE": "M", "MALE": "M", "M": "M", "GENDER_FEMALE": "F", "FEMALE": "F", "F": "F"}
+
+
+def load_export_v2(path: Path) -> dict[str, Any]:
+    """v2 키만 읽는다. v1 파일이면 모든 키가 None이다. 식단은 load_food_records가 따로 읽는다."""
+    with Path(path).open(encoding="utf-8") as f:
+        export = json.load(f)
+    out: dict[str, Any] = {k: export.get(k) for k in V2_KEYS}
+    out["schema"] = export.get("schema") or "sdk_export.v1"
+    out["read_at"] = export.get("read_at")
+    return out
+
+
+def profile_from_v2(raw: dict[str, Any] | None, today: Any):
+    """v2 profile → Profile. 없으면 None(호출한 쪽이 app_settings로 돌아간다). 한 항목이 없으면 그 항목만 None."""
+    from datetime import date as _date
+
+    from baymax.etl.samsung_profile import _age, population_of
+    from baymax.skills.diet.schema import Profile
+
+    if not raw:
+        return None
+    birth = raw.get("date_of_birth")
+    age = None
+    if birth:
+        try:
+            age = _age(_date.fromisoformat(str(birth)[:10]), today)
+        except ValueError:
+            age = None
+    return Profile(population=population_of(age), sex=GENDER_MAP.get(str(raw.get("gender") or "")), age=age,
+                   body_weight_kg=_number(raw.get("weight_kg")), source="samsung_health")
+
+
+def _local(raw: dict[str, Any], key: str = "startTime") -> datetime:
+    t = parse_instant(raw[key])
+    off = raw.get("zoneOffset")
+    return t.astimezone(parse_offset(off)) if off else t
+
+
+def water_entries(raw: list[dict[str, Any]] | None) -> list[tuple[datetime, float]] | None:
+    """[(현지 시각, mL)]. 권한 없으면 None."""
+    if raw is None:
+        return None
+    out = [(_local(w), float(w["amount_ml"])) for w in raw if w.get("amount_ml") is not None]
+    return sorted(out, key=lambda x: x[0])
+
+
+def exercise_entries(raw: list[dict[str, Any]] | None) -> list[dict[str, Any]] | None:
+    """[{start(현지), type, title, duration_min, calories_kcal}]. 권한 없으면 None."""
+    if raw is None:
+        return None
+    out = []
+    for e in raw:
+        out.append({"start": _local(e), "type": e.get("exerciseType"), "title": e.get("customTitle"),
+                    "duration_min": _number(e.get("duration_min")), "calories_kcal": _number(e.get("calories_kcal"))})
+    return sorted(out, key=lambda x: x["start"])

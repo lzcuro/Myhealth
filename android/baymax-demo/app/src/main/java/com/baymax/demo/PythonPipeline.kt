@@ -18,14 +18,15 @@ class PythonPipeline(private val context: Context) {
         Python.getInstance().getModule("baymax_bridge")
     }
 
-    private var ready = false
-
-    /** 처음 한 번만 init(). 달력과 코칭이 같은 Python 상태를 쓴다. */
-    @Synchronized
-    fun ensureInit() {
+    /** 처음 한 번만 init(). 화면과 알림 작업자가 같은 프로세스에서 같은 Python 상태를 쓴다(인스턴스가 여럿이어도 한 번). */
+    fun ensureInit() = synchronized(Companion) {
         if (!ready) {
             init(); ready = true
         }
+    }
+
+    companion object {
+        @Volatile private var ready = false
     }
 
     /** assets/baymax_root(config/, data/catalog/)를 앱 저장소에 풀고 Python에 위치를 알려 준다. */
@@ -56,6 +57,32 @@ class PythonPipeline(private val context: Context) {
     /** 다시 생성할 때의 코칭 입력: 원래 입력 + 실패 피드백. */
     fun retryUser(user: String, feedback: String): String =
         bridge.callAttr("retry_user", user, feedback).toString()
+
+    /** 오늘 화면: 수분·에너지 수지·프로필 출처. 문장은 엔진이 완성한다. */
+    fun today(sdkJson: File, nowIso: String, profile: Profile, sentJson: String): JSONObject {
+        ensureInit()
+        return JSONObject(bridge.callAttr("today", root.absolutePath, sdkJson.absolutePath, nowIso,
+            profile.sex, profile.age, profile.weightKg, sentJson).toString())
+    }
+
+    /** 알림 작업자: 수분 판정만. */
+    fun hydrationCheck(sdkJson: File, nowIso: String, profile: Profile, sentJson: String): JSONObject {
+        ensureInit()
+        return JSONObject(bridge.callAttr("hydration_check", root.absolutePath, sdkJson.absolutePath, nowIso,
+            profile.sex, profile.age, profile.weightKg, sentJson).toString())
+    }
+
+    /** 예시 모드: 오늘 날짜 기준 합성 기록을 만든다. */
+    fun makeDemoToday(dest: File, nowIso: String) {
+        ensureInit()
+        bridge.callAttr("make_demo_today", dest.absolutePath, nowIso)
+    }
+
+    /** 예시 모드: 물 기록 추가(실데이터는 HealthReader.insertWater). */
+    fun addDemoWater(sdkJson: File, nowIso: String, ml: Double) {
+        ensureInit()
+        bridge.callAttr("add_water", sdkJson.absolutePath, nowIso, ml)
+    }
 
     private fun copyAssetDir(path: String, dest: File) {
         val children = context.assets.list(path) ?: emptyArray()

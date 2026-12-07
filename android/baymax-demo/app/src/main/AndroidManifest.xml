@@ -3,6 +3,8 @@
 
     <!-- 개발 서버 모드(시연 데이터만): 에뮬레이터 10.0.2.2 또는 adb reverse 127.0.0.1 -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 수분 알림 (docs/decisions/2026-12-07-scope-today-features-and-external-food-search.md 결정 4) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="false"
@@ -25,5 +27,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 수분 알림의 "250mL 기록" 버튼 -->
+        <receiver android:name=".WaterActionReceiver" android:exported="false" />
     </application>
 </manifest>

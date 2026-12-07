@@ -109,6 +109,12 @@
 - 기기 총소모량: 기초대사량 포함으로 가정하고 그대로 쓴다(`device_total_includes_bmr: true`, needs_check). 실기기 값으로 확인할 것.
 - `nutrition_reference.yaml`의 `energy_kcal`은 고치지 않았다. 그 문구가 식단 코칭 분석에 들어가 Eval-B 프롬프트가 바뀌기 때문이다. 에너지 판정은 `energy.yaml`과 오늘 화면에서만 한다.
 
+### S26 실기기 확인 (2026-12-07 18:28)
+
+- 프로필 4항목(`gender`=`GENDER_MALE`), 활동 일 집계 21일, 운동 45건, 수분 목표가 읽혔다. 수분 기록은 0건이라 `record_sparse` 문장이 나왔다.
+- `TOTAL_CALORIES_BURNED`는 기초대사량을 포함한다: 18시 28분에 총소모 1,607kcal, 활동 소모 210kcal. `device_total_includes_bmr: true` 가정이 맞다.
+- **수분 쓰기 권한(`WATER_INTAKE` WRITE)은 SDK 정책으로 막힌다**(`2003: Permission is not allowed due to SDK policy`, 개발자 모드). 이 권한이 묶음에 섞이면 식단 읽기까지 전체 요청이 실패해서, `HealthReader`가 막힌 권한을 빼고 다시 요청한다. 앱은 쓸 수 없을 때 "삼성 헬스에서 기록하기"로 삼성 헬스 앱을 연다(화면 버튼과 알림 버튼 둘 다).
+
 ### 확인 안 된 것
 
 - Samsung Health 실기기 읽기(활동 집계 단위, `GENDER` 실제 값, 수분 쓰기 권한·`insertWater`). 에뮬레이터에는 삼성 헬스가 없어 예시 기록으로만 확인했다.

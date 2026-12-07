@@ -99,7 +99,10 @@ fun TodayScreen(state: UiState, vm: CoachingViewModel, activity: Activity, tabBa
                     CircularProgressIndicator(color = Tide, strokeWidth = 2.dp)
                 }
                 else -> {
-                    WaterPanel(t.hydration, adding = state.waterAdding, onAdd = { vm.addWater(activity) })
+                    WaterPanel(t.hydration, adding = state.waterAdding, canLog = t.canLogWater, onAdd = {
+                        if (t.canLogWater) vm.addWater(activity)
+                        else HydrationNotifier.samsungHealthIntent(activity)?.let(activity::startActivity)
+                    })
                     state.todayNotice?.let { Text(it, fontSize = 13.sp, color = Bad, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) }
                     NotifyPrompt()
                     Spacer(Modifier.height(28.dp))
@@ -141,7 +144,7 @@ private fun ErrorBlock(msg: String, onRetry: () -> Unit) {
 // ---------- 수분 ----------
 
 @Composable
-private fun WaterPanel(h: Hydration, adding: Boolean, onAdd: () -> Unit) {
+private fun WaterPanel(h: Hydration, adding: Boolean, canLog: Boolean, onAdd: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Shallow).padding(20.dp)) {
         Row(verticalAlignment = Alignment.Top) {
             Glass(h, Modifier.width(92.dp).height(188.dp))
@@ -165,7 +168,15 @@ private fun WaterPanel(h: Hydration, adding: Boolean, onAdd: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Button(onClick = onAdd, enabled = !adding, modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = Tide)) {
-                Text(if (adding) "기록하는 중" else "물 한 컵 기록 · ${h.quickAddMl}mL", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(when {
+                    adding -> "기록하는 중"
+                    canLog -> "물 한 컵 기록 · ${h.quickAddMl}mL"
+                    else -> "삼성 헬스에서 기록하기"
+                }, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            }
+            if (!canLog) {
+                Text("지금은 이 앱에서 삼성 헬스에 직접 쓸 수 없어요. 삼성 헬스에서 기록하고 돌아오면 새로고침으로 반영돼요.",
+                    fontSize = 12.sp, color = TideDeep, lineHeight = 17.sp, modifier = Modifier.padding(top = 8.dp))
             }
             if (h.records.isNotEmpty()) Text(
                 "오늘 기록  " + h.records.joinToString("  ·  ") { (t, ml) -> "$t ${fmt(ml)}mL" },

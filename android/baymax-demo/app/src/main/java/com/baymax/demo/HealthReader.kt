@@ -2,6 +2,7 @@ package com.baymax.demo
 
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import com.samsung.android.sdk.health.data.HealthDataService
 import com.samsung.android.sdk.health.data.HealthDataStore
 import com.samsung.android.sdk.health.data.data.AggregatedData
@@ -63,9 +64,35 @@ class HealthReader(private val context: Context, private val activity: Activity?
      * 다른 데이터는 거부돼도 그 키만 null로 둔다.
      */
     suspend fun readAll(days: Long, dest: File, includeToday: Boolean = true): Result {
-        val wanted = if (includeToday) setOf(nutritionRead) + optional.values + waterWrite else setOf(nutritionRead)
-        var granted = store.getGrantedPermissions(wanted)
-        if (!granted.containsAll(wanted) && activity != null) granted = store.requestPermissions(wanted, activity)
+        // SDK 정책(개발자 모드·파트너 승인)이 허용하지 않는 권한이 하나라도 섞이면 묶음 요청 전체가
+        // "2003: Permission is not allowed due to SDK policy"로 실패한다(S26 실기기에서 확인).
+        // 그래서 권한마다 따로 조회해 쓸 수 있는 것만 묶어 요청하고, 막힌 데이터는 그 키만 null로 둔다.
+        val all = if (includeToday) setOf(nutritionRead) + optional.values + waterWrite else setOf(nutritionRead)
+        val wanted = all.filter { p -> runCatching { store.getGrantedPermissions(setOf(p)) }.isSuccess }.toSet()
+        val blocked = all - wanted
+        if (blocked.isNotEmpty()) Log.w(TAG, "SDK 정책으로 막힌 권한: $blocked")
+        var granted = runCatching { store.getGrantedPermissions(wanted) }.getOrDefault(emptySet())
+        val act = activity
+        if (!granted.containsAll(wanted) && act != null) {
+            // 조회는 되지만 요청 단계에서 정책으로 막히는 권한이 있다(S26: 2003). 의심되는 것부터 빼며 다시 요청한다
+            val tries = listOf(
+                wanted,
+                wanted - waterWrite,
+                wanted - waterWrite - optional.getValue("profile"),
+                wanted - waterWrite - optional.getValue("profile") - optional.getValue("water_goal"),
+                setOf(nutritionRead) + listOf("activity", "steps", "exercise", "water").map(optional::getValue),
+                setOf(nutritionRead),
+            ).map { it.intersect(wanted) }.distinct()
+            for (t in tries) {
+                val r = runCatching { store.requestPermissions(t, act) }
+                if (r.isSuccess) {
+                    granted = r.getOrThrow()
+                    if (t != wanted) Log.w(TAG, "요청에서 뺀 권한: ${wanted - t}")
+                    break
+                }
+                Log.w(TAG, "권한 요청 실패(${t.size}개): ${r.exceptionOrNull()?.message}")
+            }
+        }
         if (nutritionRead !in granted) return Result.NoPermission
         fun ok(k: String) = includeToday && optional.getValue(k) in granted
 
@@ -84,9 +111,10 @@ class HealthReader(private val context: Context, private val activity: Activity?
         if (includeToday) {
             root.put("schema", "sdk_export.v2").put("read_at", OffsetDateTime.now().toString())
             root.put("profile", if (ok("profile")) runCatching { profile() }.getOrNull() ?: JSONObject.NULL else JSONObject.NULL)
-            root.put("activity_daily", if (ok("activity")) activityDaily(range, if (ok("steps")) range else null) else JSONObject.NULL)
-            root.put("exercise", if (ok("exercise")) exercise(range) else JSONObject.NULL)
-            root.put("water", if (ok("water")) water(range) else JSONObject.NULL)
+            // 읽기 하나가 실패해도 다른 데이터는 살린다(실패한 키는 null = 읽을 수 없음)
+            root.put("activity_daily", if (ok("activity")) safe("activity") { activityDaily(range, if (ok("steps")) range else null) } else JSONObject.NULL)
+            root.put("exercise", if (ok("exercise")) safe("exercise") { exercise(range) } else JSONObject.NULL)
+            root.put("water", if (ok("water")) safe("water") { water(range) } else JSONObject.NULL)
             root.put("water_goal_ml", if (ok("water_goal")) runCatching { waterGoal() }.getOrNull() ?: JSONObject.NULL else JSONObject.NULL)
         }
         dest.parentFile?.mkdirs()
@@ -94,9 +122,19 @@ class HealthReader(private val context: Context, private val activity: Activity?
         return Result.Ok(dest, nutrition.size)
     }
 
+    private suspend fun safe(what: String, block: suspend () -> Any): Any =
+        runCatching { block() }.getOrElse { e -> Log.w(TAG, "$what 읽기 실패", e); JSONObject.NULL }
+
+    companion object { private const val TAG = "HealthReader" }
+
+    /** 수분 쓰기 권한이 있는가. 개발자 모드에서는 SDK 정책으로 막혀 false다(S26 확인, 2026-12-07). */
+    suspend fun canWriteWater(): Boolean =
+        runCatching { waterWrite in store.getGrantedPermissions(setOf(waterWrite)) }.getOrDefault(false)
+
     /** 물 한 컵을 삼성 헬스에 쓴다. 쓰기 권한이 없으면 false. */
     suspend fun insertWater(ml: Float): Boolean {
-        if (waterWrite !in store.getGrantedPermissions(setOf(waterWrite))) return false
+        val ok = runCatching { waterWrite in store.getGrantedPermissions(setOf(waterWrite)) }.getOrDefault(false)
+        if (!ok) return false
         val point = HealthDataPoint.builder()
             .setStartTime(Instant.now())
             .addFieldData(DataType.WaterIntakeType.AMOUNT, ml)

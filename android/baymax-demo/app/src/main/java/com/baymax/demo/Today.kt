@@ -88,6 +88,8 @@ data class TodayData(
     val energyToday: EnergyToday,
     val energyWeek: EnergyWeek,
     val demo: Boolean,
+    /** 앱에서 물을 바로 기록할 수 있는가. 못 하면 버튼이 삼성 헬스 앱을 연다. */
+    val canLogWater: Boolean = true,
 )
 
 private fun JSONObject.dbl(k: String): Double? = if (isNull(k) || !has(k)) null else optDouble(k)
@@ -195,6 +197,9 @@ class TodayRepo(context: Context) {
 
     suspend fun load(activity: Activity?, refresh: Boolean = true): TodayData =
         parseToday(pipeline.today(dataFile(activity, refresh), nowIso(), profile, sentJson()), demo)
+            .copy(canLogWater = canLogWater())
+
+    suspend fun canLogWater(): Boolean = demo || HealthReader(app).canWriteWater()
 
     suspend fun check(): JSONObject = pipeline.hydrationCheck(dataFile(null, refresh = true), nowIso(), profile, sentJson())
 
@@ -244,7 +249,12 @@ object HydrationNotifier {
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     /** 올렸으면 true. 알림 권한이 없으면 올리지 않고, 그 점검은 보낸 것으로 치지 않는다. */
-    fun post(context: Context, h: Hydration): Boolean {
+    /** 삼성 헬스 앱 실행(물 기록을 앱에서 못 쓸 때). 설치돼 있지 않으면 null. */
+    fun samsungHealthIntent(context: Context): Intent? =
+        context.packageManager.getLaunchIntentForPackage(SAMSUNG_HEALTH)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private const val SAMSUNG_HEALTH = "com.sec.android.app.shealth"
+
+    fun post(context: Context, h: Hydration, canLog: Boolean = true): Boolean {
         if (!canPost(context)) return false
         val open = PendingIntent.getActivity(context, 0,
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -259,7 +269,13 @@ object HydrationNotifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText(h.message))
             .setContentIntent(open)
             .setAutoCancel(true)
-            .addAction(0, "${h.quickAddMl}mL 기록", add)
+            .apply {
+                if (canLog) addAction(0, "${h.quickAddMl}mL 기록", add)
+                else samsungHealthIntent(context)?.let { sh ->
+                    addAction(0, "삼성 헬스에서 기록", PendingIntent.getActivity(context, 2, sh,
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                }
+            }
             .build()
         @Suppress("MissingPermission")
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, n)
@@ -271,7 +287,7 @@ class HydrationWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
     override suspend fun doWork(): Result {
         val repo = TodayRepo(applicationContext)
         val h = runCatching { repo.check() }.getOrElse { return Result.success() }  // 권한 없음 등: 조용히 넘긴다
-        if (h.optBoolean("notify") && HydrationNotifier.post(applicationContext, parseHydration(h))) {
+        if (h.optBoolean("notify") && HydrationNotifier.post(applicationContext, parseHydration(h), repo.canLogWater())) {
             h.optString("notify_checkpoint").takeIf { it.isNotBlank() }?.let(repo::markSent)
         }
         return Result.success()

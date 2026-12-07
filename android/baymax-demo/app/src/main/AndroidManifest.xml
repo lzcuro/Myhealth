@@ -6,6 +6,11 @@
     <!-- 수분 알림 (docs/decisions/2026-12-07-scope-today-features-and-external-food-search.md 결정 4) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- 물 기록을 앱에서 쓸 수 없을 때(SDK 정책) 삼성 헬스 앱을 연다 -->
+    <queries>
+        <package android:name="com.sec.android.app.shealth" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:label="${appLabel}"

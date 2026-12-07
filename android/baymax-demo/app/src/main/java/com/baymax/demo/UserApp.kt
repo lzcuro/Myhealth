@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.baymax.demo
 
@@ -24,6 +24,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,6 +44,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -59,6 +66,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -73,21 +81,26 @@ import java.util.Locale
 @Composable
 fun UserApp(vm: CoachingViewModel, activity: Activity) {
     val state by vm.state.collectAsState()
-    var onResult by rememberSaveable { mutableStateOf(false) }
+    // home | result | chat. 상담에서 돌아오면 들어오기 전 화면으로 간다
+    var screen by rememberSaveable { mutableStateOf("home") }
+    var chatFrom by rememberSaveable { mutableStateOf("home") }
     var revealed by remember { mutableStateOf(setOf<Int>()) }
 
     LaunchedEffect(state.source) {
         if (state.calendar == null && !state.calendarLoading) vm.loadCalendar(activity)
     }
-    BackHandler(enabled = onResult && !state.running) { onResult = false }
+    BackHandler(enabled = screen == "result" && !state.running) { screen = "home" }
+    BackHandler(enabled = screen == "chat") { screen = chatFrom }
+    val openChat = { from: String -> chatFrom = from; screen = "chat" }
 
-    if (onResult) {
-        ResultScreen(state, revealed, { revealed = revealed + it }, onBack = { onResult = false })
-    } else {
-        HomeScreen(state, vm, activity, onCoach = {
+    when (screen) {
+        "result" -> ResultScreen(state, revealed, { revealed = revealed + it }, onBack = { screen = "home" },
+            onChat = { openChat("result") })
+        "chat" -> ChatScreen(state, onSend = vm::sendChat, onClear = vm::clearChat, onBack = { screen = chatFrom })
+        else -> HomeScreen(state, vm, activity, onCoach = {
             vm.runUserCoaching(activity)
-            onResult = true
-        })
+            screen = "result"
+        }, onChat = { openChat("home") })
     }
 }
 
@@ -104,7 +117,7 @@ private fun range(a: LocalDate, b: LocalDate) = if (a.month == b.month) "${a.ko(
 private fun LocalDate.dow() = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN)
 
 @Composable
-private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity, onCoach: () -> Unit) {
+private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity, onCoach: () -> Unit, onChat: () -> Unit) {
     val cal = state.calendar
     val week = cal?.weeks?.getOrNull(state.weekIndex)
     var openDay by remember { mutableStateOf<DayRecord?>(null) }
@@ -112,19 +125,30 @@ private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity
 
     Scaffold(
         topBar = {
-            Column(Modifier.fillMaxWidth().background(Color.White).padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp)) {
-                Text("Baymax", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Teal)
-                Text("이번 주 식단을 돌아보고 다음 주를 준비해요", fontSize = 14.sp, color = Muted)
+            Row(Modifier.fillMaxWidth().background(Color.White).padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Baymax", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Teal)
+                    Text("이번 주 식단을 돌아보고 다음 주를 준비해요", fontSize = 14.sp, color = Muted)
+                }
+                OutlinedButton(onClick = onChat, shape = RoundedCornerShape(50), border = BorderStroke(1.dp, Teal),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+                    Text("상담하기", color = Teal, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
             }
         },
         bottomBar = {
             Surface(shadowElevation = 8.dp, color = Color.White) {
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
-                    val canRun = week != null && week.daysWithRecords > 0 && !state.running
+                    // 상담 답을 만드는 중에는 코칭을 막는다(기기 LLM은 한 번에 하나만 생성한다)
+                    val canRun = week != null && week.daysWithRecords > 0 && !state.llmBusy
                     Button(onClick = onCoach, enabled = canRun, modifier = Modifier.fillMaxWidth().height(54.dp),
                         shape = RoundedCornerShape(14.dp)) {
-                        Text(if (week == null) "분석할 주를 골라 주세요" else "${range(week.start, week.end)} 코칭 받기",
-                            fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text(when {
+                            state.chatBusy -> "상담 답변 중 · 끝나면 코칭할 수 있어요"
+                            week == null -> "분석할 주를 골라 주세요"
+                            else -> "${range(week.start, week.end)} 코칭 받기"
+                        }, fontSize = if (state.chatBusy) 14.sp else 16.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -335,7 +359,7 @@ private fun ProfileDialog(p: Profile, onDone: (Profile) -> Unit, onDismiss: () -
 // ---------- 결과 ----------
 
 @Composable
-private fun ResultScreen(state: UiState, revealed: Set<Int>, onRevealed: (Int) -> Unit, onBack: () -> Unit) {
+private fun ResultScreen(state: UiState, revealed: Set<Int>, onRevealed: (Int) -> Unit, onBack: () -> Unit, onChat: () -> Unit) {
     Scaffold(
         topBar = {
             Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 8.dp),
@@ -350,11 +374,151 @@ private fun ResultScreen(state: UiState, revealed: Set<Int>, onRevealed: (Int) -
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
             UserTab(state, revealed, onRevealed)
-            if (!state.running && state.view?.summary != null) {
+            if (!state.running && state.view != null) {
                 Spacer(Modifier.height(16.dp))
+                Button(onClick = onChat, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
+                    Text("이 코칭에 대해 Baymax에게 물어보기", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                }
                 TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("다른 주 코칭 받기") }
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+// ---------- 헬스케어 상담 ----------
+
+private val SUGGESTIONS = listOf(
+    "이번 주 식단에서 가장 아쉬운 점은 뭐예요?",
+    "내 기록을 보고 저녁 메뉴를 추천해 주세요",
+    "외식할 때 나트륨을 줄이는 방법이 있을까요?",
+    "단백질을 더 챙기려면 어떤 음식을 먹으면 좋을까요?",
+)
+private val SafetyBg = Color(0xFFFEF3C7)
+
+/**
+ * 상담 화면(HealthChat 하네스). 답은 수치·금지 표현 검사를 통과한 문장만 보여 준다.
+ * 코칭이나 다른 답을 만드는 중에는 입력을 막는다.
+ */
+@Composable
+private fun ChatScreen(state: UiState, onSend: (String) -> Unit, onClear: () -> Unit, onBack: () -> Unit) {
+    var input by rememberSaveable { mutableStateOf("") }
+    val list = rememberLazyListState()
+    val itemCount = state.chat.size + (if (state.chatBusy) 1 else 0) + 1
+    LaunchedEffect(itemCount) { list.animateScrollToItem(itemCount - 1) }
+    val canSend = !state.llmBusy
+    val send = { t: String -> if (canSend && t.isNotBlank()) { onSend(t); input = "" } }
+
+    Scaffold(
+        topBar = {
+            Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("‹ 뒤로", fontSize = 16.sp) }
+                Text("Baymax 상담", fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f))
+                TextButton(onClick = onClear, enabled = state.chat.isNotEmpty() && !state.chatBusy,
+                    modifier = Modifier.width(72.dp)) { Text("지우기", fontSize = 13.sp) }
+            }
+        },
+        bottomBar = {
+            Surface(shadowElevation = 8.dp, color = Color.White) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(12.dp)) {
+                    if (state.running) Text("식단 코칭을 만드는 중이에요. 끝나면 물어볼 수 있어요.", fontSize = 12.sp, color = Amber,
+                        modifier = Modifier.padding(bottom = 6.dp, start = 4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(input, { input = it }, enabled = canSend, modifier = Modifier.weight(1f), maxLines = 4,
+                            placeholder = { Text(if (state.chatBusy) "답을 쓰는 중이에요" else "식단·영양에 대해 물어보세요", fontSize = 14.sp) },
+                            shape = RoundedCornerShape(14.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Button(onClick = { send(input) }, enabled = canSend && input.isNotBlank(), shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp), modifier = Modifier.height(54.dp)) { Text("보내기") }
+                    }
+                }
+            }
+        },
+        containerColor = Color(0xFFF8FAFC),
+    ) { pad ->
+        LazyColumn(Modifier.padding(pad).fillMaxSize(), state = list, contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item { HarnessCard(state, showSuggestions = state.chat.isEmpty(), enabled = canSend, onPick = send) }
+            items(state.chat) { m -> ChatBubble(m) }
+            if (state.chatBusy) item { TypingBubble(state.chatStartedAtMs) }
+        }
+    }
+}
+
+/** 이 상담이 일반 챗봇과 무엇이 다른지(하네스 규칙)와 지금 참고하는 기록. */
+@Composable
+private fun HarnessCard(state: UiState, showSuggestions: Boolean, enabled: Boolean, onPick: (String) -> Unit) {
+    val week = state.calendar?.weeks?.getOrNull(state.weekIndex)
+    val coached = state.view != null && week != null && state.view.period == "${week.start} ~ ${week.end}"
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("헬스케어 상담", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Teal)
+            Text(
+                if (week == null) "아직 불러온 식단 기록이 없어요. 일반적인 식단 질문에 답해요."
+                else "${range(week.start, week.end)} " + (if (state.source == DataSource.DEMO) "예시 기록" else "내 기록") +
+                    (if (coached) "과 이번 주 코칭" else "") + "을 보고 답해요.",
+                fontSize = 14.sp,
+            )
+            listOf(
+                "식단·영양·생활 습관 질문만 답해요",
+                "숫자는 내 기록에 있는 값만 써요. 기록에 없는 수치는 지워요",
+                "진단·처방·약 조언은 하지 않아요. 위급하면 119로 안내해요",
+                "내 기록은 휴대폰 안에서만 쓰여요",
+            ).forEach { Text("· $it", fontSize = 12.sp, color = Muted) }
+            if (showSuggestions) {
+                Spacer(Modifier.height(4.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SUGGESTIONS.forEach { q ->
+                        Text(q, fontSize = 13.sp, color = if (enabled) Teal else Muted,
+                            modifier = Modifier.background(TealSoft.copy(alpha = 0.5f), RoundedCornerShape(50))
+                                .clickable(enabled = enabled) { onPick(q) }.padding(horizontal = 12.dp, vertical = 6.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatBubble(m: HealthChat.Msg) {
+    val mine = m.role == HealthChat.Role.USER
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
+        val bg = when {
+            mine -> Teal
+            m.kind == HealthChat.Kind.SAFETY -> SafetyBg
+            m.kind == HealthChat.Kind.ERROR -> Color(0xFFF1F5F9)
+            else -> Color.White
+        }
+        Text(m.text, fontSize = 15.sp, lineHeight = 22.sp, color = if (mine) Color.White else Color.Unspecified,
+            modifier = Modifier.widthIn(max = 300.dp)
+                .background(bg, RoundedCornerShape(16.dp))
+                .then(if (!mine && m.kind == HealthChat.Kind.NORMAL) Modifier.border(1.dp, Line, RoundedCornerShape(16.dp)) else Modifier)
+                .padding(horizontal = 14.dp, vertical = 10.dp))
+        if (!mine) {
+            val meta = listOfNotNull(
+                m.note.takeIf { m.kind != HealthChat.Kind.ERROR },  // 오류 상세(예외 이름)는 사용자에게 보이지 않는다
+                m.seconds?.let { "${"%.0f".format(it)}초" },
+            ).joinToString(" · ")
+            if (meta.isNotEmpty()) Text(meta, fontSize = 11.sp, color = Muted, modifier = Modifier.padding(start = 6.dp, top = 3.dp))
+        }
+    }
+}
+
+@Composable
+private fun TypingBubble(startedAtMs: Long) {
+    var sec by remember { mutableStateOf(0L) }
+    LaunchedEffect(startedAtMs) {
+        while (true) {
+            sec = (System.currentTimeMillis() - startedAtMs) / 1000
+            delay(1000)
+        }
+    }
+    Row(Modifier.background(Color.White, RoundedCornerShape(16.dp)).border(1.dp, Line, RoundedCornerShape(16.dp))
+        .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        CircularProgressIndicator(Modifier.size(16.dp), color = Teal, strokeWidth = 2.dp)
+        Spacer(Modifier.width(8.dp))
+        Text("기록을 보고 답을 쓰고 있어요" + if (sec >= 2) " · ${sec}초" else "", fontSize = 14.sp, color = Teal)
     }
 }

@@ -108,7 +108,14 @@ data class UiState(
     val calendarLoading: Boolean = false,
     val calendarError: String? = null,
     val weekIndex: Int = 0,
-)
+    // 헬스케어 상담(HealthChat). 코칭과 같은 엔진을 쓰므로 chatBusy와 running은 동시에 켜지지 않는다
+    val chat: List<HealthChat.Msg> = emptyList(),
+    val chatBusy: Boolean = false,
+    val chatStartedAtMs: Long = 0L,
+) {
+    /** 기기 LLM이 코칭이나 상담 답을 만드는 중. 이때는 새 LLM 입력(코칭 버튼, 상담 보내기)을 막는다. */
+    val llmBusy get() = running || chatBusy
+}
 
 /** 생성 중인 JSON 원문에서 지금 쓰는 부분. 키 등장 횟수만 센다(내용은 읽지 않는다). */
 internal fun writingDetail(partial: String): String {
@@ -263,7 +270,8 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setUserSource(s: DataSource) {
         userDataFile = null
-        _state.update { it.copy(source = s, calendar = null, calendarError = null, view = null, weekIndex = 0) }
+        // 기록 출처가 바뀌면 상담 기록도 지운다(예시 기록과 내 기록의 대화가 섞이지 않게)
+        _state.update { it.copy(source = s, calendar = null, calendarError = null, view = null, weekIndex = 0, chat = emptyList()) }
     }
 
     fun selectWeek(i: Int) = _state.update { it.copy(weekIndex = i) }
@@ -272,7 +280,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
     fun runUserCoaching(activity: Activity) {
         val s = _state.value
         val cal = s.calendar ?: return
-        if (s.running) return
+        if (s.llmBusy) return  // 상담 답을 만드는 중이면 코칭을 시작하지 않는다
         val week = cal.weeks.getOrNull(s.weekIndex) ?: return
         val mode = if (isEmulator) LlmMode.REPLAY else LlmMode.DEVICE
         val demo = demos[s.demoIndex].takeIf { s.source == DataSource.DEMO }
@@ -593,6 +601,54 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         // 문자열 그대로 둔다. JSONObject로 넣으면 org.json이 100.0을 100으로 바꿔 PC 프롬프트와 바이트가 달라진다
         if (analysisJson != null) log.put("analysis_json", analysisJson)
         File(getApplication<Application>().filesDir, "runs").apply { mkdirs() }.resolve("$stamp.json").writeText(log.toString(2))
+    }
+
+    // ---------- 헬스케어 상담 ----------
+
+    /**
+     * 상담 질문 하나. 코칭이나 다른 답을 만드는 중이면 받지 않는다(화면도 입력을 막는다).
+     * 실데이터는 기기 LLM으로만 답한다. 에뮬레이터는 예시 기록일 때만 개발 서버로 답한다.
+     */
+    fun sendChat(text: String) {
+        val q = text.trim()
+        val s = _state.value
+        if (q.isEmpty() || s.llmBusy || engine.isGenerating) return
+        val history = s.chat
+        _state.update {
+            it.copy(chat = it.chat + HealthChat.Msg(HealthChat.Role.USER, q), chatBusy = true, chatStartedAtMs = System.currentTimeMillis())
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val reply = runCatching { chatReply(s, history, q) }.getOrElse { e ->
+                HealthChat.Msg(HealthChat.Role.BOT,
+                    if (e is LlmBusyException) e.message!! else "답을 만들지 못했어요. 잠시 뒤 다시 물어봐 주세요.",
+                    HealthChat.Kind.ERROR, note = "${e.javaClass.simpleName}: ${e.message}")
+            }
+            _state.update { it.copy(chat = it.chat + reply, chatBusy = false) }
+        }
+    }
+
+    fun clearChat() {
+        if (!_state.value.chatBusy) _state.update { it.copy(chat = emptyList()) }
+    }
+
+    private fun chatReply(s: UiState, history: List<HealthChat.Msg>, q: String): HealthChat.Msg {
+        HealthChat.safetyReply(q)?.let { return it }
+        val user = HealthChat.buildUser(s, history, q)
+        val t0 = System.nanoTime()
+        val raw = if (!isEmulator) {
+            engine.load()  // 미리 올리기가 진행 중이면 끝날 때까지 기다린다(load는 동기화돼 있다)
+            engine.generate(HealthChat.SYSTEM, user, maxOutputTokens = HealthChat.MAX_OUTPUT_TOKENS).text
+        } else {
+            val demo = demos[s.demoIndex].takeIf { s.source == DataSource.DEMO }
+                ?: error("에뮬레이터에서는 예시 기록으로만 상담을 시험할 수 있어요")
+            val llm = serverLlm ?: ServerLlm(s.serverUrl).also { serverLlm = it }
+            llm.ensureReady()
+            llm.generate(HealthChat.SYSTEM, user, demo.id).text
+        }
+        val sec = (System.nanoTime() - t0) / 1e9
+        val c = HealthChat.check(raw, user)
+        return if (c.text.isBlank()) HealthChat.Msg(HealthChat.Role.BOT, HealthChat.EMPTY_AFTER_CHECK, note = HealthChat.note(c), seconds = sec)
+        else HealthChat.Msg(HealthChat.Role.BOT, c.text, note = HealthChat.note(c), seconds = sec)
     }
 
     override fun onCleared() {

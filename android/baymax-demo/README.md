@@ -101,3 +101,4 @@ adb exec-out run-as com.baymax.demo cat files/runs/<파일>.json > run.json
 | Python 오류(`PyException`) | Logcat `python.stderr` 태그 |
 | 실데이터 `NoClassDefFoundError: kotlinx/parcelize/Parceler` | Samsung Health SDK가 쓰는 parcelize 런타임. `app/build.gradle.kts`에 `org.jetbrains.kotlin.plugin.parcelize` 플러그인 |
 | 기기 출력에 숫자·단어가 겹침("46.4.4%") | GPU 백엔드. "기기 모델 미리 올리기 (CPU)"로 다시 올린다 |
+| 코칭을 누르면 앱이 꺼지고 화면이 깜빡이며 홈이 다시 뜸 | 메모리 부족 종료. `adb shell dumpsys activity exit-info com.baymax.demo`에서 `LOW_MEMORY` 확인. 자세한 원인·진단 명령은 `docs/troubleshooting/2026-11-30-llm-double-load-oom.md` |

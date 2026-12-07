@@ -135,6 +135,7 @@ private fun MainActivity.startBatchIfAsked(intent: Intent?) {
             threads = intent.getIntExtra("threads", 0).takeIf { it > 0 },
             activation = intent.getStringExtra("act"),
             speculative = intent.getStringExtra("spec"),
+            maxTokens = intent.getIntExtra("max_tokens", 0).takeIf { it > 0 },
         )
     )
 }

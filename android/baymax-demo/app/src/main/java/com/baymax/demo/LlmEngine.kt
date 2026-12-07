@@ -1,6 +1,8 @@
 package com.baymax.demo
 
+import android.app.ActivityManager
 import android.content.Context
+import android.util.Log
 import com.google.ai.edge.litertlm.ActivationDataType
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.SpeculativeDecodingConfig
@@ -13,6 +15,10 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.util.concurrent.locks.ReentrantLock
+
+/** 다른 생성(코칭·상담)이 진행 중이라 이번 입력을 받지 않았다. 화면은 이 경우 입력을 막아 두므로 보통 오지 않는다. */
+class LlmBusyException : IllegalStateException("다른 답변을 만드는 중입니다. 끝난 뒤 다시 시도해 주세요.")
 
 /**
  * LiteRT-LM으로 Gemma 4 E4B(.litertlm)를 돌린다. initialize()와 sendMessage()는 블로킹이므로
@@ -27,10 +33,13 @@ class LlmEngine(private val context: Context) {
     /**
      * 가속 실험용 엔진 옵션 (docs/decisions/2026-11-30-device-inference-speed.md). null이면 LiteRT-LM 기본값.
      * threads: CPU 스레드 수. activation: "f32" | "f16" | "i16" | "i8". speculative: "on" | "off" | "adaptive".
+     * maxTokens: KV 캐시 크기(입력+출력 토큰). null이면 GPU는 MAX_NUM_TOKENS → GPU_FALLBACK_NUM_TOKENS 순서, CPU는 MAX_NUM_TOKENS.
      */
-    data class Options(val gpu: Boolean = false, val threads: Int? = null, val activation: String? = null, val speculative: String? = null) {
-        fun label() = (if (gpu) "GPU" else "CPU") + listOfNotNull(threads?.let { "${it}스레드" }, activation, speculative?.let { "spec-$it" })
-            .joinToString(prefix = if (threads != null || activation != null || speculative != null) " " else "", separator = " ")
+    data class Options(val gpu: Boolean = false, val threads: Int? = null, val activation: String? = null, val speculative: String? = null,
+                       val maxTokens: Int? = null) {
+        fun label() = (if (gpu) "GPU" else "CPU") +
+            listOfNotNull(threads?.let { "${it}스레드" }, activation, speculative?.let { "spec-$it" }, maxTokens?.let { "kv$it" })
+                .joinToString(prefix = if (threads != null || activation != null || speculative != null || maxTokens != null) " " else "", separator = " ")
     }
 
     /**
@@ -42,6 +51,7 @@ class LlmEngine(private val context: Context) {
         private set
 
     /** 옵션이 바뀌면 엔진을 내린다. 다음 load()가 새 옵션으로 올린다. */
+    @Synchronized
     fun configure(o: Options) {
         if (o != options) {
             close(); options = o
@@ -56,25 +66,43 @@ class LlmEngine(private val context: Context) {
 
     val isLoaded get() = engine != null
 
+    /**
+     * 생성은 한 번에 하나만 한다. 코칭과 상담이 같은 엔진(GPU 메모리 약 6GB)을 쓰고, 겹치면 KV 캐시가 두 벌 생겨
+     * 메모리가 모자랄 수 있다(docs/troubleshooting/2026-11-30-llm-double-load-oom.md). 기다리지 않고 바로 거절한다.
+     */
+    private val generating = ReentrantLock()
+    val isGenerating get() = generating.isLocked
+
     /** 앱 전용 외부 저장소. adb push /sdcard/Android/data/com.baymax.demo/files/ 로 넣는다. */
     fun modelFile(): File = File(context.getExternalFilesDir(null), MODEL_FILE)
 
-    /** preferGpu면 GPU로 먼저 올리고, 실패하면 CPU로 올린다. 나머지 옵션(연산 정밀도, 추측 디코딩, 스레드)은 options를 따른다. */
+    /**
+     * preferGpu면 GPU로 먼저 올리고, 실패하면 CPU로 올린다. 나머지 옵션(연산 정밀도, 추측 디코딩, 스레드)은 options를 따른다.
+     * 동기화한다: 앱을 열 때의 미리 올리기(warmUpDeviceModel)가 끝나기 전에 코칭을 누르면 load()가 두 번 겹쳐 불렸고,
+     * 엔진 두 개(GPU 메모리 약 6GB씩)가 동시에 올라가 S25(RAM 11.4GB)에서 앱과 런처가 LOW_MEMORY로 종료됐다(2026-11-30 재현).
+     * 뒤에 부른 쪽은 앞의 로드가 끝나길 기다렸다가 이미 올라간 엔진을 쓴다.
+     */
+    @Synchronized
     fun load(preferGpu: Boolean = options.gpu): String {
         if (engine != null) return backendName
         val o = options
         val path = modelFile()
         require(path.isFile) { "모델 파일이 없습니다: ${path.absolutePath}" }
-        val order = if (preferGpu) listOf("GPU", "CPU") else listOf("CPU")
+        // 시도 순서: GPU(KV 6000) → GPU(KV 5120) → CPU(KV 6000). 실험에서 KV 크기를 정했으면(o.maxTokens) 그 크기만 쓴다.
+        // S26(Exynos 2600)은 GPU 메모리를 S25보다 훨씬 많이 쓴다. KV 6000이면 앱 PSS가 약 8.8GB라 여유 RAM이 모자라면
+        // 로드 뒤 생성 중에 LOW_MEMORY로 죽는다. 그래서 로드 직후 여유 RAM이 MIN_AVAIL_AFTER_LOAD_MB보다 적으면
+        // 내리고 다음 단계로 간다(docs/decisions/2026-12-01-gpu-kv-ladder.md).
+        val gpuKvs = o.maxTokens?.let { listOf(it) } ?: listOf(MAX_NUM_TOKENS, GPU_FALLBACK_NUM_TOKENS)
+        val order = (if (preferGpu) gpuKvs.map { "GPU" to it } else emptyList()) + ("CPU" to (o.maxTokens ?: MAX_NUM_TOKENS))
         var last: Throwable? = null
-        for (name in order) {
+        for ((name, kv) in order) {
             val t0 = System.nanoTime()
             try {
                 val e = Engine(
                     EngineConfig(
                         modelPath = path.absolutePath,
                         backend = if (name == "GPU") Backend.GPU() else Backend.CPU(threadCount = o.threads),
-                        maxNumTokens = MAX_NUM_TOKENS,
+                        maxNumTokens = kv,
                         cacheDir = context.cacheDir.absolutePath,
                         activationDataType = when (o.activation) {
                             "f32" -> ActivationDataType.FLOAT32
@@ -92,11 +120,20 @@ class LlmEngine(private val context: Context) {
                     )
                 )
                 e.initialize()
+                val availMb = availableMemoryMb()
+                if (name == "GPU" && availMb < MIN_AVAIL_AFTER_LOAD_MB) {
+                    e.close()
+                    Log.w(TAG, "GPU kv$kv 로드 뒤 여유 RAM ${availMb}MB < ${MIN_AVAIL_AFTER_LOAD_MB}MB, 다음 단계로")
+                    last = IllegalStateException("GPU kv$kv: 로드 뒤 여유 RAM ${availMb}MB")
+                    continue
+                }
                 engine = e
-                backendName = if (name == "GPU") o.copy(gpu = true).label() else o.copy(gpu = false).label()
+                backendName = o.copy(gpu = name == "GPU", maxTokens = kv).label()
                 loadSeconds = (System.nanoTime() - t0) / 1e9
+                Log.i(TAG, "모델 로드: $backendName, ${"%.1f".format(loadSeconds)}초, 여유 RAM ${availMb}MB")
                 return name
             } catch (t: Throwable) {
+                Log.w(TAG, "$name kv$kv 로드 실패: ${t.message}")
                 last = t
             }
         }
@@ -104,12 +141,22 @@ class LlmEngine(private val context: Context) {
     }
 
     /** onPartial이 있으면 스트리밍으로 받아 지금까지의 원문 전체를 넘긴다. 출력은 sendMessage와 같다(greedy). */
-    fun generate(system: String, user: String, onPartial: ((String) -> Unit)? = null): Output {
+    fun generate(system: String, user: String, onPartial: ((String) -> Unit)? = null,
+                 maxOutputTokens: Int = MAX_OUTPUT_TOKENS): Output {
+        if (!generating.tryLock()) throw LlmBusyException()
+        try {
+            return generateLocked(system, user, onPartial, maxOutputTokens)
+        } finally {
+            generating.unlock()
+        }
+    }
+
+    private fun generateLocked(system: String, user: String, onPartial: ((String) -> Unit)?, maxOutputTokens: Int): Output {
         val e = checkNotNull(engine) { "모델이 아직 올라가지 않았습니다" }
         val config = ConversationConfig(
             systemInstruction = Contents.of(system),
             samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0, seed = 0),
-            maxOutputToken = MAX_OUTPUT_TOKENS,
+            maxOutputToken = maxOutputTokens,
         )
         val t0 = System.nanoTime()
         e.createConversation(config).use { conversation ->
@@ -135,6 +182,13 @@ class LlmEngine(private val context: Context) {
         }
     }
 
+    private fun availableMemoryMb(): Long {
+        val info = ActivityManager.MemoryInfo()
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(info)
+        return info.availMem / (1024 * 1024)
+    }
+
+    @Synchronized
     fun close() {
         engine?.close()
         engine = null
@@ -143,9 +197,15 @@ class LlmEngine(private val context: Context) {
     companion object {
         const val MODEL_FILE = "gemma-4-E4B-it.litertlm"
         val DEFAULT = Options(gpu = true, activation = "f32", speculative = "on")
-        // 입력 + 출력이 들어갈 KV 캐시 크기. diet_coaching_v3_act 입력은 trend50에서 최대 약 4,500토큰(채팅 템플릿 포함)이고
-        // 출력 상한 1,536을 더하면 6,000을 넘는다. 여유를 두고 7,168로 잡는다.
-        const val MAX_NUM_TOKENS = 7168
+        private const val TAG = "LlmEngine"
+        // 입력 + 출력이 들어갈 KV 캐시 크기. 시나리오 기준 입력+출력 최대 약 5,500토큰에 여유를 두어 6,000으로 잡는다.
+        // 7,168은 S26 GPU에서 메모리가 모자라 올라가지 않았다(2026-12-01).
+        const val MAX_NUM_TOKENS = 6000
+        // GPU에서 6000이 올라가지 않거나 여유 RAM이 모자랄 때 쓰는 크기. S26 trend_032에서 PSS 8.0GB, 완료 확인.
+        const val GPU_FALLBACK_NUM_TOKENS = 5120
+        // 로드 직후 이보다 여유 RAM이 적으면 생성 중 LOW_MEMORY 종료 위험이 크다. S26 측정: 로드 직후 0.66GB → 종료,
+        // 0.85GB → 완료(생성 중 최저 0.58GB).
+        const val MIN_AVAIL_AFTER_LOAD_MB = 800L
         const val MAX_OUTPUT_TOKENS = 1536
     }
 }

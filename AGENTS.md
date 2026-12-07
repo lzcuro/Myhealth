@@ -4,7 +4,7 @@ Baymax에서 AI가 작업을 시작할 때 처음 읽는 파일이다. 구현 �
 
 ## 기준 문서
 
-식단 Skill의 기준은 `docs/specs/diet_coaching_agent_spec_v1.0.docx`와 `docs/specs/diet_mvp_eval_set_spec.md`다. `docs/proposal/service_proposal.docx`는 이전 제안서다. 둘이 겹치면 `docs/decisions/2026-10-15-spec-over-proposal.md`를 따른다. 제안서가 다루는 기기 경로, S25 지연·메모리 목표는 식단 명세 밖에 있으므로 그 문장을 구현 범위로 유지한다. 러닝·수면 코칭과 대화 기능은 보류했다(`docs/decisions/2026-11-29-scope-diet-coaching-only.md`).
+식단 Skill의 기준은 `docs/specs/diet_coaching_agent_spec_v1.0.docx`와 `docs/specs/diet_mvp_eval_set_spec.md`다. `docs/proposal/service_proposal.docx`는 이전 제안서다. 둘이 겹치면 `docs/decisions/2026-10-15-spec-over-proposal.md`를 따른다. 제안서가 다루는 기기 경로, S25 지연·메모리 목표는 식단 명세 밖에 있으므로 그 문장을 구현 범위로 유지한다. 러닝·수면 코칭은 보류했다(`docs/decisions/2026-11-29-scope-diet-coaching-only.md`). 대화는 헬스케어 상담 하네스 위에서만 연다(`docs/decisions/2026-11-30-health-chat-harness.md`).
 
 ## 문서 위치
 
@@ -15,6 +15,7 @@ Baymax에서 AI가 작업을 시작할 때 처음 읽는 파일이다. 구현 �
 | 식단 코칭 개발자 명세서 v1.0 | `docs/specs/diet_coaching_agent_spec_v1.0.docx` |
 | 식단 MVP 평가셋 명세 | `docs/specs/diet_mvp_eval_set_spec.md` |
 | 결정 기록 | `docs/decisions/YYYY-MM-DD-짧은-제목.md` |
+| 트러블슈팅 기록 (장애 원인·재현·해결) | `docs/troubleshooting/` |
 | 섭취 상한, 인사이트 규칙 | `config/consumption_limits.yaml`, `config/insight_rules.yaml` |
 | JSON Schema | `config/schemas/` |
 | 모델 카드 | `config/models/<모델id>.yaml` |
@@ -46,7 +47,7 @@ Baymax에서 AI가 작업을 시작할 때 처음 읽는 파일이다. 구현 �
 - 체중이 없을 때 mg/kg 한도를 적용하거나, 성인·임신·청소년 한도를 서로 대체하지 않는다.
 - 카탈로그에 브랜드·제품명·용량이 정확히 없는 각성 성분은 `unknown`으로 둔다. 범주 평균, 근사치, 모델 추정으로 mg를 채우지 않는다.
 - `weekly_diet_analysis`에 카페인 반감기, 취침 시 잔존량, 수면일 비교를 넣지 않는다. 타우린은 `consumption_limits.yaml`에 승인된 id가 생기기 전에 초과 판정을 만들지 않는다.
-- 식단 MVP의 주 지표는 Eval-B다(근거 없는 수치 0건, 핵심 인사이트 포함률, judge). 앱의 LLM 기능은 식단 코칭 버튼 하나이고, 대화·도구 선택(Eval-A)과 러닝·수면 코칭은 보류했다(`docs/decisions/2026-11-29-scope-diet-coaching-only.md`). 제안서의 다수 Skill 라우팅 정확도를 점수로 쓰지 않는다.
+- 식단 MVP의 주 지표는 Eval-B다(근거 없는 수치 0건, 핵심 인사이트 포함률, judge). 앱의 LLM 기능은 식단 코칭 버튼과 헬스케어 상담(하네스 위의 대화, `docs/decisions/2026-11-30-health-chat-harness.md`)이다. 도구 선택(Eval-A)과 러닝·수면 코칭은 보류했다(`docs/decisions/2026-11-29-scope-diet-coaching-only.md`). 제안서의 다수 Skill 라우팅 정확도를 점수로 쓰지 않는다.
 - 노트북의 임시 계산을 제품 기준값으로 남기지 않는다. 기준이 되면 `config/`로 옮기고 출처를 적는다.
 
 ## 손대지 않는 생성물

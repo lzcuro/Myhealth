@@ -2,7 +2,10 @@
 
 package com.baymax.demo
 
+import android.Manifest
 import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -90,8 +93,20 @@ fun UserApp(vm: CoachingViewModel, activity: Activity) {
     LaunchedEffect(state.source) {
         if (state.calendar == null && !state.calendarLoading) vm.loadCalendar(activity)
     }
+    // 기기 모델은 코칭·상담에만 쓴다. 그 화면에 들어오고, 첫 데이터 읽기가 끝난 뒤에 미리 올린다
+    LaunchedEffect(screen, state.calendarLoading, state.todayLoading) {
+        if (screen != "today" && !state.calendarLoading && !state.todayLoading) vm.warmUpDeviceModel()
+    }
+    // 취향 답을 들고 위치 권한을 묻는다. 거절해도 메뉴 추천은 돈다(매장 단계만 건너뜀)
+    var pendingAnswers by remember { mutableStateOf<Pair<Map<String, String>, Map<String, String>>?>(null) }
+    val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        val (picked, defaults) = pendingAnswers ?: (emptyMap<String, String>() to emptyMap())
+        pendingAnswers = null
+        vm.submitMenuAnswers(activity, picked, defaults)
+    }
     BackHandler(enabled = screen == "result" && !state.running) { screen = "home" }
     BackHandler(enabled = screen == "chat") { screen = chatFrom }
+    BackHandler(enabled = screen == "menu") { screen = "home" }
     BackHandler(enabled = screen == "home") { screen = "today" }
     val openChat = { from: String -> chatFrom = from; screen = "chat" }
     val onTab = { t: Tab ->
@@ -105,8 +120,20 @@ fun UserApp(vm: CoachingViewModel, activity: Activity) {
     when (screen) {
         "result" -> ResultScreen(state, revealed, { revealed = revealed + it }, onBack = { screen = "home" },
             onChat = { openChat("result") })
+        "menu" -> MenuScreen(state, onBack = { screen = "home" }, onRetry = { vm.runMenu(activity) },
+            onAskAgain = { vm.openMenuQuestions() },
+            onSubmit = { picked, defaults ->
+                if (LocationProvider.hasPermission(activity)) vm.submitMenuAnswers(activity, picked, defaults)
+                else { pendingAnswers = picked to defaults; locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
+            })
         "chat" -> ChatScreen(state, onSend = vm::sendChat, onClear = vm::clearChat, onBack = { screen = chatFrom })
-        "home" -> HomeScreen(state, vm, activity, onCoach = {
+        "home" -> HomeScreen(state, vm, activity, onMenu = {
+            // 진행 중이거나 이미 찾은 결과가 있으면 그대로 보여 준다(다시 찾기는 화면 안에서)
+            val m = state.menu
+            // 처음이거나 지난번에 찾은 게 없으면 취향 질문부터(위치 권한은 답을 고른 뒤 묻는다)
+            if (m == null || (!m.running && m.ask == null && m.items.isEmpty())) vm.openMenuQuestions()
+            screen = "menu"
+        }, onCoach = {
             vm.runUserCoaching(activity)
             screen = "result"
         }, tabBar = { TabBar(Tab.DIET, onTab) })
@@ -127,7 +154,7 @@ private fun range(a: LocalDate, b: LocalDate) = if (a.month == b.month) "${a.ko(
 private fun LocalDate.dow() = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN)
 
 @Composable
-private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity, onCoach: () -> Unit, tabBar: @Composable () -> Unit) {
+private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity, onMenu: () -> Unit, onCoach: () -> Unit, tabBar: @Composable () -> Unit) {
     val cal = state.calendar
     val week = cal?.weeks?.getOrNull(state.weekIndex)
     var openDay by remember { mutableStateOf<DayRecord?>(null) }
@@ -165,6 +192,7 @@ private fun HomeScreen(state: UiState, vm: CoachingViewModel, activity: Activity
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { SourceCard(state, onRetry = { vm.loadCalendar(activity) }) }
+            item { MenuEntryCard(state, onOpen = onMenu) }
             if (cal != null) {
                 item {
                     Column(Modifier.padding(top = 8.dp, start = 4.dp)) {

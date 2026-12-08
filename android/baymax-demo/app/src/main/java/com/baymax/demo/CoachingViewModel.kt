@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -118,9 +119,11 @@ data class UiState(
     val todayError: String? = null,
     val todayNotice: String? = null,
     val waterAdding: Boolean = false,
+    // 메뉴 추천(검색 + 기기 LLM). 진행 중에는 코칭·상담과 같은 LLM을 쓰므로 llmBusy에 넣는다
+    val menu: MenuState? = null,
 ) {
     /** 기기 LLM이 코칭이나 상담 답을 만드는 중. 이때는 새 LLM 입력(코칭 버튼, 상담 보내기)을 막는다. */
-    val llmBusy get() = running || chatBusy
+    val llmBusy get() = running || chatBusy || menu?.running == true
 }
 
 /** 생성 중인 JSON 원문에서 지금 쓰는 부분. 키 등장 횟수만 센다(내용은 읽지 않는다). */
@@ -284,7 +287,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         todayRepo.demo = s == DataSource.DEMO
         // 기록 출처가 바뀌면 상담 기록도 지운다(예시 기록과 내 기록의 대화가 섞이지 않게)
         _state.update { it.copy(source = s, calendar = null, calendarError = null, view = null, weekIndex = 0, chat = emptyList(),
-            today = null, todayError = null, todayNotice = null) }
+            today = null, todayError = null, todayNotice = null, menu = null) }
     }
 
     // ---------- 오늘 ----------
@@ -692,6 +695,69 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         val c = HealthChat.check(raw, user)
         return if (c.text.isBlank()) HealthChat.Msg(HealthChat.Role.BOT, HealthChat.EMPTY_AFTER_CHECK, note = HealthChat.note(c), seconds = sec)
         else HealthChat.Msg(HealthChat.Role.BOT, c.text, note = HealthChat.note(c), seconds = sec)
+    }
+
+    // ---------- 메뉴 추천 (docs/decisions/2026-12-08-menu-recommendation-search.md) ----------
+
+    private val foodSearch by lazy { FoodSearch(getApplication()) }
+    private val placeSearch by lazy { PlaceSearch(getApplication()) }
+    private val menuPrefs by lazy { MenuPrefs(getApplication()) }
+
+    /** 메뉴 추천 첫 화면: 이번 끼니 취향 질문(최대 3개)을 엔진에서 받는다. */
+    fun openMenuQuestions() {
+        if (_state.value.menu?.running == true) return
+        _state.update { it.copy(menu = MenuState(running = false, ask = MenuAsk())) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val ask = runCatching { parseMenuAsk(pipeline.menuQuestions(todayRepo.nowIso(), menuPrefs.history())) }
+                .getOrElse { e -> MenuAsk(loading = false, error = e.message ?: e.javaClass.simpleName) }
+            _state.update { s -> if (s.menu?.ask != null) s.copy(menu = s.menu.copy(ask = ask)) else s }
+        }
+    }
+
+    /**
+     * 질문 답으로 찾는다. picked: 사용자가 직접 고른 답(기기에 저장), defaults: 자주 고른 답이라 묻지 않은 값(저장하지 않음).
+     * 답이 없어도(건너뛰기) 그대로 돈다.
+     */
+    fun submitMenuAnswers(activity: Activity?, picked: Map<String, String>, defaults: Map<String, String>) {
+        menuPrefs.record(picked, todayRepo.nowIso())
+        runMenu(activity, defaults + picked)
+    }
+
+    /** 오늘 화면과 같은 데이터 파일(없으면 읽는다)로 이번 끼니 메뉴를 찾는다. answers: 취향 답(null이면 지난번 답). */
+    fun runMenu(activity: Activity?, answers: Map<String, String>? = null) {
+        if (_state.value.llmBusy) return
+        val use = answers ?: _state.value.menu?.answers.orEmpty()
+        _state.update { it.copy(menu = MenuState(answers = use)) }
+        val useLlm = !isEmulator && engine.modelFile().isFile
+        val skipReason = if (isEmulator) "에뮬레이터에서는 AI 단계를 건너뛰어요" else "기기 모델 파일이 없어 AI 단계를 건너뛰어요"
+        viewModelScope.launch(Dispatchers.IO) {
+            val app = getApplication<Application>()
+            // 위치는 권한이 있을 때만 한 번 잰다. 에뮬레이터는 adb emu geo fix로 넣은 좌표를 쓴다
+            val location = if (placeSearch.configured && LocationProvider.hasPermission(app)) async { LocationProvider.current(app) } else null
+            val placeSkip = "위치 권한이 없어 건너뛰어요"
+            val runner = MenuRunner(
+                pipeline, foodSearch,
+                llm = if (!useLlm) null else { system, user, maxTokens, onPartial ->
+                    engine.load()
+                    engine.generate(system, user, onPartial, maxOutputTokens = maxTokens).text
+                },
+                llmSkipReason = skipReason,
+                places = placeSearch, location = location, placeSkipReason = placeSkip,
+                update = { f -> _state.update { s -> s.menu?.let { s.copy(menu = f(it)) } ?: s } },
+            )
+            runner.bindState { _state.value.menu ?: MenuState() }
+            runCatching {
+                val file = todayRepo.dataFile(activity, refresh = false)
+                runner.run(file, todayRepo.nowIso(), todayRepo.profile, use)
+            }.onFailure { e ->
+                _state.update { s ->
+                    s.copy(menu = (s.menu ?: MenuState()).let { m ->
+                        m.copy(running = false, error = if (e is LlmBusyException) e.message else (e.message ?: e.javaClass.simpleName),
+                            steps = m.steps.map { if (it.status == StageStatus.RUNNING) it.copy(status = StageStatus.FAILED) else it })
+                    })
+                }
+            }
+        }
     }
 
     override fun onCleared() {

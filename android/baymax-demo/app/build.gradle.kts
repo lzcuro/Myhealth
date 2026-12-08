@@ -12,6 +12,15 @@ plugins {
 
 val repoRoot: File = rootProject.projectDir.resolve("../..").canonicalFile
 
+// 식약처 식품안전나라 Open API 인증키(메뉴 추천 검색). local.properties의 foodsafety.apiKey에만 둔다(커밋하지 않음).
+// 없으면 공개 시험 키 "sample"(요청당 최대 5~20건)로 동작한다. docs/decisions/2026-12-08-menu-recommendation-search.md
+fun localProp(name: String): String? = rootProject.file("local.properties").takeIf { it.isFile }
+    ?.readLines()?.firstOrNull { it.startsWith("$name=") }?.substringAfter("=")?.trim()?.takeIf { it.isNotEmpty() }
+val foodApiKey: String = localProp("foodsafety.apiKey") ?: "sample"
+// 카카오 로컬 API REST 키(주변 음식점 검색). local.properties의 kakao.restApiKey에만 둔다. 없으면 빈 값 → 매장 검색을 건너뛴다.
+// APK 안에 들어가므로 배포 전에는 카카오 앱 설정의 플랫폼 제한이나 서버 프록시로 옮긴다.
+val kakaoRestKey: String = localProp("kakao.restApiKey") ?: ""
+
 android {
     namespace = "com.baymax.demo"
     compileSdk = 35
@@ -22,6 +31,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0-demo"
+        buildConfigField("String", "FOOD_API_KEY", "\"$foodApiKey\"")
+        buildConfigField("String", "KAKAO_REST_KEY", "\"$kakaoRestKey\"")
         ndk {
             // S25(arm64) + Windows PC 에뮬레이터(x86_64). LiteRT-LM·Chaquopy 모두 두 ABI를 낸다
             abiFilters += listOf("arm64-v8a", "x86_64")

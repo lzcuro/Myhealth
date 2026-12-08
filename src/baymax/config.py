@@ -79,3 +79,8 @@ def load_hydration_config(root: Path = ROOT) -> dict[str, Any]:
 def load_energy_config(root: Path = ROOT) -> dict[str, Any]:
     """config/energy.yaml (기초대사량, 소모량 출처, 지방·음식 환산)."""
     return _load_yaml(root / "config" / "energy.yaml")
+
+
+def load_menu_config(root: Path = ROOT) -> dict[str, Any]:
+    """config/menu_recommend.yaml (메뉴 추천: 끼니, 참조 여유, 검색어 규칙, 점수)."""
+    return _load_yaml(root / "config" / "menu_recommend.yaml")

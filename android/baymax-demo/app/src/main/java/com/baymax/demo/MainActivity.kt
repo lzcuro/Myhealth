@@ -103,7 +103,8 @@ class MainActivity : ComponentActivity() {
         if (!BuildConfig.ADMIN) {
             // 사용자 앱 (user flavor): 기록 달력 → 주 고르기 → 코칭. 설정·파이프라인은 보이지 않는다
             if (savedInstanceState == null) vm.setUserSource(DataSource.SAMSUNG_HEALTH.takeUnless { vm.isEmulator } ?: DataSource.DEMO)
-            vm.warmUpDeviceModel()
+            // 기기 모델은 앱을 열 때 올리지 않는다. 식단·상담 화면에 들어가면 올린다(UserApp). 2026-12-08 S26 측정:
+            // 열자마자 올리면 GPU 메모리 약 7GB를 잡는 동안 시스템이 다른 앱을 수십 개 종료해 첫 화면이 끊겼다
             // 수분 알림: 30분마다 엔진이 판정한다(알림 권한이 없으면 작업자가 아무것도 올리지 않는다)
             HydrationNotifier.schedule(this)
             if (intent?.getBooleanExtra("hydration_now", false) == true) HydrationNotifier.runNow(this)

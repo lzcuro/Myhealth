@@ -43,7 +43,7 @@ Baymax에서 AI가 작업을 시작할 때 처음 읽는 파일이다. 구현 �
 
 - `data/raw/samsung_health/`의 내보내기 원본을 수정·재저장·포맷 변환하지 않는다.
 - `data/`에서 `catalog/` 이외의 파일, `models/`의 가중치, `eval/runs/*/predictions.jsonl`, `device/results/raw/`를 커밋하지 않는다.
-- Samsung Health 원문, SQLite, 중간 산출물, 평가 원문 출력을 외부 API·클라우드 동기화·이슈 첨부로 보내지 않는다. `upper-bound-api`도 개인 건강 원문을 받는 경로가 아니다. 그 백엔드를 쓰려면 호출 범위와 데이터 최소화를 `docs/decisions/`에 먼저 남긴다. 예외: 식품·메뉴 이름 검색어만 공공 식품 DB API로 보낼 수 있다(`docs/decisions/2026-12-07-scope-today-features-and-external-food-search.md` 결정 6). API 키는 `local.properties`에만 둔다.
+- Samsung Health 원문, SQLite, 중간 산출물, 평가 원문 출력을 외부 API·클라우드 동기화·이슈 첨부로 보내지 않는다. `upper-bound-api`도 개인 건강 원문을 받는 경로가 아니다. 그 백엔드를 쓰려면 호출 범위와 데이터 최소화를 `docs/decisions/`에 먼저 남긴다. 예외: 식품·메뉴 이름 검색어만 공공 식품 DB API로 보낼 수 있다(`docs/decisions/2026-12-07-scope-today-features-and-external-food-search.md` 결정 6). 주변 음식점 찾기는 여기에 반올림 좌표(약 100m)·반경을 더해 카카오 로컬 API로 보낼 수 있다(`docs/decisions/2026-12-08-location-for-nearby-restaurants.md`). API 키는 `local.properties`에만 둔다.
 - 진단, 처방, 복용 중단, 질환 단정을 코칭 문장으로 만들지 않는다. 상한 초과는 `consumption_limits.yaml`에 적힌 출처의 참조 비교로만 말한다.
 - 체중이 없을 때 mg/kg 한도를 적용하거나, 성인·임신·청소년 한도를 서로 대체하지 않는다.
 - 카탈로그에 브랜드·제품명·용량이 정확히 없는 각성 성분은 `unknown`으로 둔다. 범주 평균, 근사치, 모델 추정으로 mg를 채우지 않는다.

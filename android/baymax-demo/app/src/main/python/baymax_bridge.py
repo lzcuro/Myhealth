@@ -7,6 +7,8 @@ PC 평가와 같은 코드(src/baymax)를 그대로 쓴다. Kotlin은 데이터 
   finish(work_dir, output_text, attempt)
                                    모델 출력 파싱 → Grounding → 화면용 JSON. 파싱 실패면 엔진만으로 만든 기본 화면.
                                    다시 생성할 실패면 "retry"(이유, 코칭 입력 끝에 붙일 피드백)를 함께 준다.
+  menu_context / menu_parse_queries / menu_rank / menu_check_explanation
+                                   오늘의 메뉴 추천. 검색은 앱이 하고 여기서는 검색어와 점수만 만든다.
 
 반환값은 모두 JSON 문자열이다.
 """
@@ -458,3 +460,79 @@ def make_demo_today(out_path: str, now_iso: str, days: int = 21) -> str:
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     Path(out_path).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     return json.dumps({"ok": True, "nutrition": len(nutrition), "water": len(water)})
+
+
+# ---------- 메뉴 추천 (docs/decisions/2026-12-08-menu-recommendation-search.md) ----------
+# 검색(HTTP)은 앱이 한다. 여기서는 검색어·참조 여유를 만들고, 받은 DB 행에 점수만 매긴다.
+
+def _menu_refs(profile: Any) -> tuple[float | None, float | None, dict[str, Any]]:
+    from baymax.config import load_diet_config
+    from baymax.skills.diet.analysis import find_limit, find_references
+
+    dcfg = load_diet_config()
+    limit = find_limit(dcfg, "sodium", profile)
+    refs = find_references(dcfg, profile)
+    protein = (refs.get("protein_g") or {}).get("min")
+    macro = {k: v for k, v in refs.items() if k in ("carbohydrate_g", "fat_g") and v.get("metric") == "energy_share_pct"}
+    return (limit or {}).get("daily_limit_mg"), protein, macro
+
+
+def menu_questions(root: str, now_iso: str, history_json: str) -> str:
+    """이번 끼니 취향 질문(최대 3개)과 자주 고른 답(묻지 않고 쓰는 기본값). history: 기기에 저장한 지난 답."""
+    if os.environ.get("BAYMAX_ROOT") != root:
+        init(root)
+    from baymax.config import load_menu_config
+    from baymax.skills.menu import menu_questions as build
+
+    return json.dumps(build(_now(now_iso), load_menu_config(), json.loads(history_json or "[]")), ensure_ascii=False)
+
+
+def menu_context(root: str, sdk_json_path: str, now_iso: str, sex: str, age: int, weight: float,
+                 answers_json: str = "{}") -> str:
+    """이번 끼니의 참조 여유, 검색어, LLM 검색어 제안 프롬프트. answers: 취향 질문 답 {질문 id: 선택지 id}."""
+    if os.environ.get("BAYMAX_ROOT") != root:
+        init(root)
+    from baymax.config import load_energy_config, load_menu_config
+    from baymax.etl.samsung_sdk import load_food_records
+    from baymax.skills.activity.energy import bmr_kcal
+    from baymax.skills.menu import menu_context as build
+
+    now = _now(now_iso)
+    profile, height = _merged_profile(sdk_json_path, now.date(), sex, age, weight)
+    records = load_food_records([Path(sdk_json_path)])
+    sodium, protein, _ = _menu_refs(profile)
+    bmr = bmr_kcal(profile, height, load_energy_config())
+    return json.dumps(build(records, profile, height, now, load_menu_config(), bmr, sodium, protein,
+                            json.loads(answers_json or "{}")), ensure_ascii=False)
+
+
+def menu_parse_queries(context_json: str, output_text: str) -> str:
+    """LLM 검색어 제안 → 규칙에 맞는 검색어만."""
+    from baymax.config import load_menu_config
+    from baymax.skills.menu import parse_queries
+
+    ctx = json.loads(context_json)
+    q = load_menu_config()["queries"]
+    return json.dumps(parse_queries(output_text, [x["q"] for x in ctx["queries"]], q["llm_max"], q["max_len"]),
+                      ensure_ascii=False)
+
+
+def menu_rank(root: str, context_json: str, candidates_json: str, sdk_json_path: str, now_iso: str,
+              sex: str, age: int, weight: float) -> str:
+    """DB 후보 → 점수 → 상위 메뉴와 LLM 설명 프롬프트."""
+    if os.environ.get("BAYMAX_ROOT") != root:
+        init(root)
+    from baymax.config import load_menu_config
+    from baymax.skills.menu import rank_menus
+
+    now = _now(now_iso)
+    profile, _ = _merged_profile(sdk_json_path, now.date(), sex, age, weight)
+    _, _, macro = _menu_refs(profile)
+    return json.dumps(rank_menus(json.loads(context_json), json.loads(candidates_json), macro, load_menu_config()),
+                      ensure_ascii=False)
+
+
+def menu_check_explanation(output_text: str) -> str:
+    from baymax.skills.menu import check_explanation
+
+    return json.dumps(check_explanation(output_text), ensure_ascii=False)

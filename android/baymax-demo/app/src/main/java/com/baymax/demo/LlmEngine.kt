@@ -58,6 +58,8 @@ class LlmEngine(private val context: Context) {
         }
     }
 
+    private val prefs by lazy { context.getSharedPreferences("llm_engine", Context.MODE_PRIVATE) }
+
     private var engine: Engine? = null
     var backendName: String = "-"
         private set
@@ -92,7 +94,10 @@ class LlmEngine(private val context: Context) {
         // S26(Exynos 2600)은 GPU 메모리를 S25보다 훨씬 많이 쓴다. KV 6000이면 앱 PSS가 약 8.8GB라 여유 RAM이 모자라면
         // 로드 뒤 생성 중에 LOW_MEMORY로 죽는다. 그래서 로드 직후 여유 RAM이 MIN_AVAIL_AFTER_LOAD_MB보다 적으면
         // 내리고 다음 단계로 간다(docs/decisions/2026-12-01-gpu-kv-ladder.md).
-        val gpuKvs = o.maxTokens?.let { listOf(it) } ?: listOf(MAX_NUM_TOKENS, GPU_FALLBACK_NUM_TOKENS)
+        // 지난번에 GPU로 올라간 KV 크기부터 시도한다. S26은 매번 KV 6000을 올렸다가(약 10초, GL 메모리 약 7GB) 여유 RAM 부족으로
+        // 내리고 5120을 다시 올렸고, 그동안 시스템이 다른 앱 수십 개를 종료하며 화면이 끊겼다(2026-12-08 측정).
+        val remembered = prefs.getInt(KEY_GPU_KV, 0).takeIf { it in listOf(MAX_NUM_TOKENS, GPU_FALLBACK_NUM_TOKENS) }
+        val gpuKvs = o.maxTokens?.let { listOf(it) } ?: listOf(MAX_NUM_TOKENS, GPU_FALLBACK_NUM_TOKENS).dropWhile { remembered != null && it != remembered }
         val order = (if (preferGpu) gpuKvs.map { "GPU" to it } else emptyList()) + ("CPU" to (o.maxTokens ?: MAX_NUM_TOKENS))
         var last: Throwable? = null
         for ((name, kv) in order) {
@@ -120,7 +125,15 @@ class LlmEngine(private val context: Context) {
                     )
                 )
                 e.initialize()
-                val availMb = availableMemoryMb()
+                var availMb = availableMemoryMb()
+                // 로드 직후에는 시스템이 아직 다른 앱을 정리하는 중이라 여유 RAM이 잠시 낮게 잡힌다(2026-12-08 S26: kv5120 직후 621MB로
+                // CPU로 떨어짐). 잠깐 기다리며 다시 잰다.
+                var waited = 0
+                while (name == "GPU" && availMb < MIN_AVAIL_AFTER_LOAD_MB && waited < RAM_SETTLE_MS) {
+                    Thread.sleep(250); waited += 250
+                    availMb = availableMemoryMb()
+                }
+                if (waited > 0) Log.i(TAG, "GPU kv$kv 로드 뒤 ${waited}ms 기다림, 여유 RAM ${availMb}MB")
                 if (name == "GPU" && availMb < MIN_AVAIL_AFTER_LOAD_MB) {
                     e.close()
                     Log.w(TAG, "GPU kv$kv 로드 뒤 여유 RAM ${availMb}MB < ${MIN_AVAIL_AFTER_LOAD_MB}MB, 다음 단계로")
@@ -130,6 +143,7 @@ class LlmEngine(private val context: Context) {
                 engine = e
                 backendName = o.copy(gpu = name == "GPU", maxTokens = kv).label()
                 loadSeconds = (System.nanoTime() - t0) / 1e9
+                if (name == "GPU" && o.maxTokens == null) prefs.edit().putInt(KEY_GPU_KV, kv).apply()
                 Log.i(TAG, "모델 로드: $backendName, ${"%.1f".format(loadSeconds)}초, 여유 RAM ${availMb}MB")
                 return name
             } catch (t: Throwable) {
@@ -198,6 +212,7 @@ class LlmEngine(private val context: Context) {
         const val MODEL_FILE = "gemma-4-E4B-it.litertlm"
         val DEFAULT = Options(gpu = true, activation = "f32", speculative = "on")
         private const val TAG = "LlmEngine"
+        private const val KEY_GPU_KV = "gpu_kv"
         // 입력 + 출력이 들어갈 KV 캐시 크기. 시나리오 기준 입력+출력 최대 약 5,500토큰에 여유를 두어 6,000으로 잡는다.
         // 7,168은 S26 GPU에서 메모리가 모자라 올라가지 않았다(2026-12-01).
         const val MAX_NUM_TOKENS = 6000
@@ -206,6 +221,8 @@ class LlmEngine(private val context: Context) {
         // 로드 직후 이보다 여유 RAM이 적으면 생성 중 LOW_MEMORY 종료 위험이 크다. S26 측정: 로드 직후 0.66GB → 종료,
         // 0.85GB → 완료(생성 중 최저 0.58GB).
         const val MIN_AVAIL_AFTER_LOAD_MB = 800L
+        // 로드 직후 여유 RAM이 기준보다 낮으면 다시 재 보며 기다리는 최대 시간
+        const val RAM_SETTLE_MS = 4000
         const val MAX_OUTPUT_TOKENS = 1536
     }
 }

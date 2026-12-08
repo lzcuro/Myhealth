@@ -3,6 +3,7 @@ package com.baymax.demo
 import android.content.Context
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -31,8 +32,14 @@ class PythonPipeline(private val context: Context) {
 
     /** assets/baymax_root(config/, data/catalog/)를 앱 저장소에 풀고 Python에 위치를 알려 준다. */
     fun init(): JSONObject {
-        root.deleteRecursively()
-        copyAssetDir("baymax_root", root)
+        // 앱이 바뀌었을 때만 다시 푼다(전에는 열 때마다 지우고 다시 풀었다)
+        val stamp = File(root, ".apk_stamp")
+        val apk = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
+        if (!stamp.isFile || stamp.readText() != apk) {
+            root.deleteRecursively()
+            copyAssetDir("baymax_root", root)
+            stamp.writeText(apk)
+        }
         return JSONObject(bridge.callAttr("init", root.absolutePath).toString())
     }
 
@@ -83,6 +90,36 @@ class PythonPipeline(private val context: Context) {
         ensureInit()
         bridge.callAttr("add_water", sdkJson.absolutePath, nowIso, ml)
     }
+
+    // ---------- 메뉴 추천 (docs/decisions/2026-12-08-menu-recommendation-search.md) ----------
+
+    /** 이번 끼니 취향 질문과 자주 고른 답(기본값). history: 기기에 저장한 지난 답 [{q, a, at}]. */
+    fun menuQuestions(nowIso: String, history: JSONArray): JSONObject {
+        ensureInit()
+        return JSONObject(bridge.callAttr("menu_questions", root.absolutePath, nowIso, history.toString()).toString())
+    }
+
+    /** 이번 끼니의 참조 여유, 규칙·취향 검색어, LLM 검색어 제안 프롬프트. answers: {질문 id: 선택지 id}. */
+    fun menuContext(sdkJson: File, nowIso: String, profile: Profile, answers: Map<String, String> = emptyMap()): JSONObject {
+        ensureInit()
+        return JSONObject(bridge.callAttr("menu_context", root.absolutePath, sdkJson.absolutePath, nowIso,
+            profile.sex, profile.age, profile.weightKg, JSONObject(answers).toString()).toString())
+    }
+
+    /** LLM 출력 → 규칙에 맞는 검색어만({queries, dropped}). */
+    fun menuParseQueries(context: JSONObject, outputText: String): JSONObject =
+        JSONObject(bridge.callAttr("menu_parse_queries", context.toString(), outputText).toString())
+
+    /** DB 후보 → 점수 → 상위 메뉴와 LLM 설명 프롬프트. */
+    fun menuRank(context: JSONObject, candidates: JSONArray, sdkJson: File, nowIso: String, profile: Profile): JSONObject {
+        ensureInit()
+        return JSONObject(bridge.callAttr("menu_rank", root.absolutePath, context.toString(), candidates.toString(),
+            sdkJson.absolutePath, nowIso, profile.sex, profile.age, profile.weightKg).toString())
+    }
+
+    /** LLM 설명에서 숫자·진단 문장을 지운다({text, removed}). */
+    fun menuCheckExplanation(outputText: String): JSONObject =
+        JSONObject(bridge.callAttr("menu_check_explanation", outputText).toString())
 
     private fun copyAssetDir(path: String, dest: File) {
         val children = context.assets.list(path) ?: emptyArray()

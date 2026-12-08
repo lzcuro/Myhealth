@@ -18,6 +18,8 @@ import com.samsung.android.sdk.health.data.request.LocalTimeFilter
 import com.samsung.android.sdk.health.data.request.LocalTimeGroup
 import com.samsung.android.sdk.health.data.request.LocalTimeGroupUnit
 import com.samsung.android.sdk.health.data.request.Ordering
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -68,12 +70,32 @@ class HealthReader(private val context: Context, private val activity: Activity?
         // "2003: Permission is not allowed due to SDK policy"로 실패한다(S26 실기기에서 확인).
         // 그래서 권한마다 따로 조회해 쓸 수 있는 것만 묶어 요청하고, 막힌 데이터는 그 키만 null로 둔다.
         val all = if (includeToday) setOf(nutritionRead) + optional.values + waterWrite else setOf(nutritionRead)
-        val wanted = all.filter { p -> runCatching { store.getGrantedPermissions(setOf(p)) }.isSuccess }.toSet()
+        val granted = permissionLock.withLock { ensurePermissions(all) }
+        if (nutritionRead !in granted) return Result.NoPermission
+        return readGranted(granted, days, dest, includeToday)
+    }
+
+    /**
+     * 권한 확인·요청. 앱을 열 때마다 권한 창이 뜨던 문제(2026-12-08)의 원인 두 가지를 막는다.
+     * 1) 요청 단계에서 정책으로 막히는 권한(수분 쓰기, 2003)은 영영 허용되지 않아 "다 허용되지 않음"으로 보여 매번 다시 요청했다.
+     *    → 요청에서 빠진 권한과 한 번 요청한 권한을 기억하고, 식단 읽기가 없거나 아직 묻지 않은 권한이 있을 때만 창을 띄운다.
+     * 2) 오늘 화면과 달력이 동시에 읽어 창이 두 번 떴다. → 프로세스 전체에서 한 번에 하나만 확인·요청한다.
+     */
+    private suspend fun ensurePermissions(all: Set<Permission>): Set<Permission> {
+        val names = (mapOf("nutrition" to nutritionRead) + optional + ("water_write" to waterWrite)).entries
+            .associate { (k, v) -> v to k }
+        fun Set<Permission>.keys() = mapNotNull(names::get).toSet()
+        val askedBefore = prefs.getStringSet(KEY_ASKED, emptySet()).orEmpty()
+        val requestBlocked = prefs.getStringSet(KEY_BLOCKED, emptySet()).orEmpty()
+        val queryable = all.filter { p -> runCatching { store.getGrantedPermissions(setOf(p)) }.isSuccess }.toSet()
+        val wanted = queryable.filterNot { names[it] in requestBlocked }.toSet()
         val blocked = all - wanted
-        if (blocked.isNotEmpty()) Log.w(TAG, "SDK 정책으로 막힌 권한: $blocked")
+        if (blocked.isNotEmpty()) Log.w(TAG, "SDK 정책으로 막힌 권한: ${blocked.keys()}")
         var granted = runCatching { store.getGrantedPermissions(wanted) }.getOrDefault(emptySet())
+        val missing = wanted - granted
+        val needAsk = nutritionRead in missing || missing.keys().any { it !in askedBefore }
         val act = activity
-        if (!granted.containsAll(wanted) && act != null) {
+        if (needAsk && act != null) {
             // 조회는 되지만 요청 단계에서 정책으로 막히는 권한이 있다(S26: 2003). 의심되는 것부터 빼며 다시 요청한다
             val tries = listOf(
                 wanted,
@@ -87,13 +109,21 @@ class HealthReader(private val context: Context, private val activity: Activity?
                 val r = runCatching { store.requestPermissions(t, act) }
                 if (r.isSuccess) {
                     granted = r.getOrThrow()
-                    if (t != wanted) Log.w(TAG, "요청에서 뺀 권한: ${wanted - t}")
+                    if (t != wanted) Log.w(TAG, "요청에서 뺀 권한: ${(wanted - t).keys()}")
+                    // 물어본 권한은 거부돼도 다시 묻지 않는다(식단 읽기만 예외). 요청에서 빠진 권한은 다음부터 요청하지 않는다
+                    prefs.edit()
+                        .putStringSet(KEY_ASKED, askedBefore + t.keys())
+                        .putStringSet(KEY_BLOCKED, requestBlocked + (wanted - t).keys())
+                        .apply()
                     break
                 }
                 Log.w(TAG, "권한 요청 실패(${t.size}개): ${r.exceptionOrNull()?.message}")
             }
         }
-        if (nutritionRead !in granted) return Result.NoPermission
+        return granted
+    }
+
+    private suspend fun readGranted(granted: Set<Permission>, days: Long, dest: File, includeToday: Boolean): Result {
         fun ok(k: String) = includeToday && optional.getValue(k) in granted
 
         val now = LocalDateTime.now()
@@ -125,7 +155,15 @@ class HealthReader(private val context: Context, private val activity: Activity?
     private suspend fun safe(what: String, block: suspend () -> Any): Any =
         runCatching { block() }.getOrElse { e -> Log.w(TAG, "$what 읽기 실패", e); JSONObject.NULL }
 
-    companion object { private const val TAG = "HealthReader" }
+    private val prefs by lazy { context.applicationContext.getSharedPreferences("health_permissions", Context.MODE_PRIVATE) }
+
+    companion object {
+        private const val TAG = "HealthReader"
+        private const val KEY_ASKED = "asked"
+        private const val KEY_BLOCKED = "request_blocked"
+        /** 오늘 화면·달력·알림 작업자가 동시에 권한을 확인·요청하지 않게 한다(권한 창이 두 번 뜨던 원인). */
+        private val permissionLock = Mutex()
+    }
 
     /** 수분 쓰기 권한이 있는가. 개발자 모드에서는 SDK 정책으로 막혀 false다(S26 확인, 2026-12-07). */
     suspend fun canWriteWater(): Boolean =

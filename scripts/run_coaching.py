@@ -29,7 +29,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from baymax.agent.adapters import get_adapter  # noqa: E402
 from baymax.agent.backends import GenerationConfig, load_backend  # noqa: E402
-from baymax.agent.coaching import PROMPT_VERSION, PROMPT_VERSIONS, build_messages, prompt_files  # noqa: E402
+from baymax.agent.coaching import (PROMPT_VERSION, PROMPT_VERSIONS, build_messages, prompt_files,  # noqa: E402
+                                   restore_draft_refs)
 from baymax.agent.parse import ParseError, parse_coaching_draft  # noqa: E402
 from baymax.config import load_model_card  # noqa: E402
 from baymax.grounding import count_unsupported_numbers, validate_evidence  # noqa: E402
@@ -58,18 +59,24 @@ def run_one(path: Path, backend, adapter, gen: GenerationConfig, thinking: bool,
     text = adapter.clean_output(result.text)
     record: dict[str, Any] = {"input": str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path),
                               "generation": result.to_dict(), "output_text": text}
-    return check(record, analysis)
+    return check(record, analysis, version)
 
 
-def check(record: dict[str, Any], analysis: dict[str, Any]) -> dict[str, Any]:
-    """record["output_text"]를 파싱하고 Grounding을 적용한다. 이전 결과 필드는 덮어쓴다."""
-    for k in ("parse_error", "draft", "unsupported_numbers", "grounding", "grounded_draft"):
+def check(record: dict[str, Any], analysis: dict[str, Any], version: str = PROMPT_VERSION) -> dict[str, Any]:
+    """record["output_text"]를 파싱하고 Grounding을 적용한다. 이전 결과 필드는 덮어쓴다.
+
+    v4는 별칭 ref를 원래 ref로 되돌린 뒤 검사한다. 모델이 쓴 별칭 그대로의 초안은 draft_raw_refs에 남긴다."""
+    for k in ("parse_error", "draft", "draft_raw_refs", "unsupported_numbers", "grounding", "grounded_draft"):
         record.pop(k, None)
     try:
         draft = parse_coaching_draft(record["output_text"])
     except ParseError as e:
         record.update(parse_ok=False, parse_error=str(e))
         return record
+    restored = restore_draft_refs(draft, analysis, version)
+    if restored is not draft:
+        record["draft_raw_refs"] = draft
+        draft = restored
     grounded, report = validate_evidence(draft, analysis)
     record.update(parse_ok=True, draft=draft, unsupported_numbers=count_unsupported_numbers(draft, analysis),
                   grounding={"status": report.status, "removed": report.removed, "modified": report.modified,
@@ -89,7 +96,7 @@ def regrade(run_dir: Path) -> None:
         if "output_text" not in r:  # manifest.json, checks.json
             continue
         analysis = json.loads((ROOT / r["input"]).read_text(encoding="utf-8"))
-        records[path.stem] = check(r, analysis)
+        records[path.stem] = check(r, analysis, manifest["prompt_version"])
         path.write_text(json.dumps(r, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         _print(path.stem, r)
     manifest["regraded"] = {"at": datetime.now().isoformat(timespec="seconds"), "git_commit": _git_commit()}

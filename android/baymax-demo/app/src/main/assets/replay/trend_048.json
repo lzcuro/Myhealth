@@ -1,9 +1,9 @@
 {
- "output_text": "```json\n{\n  \"period_label\": \"2026-10-21 ~ 2026-10-27\",\n  \"summary\": \"이번 주 식단 점수는 92점으로 '매우 좋음'을 기록하며 전반적으로 훌륭한 식습관을 유지하셨습니다. 다만, 하루 평균 나트륨 섭취량이 3055.4mg으로 참조 기준을 초과한 날이 많았다는 점을 함께 관찰했습니다.\",\n  \"observations\": [\n    {\n      \"title\": \"나트륨 섭취량 관찰\",\n      \"claim\": \"이번 주 7일 중 7일 모두 하루 나트륨 합계가 참조 기준을 넘었습니다. 특히 2026-10-23 점심의 짜장면(중국집)은 2400.0mg, 2026-10-25 점심의 칼국수(명동교자)는 2100.0mg으로 나트륨 섭취에 기여했습니다.\",\n      \"evidence_refs\": [\n        \"ev-sodium-days-above\",\n        \"ev-avg-sodium_mg\",\n        \"ev-day-2026-10-23-sodium_mg\",\n        \"ev-day-2026-10-25-sodium_mg\",\n        \"ev-food-sodium-2026-10-23-1\",\n        \"ev-food-sodium-2026-10-25-1\"\n      ]\n    }\n  ],\n  \"recommendations\": [\n    {\n      \"priority\": 1,\n      \"action\": \"2026-10-23 점심 짜장면(중국집)은 소스를 반쯤 남겨 보세요.\",\n      \"reason_evidence_refs\": [\n        \"ev-act-ins-01-sodium_mg-1\"\n      ]\n    },\n    {\n      \"priority\": 2,\n      \"action\": \"2026-10-21 점심 우동(김밥천국)은 국물·소스 남기기 방법을 활용해 보세요.\",\n      \"reason_evidence_refs\": [\n        \"ev-act-ins-01-sodium_mg-2\"\n      ]\n    },\n    {\n      \"priority\": 3,\n      \"action\": \"다음 식사 시에는 덜 짠 메뉴로 바꾸는 것을 고려해 보세요.\"\n    }\n  ],\n  \"chart_refs\": [\n    \"caffeine_daily\",\n    \"daily_energy_sodium\",\n    \"energy_share\",\n    \"meal_distribution\"\n  ]\n}\n```",
- "prompt_version": "diet_coaching_v3_act",
- "prompt_sha256": "973ed7e61673a77445d729fdd753b62a01091a82992c914ba9b57c967b86b14b",
- "run_id": "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0",
+ "output_text": "```json\n{\n  \"period_label\": \"2026-10-21 ~ 2026-10-27\",\n  \"summary\": \"이번 주 식단 점수는 92점으로 '매우 좋음' 등급을 받았습니다. 특히 열량 구성과 카페인 섭취는 완벽하게 관리되었으나, 나트륨 섭취가 기준을 초과한 날이 있었습니다.\",\n  \"observations\": [\n    {\n      \"title\": \"나트륨 섭취량 관찰\",\n      \"claim\": \"기록된 날의 하루 평균 나트륨 섭취량은 3055.4mg으로, 하루 참조 기준인 2300.0mg을 초과했습니다. 나트륨이 기준을 넘은 날은 총 3일이었습니다.\",\n      \"evidence_refs\": [\n        \"e15\",\n        \"e14\",\n        \"e13\"\n      ]\n    }\n  ],\n  \"recommendations\": [\n    {\n      \"priority\": 1,\n      \"action\": \"짜장면(중국집)은 소스를 반쯤 남겨 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e23\",\n        \"e24\"\n      ]\n    },\n    {\n      \"priority\": 2,\n      \"action\": \"칼국수(명동교자)는 덜 짠 메뉴로 바꾸어 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e24\"\n      ]\n    }\n  ],\n  \"chart_refs\": [\n    \"caffeine_daily\",\n    \"daily_energy_sodium\",\n    \"energy_share\",\n    \"meal_distribution\"\n  ]\n}\n```",
+ "prompt_version": "diet_coaching_v4",
+ "prompt_sha256": "ef63934fd65fb0da0bedf1ad2b5b644ecc0bc1b965915098a7d5c4c2fa6f567b",
+ "run_id": "20261209_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v4_fs0",
  "model": "gemma4-e4b-mobile-text",
- "prompt_tokens": 3013,
- "completion_tokens": 631
+ "prompt_tokens": 2943,
+ "completion_tokens": 406
 }

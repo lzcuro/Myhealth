@@ -20,7 +20,7 @@ from typing import Any
 from baymax.agent.coaching import build_context
 from baymax.eval.coaching_checks import _context_refs, _cited, texts
 
-VERSION = "diet_coaching_v3_trend"
+VERSION = "diet_coaching_v3_act"  # 추천 재료(actions)가 없는 입력이면 v3_trend와 같은 ref 집합이다
 _CLAUSE = re.compile(r"[,，]\s*|(?<=[가-힣])(?:고|며|지만|으나|는데|반면|면서)\s+")
 _PAST = re.compile(r"지난\s*주|지지난\s*주|전주|이전\s*주")
 

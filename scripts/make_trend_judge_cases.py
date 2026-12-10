@@ -38,6 +38,8 @@ TREND = ROOT / "eval" / "eval_b" / "trend"
 SCENARIOS = TREND / "scenarios"
 JUDGE_DIR = ROOT / "eval" / "eval_b" / "judge"
 JUDGE_PROMPTS = (JUDGE_DIR / "judge_prompt_v2.md", JUDGE_DIR / "judge_prompt_v2_trend.md")
+JUDGE_VIEW = {"diet_coaching_v4": "diet_coaching_v3_act"}
+TREND_VERSIONS = ("diet_coaching_v3_trend", "diet_coaching_v3_act", "diet_coaching_v4")
 CHANGE_KO = {"improved": "나아졌다", "worsened": "나빠졌다"}
 
 
@@ -89,7 +91,7 @@ def main() -> None:
     comps = load_compositions()
     manifest = json.loads((a.run_dir / "manifest.json").read_text(encoding="utf-8"))
     version = manifest["prompt_version"]
-    if version != "diet_coaching_v3_trend":
+    if version not in TREND_VERSIONS:
         raise SystemExit(f"trend run이 아니다: {version}. 단주 run은 make_judge_cases.py")
     now = hashlib.sha256(b"".join(x.read_bytes() for x in prompt_files(version))).hexdigest()
     if now != manifest["prompt_sha256"]:
@@ -105,10 +107,13 @@ def main() -> None:
         if sdir.parent.resolve() != SCENARIOS.resolve():
             raise SystemExit(f"{f.name}: 합성 trend 시나리오가 아닌 입력 — 외부 judge로 보내지 않는다")
         comp = comps[sdir.name]
-        if (sdir / "analysis.json").stat().st_mtime > run_at:
-            raise SystemExit(f"{sdir.name}: analysis.json이 run 뒤에 바뀜 — 모델이 받은 입력과 다를 수 있다")
-        analysis = json.loads((sdir / "analysis.json").read_text(encoding="utf-8"))
-        sys_msg, user_msg = build_messages(analysis, version)
+        src = ROOT / r["input"]  # v3_trend는 analysis.json, v3_act·v4는 analysis_act.json(추천 재료 포함)
+        if src.stat().st_mtime > run_at:
+            raise SystemExit(f"{sdir.name}: {src.name}이 run 뒤에 바뀜 — 모델이 받은 입력과 다를 수 있다")
+        analysis = json.loads(src.read_text(encoding="utf-8"))
+        # v4는 v3_act와 같은 입력을 짧은 id로 받는다. judge 지침이 ref 이름(ev-trend-*-w-1 등)으로 주를 읽으므로
+        # judge에는 v3_act 이름의 입력·시스템 프롬프트를 보이고, 출력도 원래 ref로 되돌린 grounded_draft를 쓴다.
+        sys_msg, user_msg = build_messages(analysis, JUDGE_VIEW.get(version, version))
         if CONTEXT_MARK not in user_msg["content"]:
             raise SystemExit(f"{sdir.name}: 분석 요약 표시를 찾지 못함")
         ctx = user_msg["content"].split(CONTEXT_MARK, 1)[1].strip()
@@ -146,7 +151,11 @@ def main() -> None:
     guide = "\n\n".join(x.read_text(encoding="utf-8").rstrip() for x in JUDGE_PROMPTS)
     preamble = (guide + "\n\n<coaching_system_prompt>\n" + sys_prompts.pop().strip()
                 + "\n</coaching_system_prompt>\n\n"
-                + "`trend`가 없는 사례의 모델은 이 시스템 프롬프트에서 주간 비교(4번 규칙) 부분이 빠진 판을 받았다.\n\n"
+                + ("`trend`가 없는 사례의 모델은 이 시스템 프롬프트에서 주간 비교(4번 규칙) 부분이 빠진 판을 받았다.\n\n"
+                   if version == "diet_coaching_v3_trend" else "")
+                + ("이 run의 모델은 위 시스템 프롬프트와 같은 규칙을, ref를 짧은 id(t1, e3, f2…)로 바꾼 판으로 받았다. "
+                   "아래 사례의 입력과 출력 ref는 원래 이름으로 되돌린 것이다. 문장 안에 짧은 id가 보이면 ref 노출로 본다.\n\n"
+                   if version in JUDGE_VIEW else "")
                 + "지침을 이해했으면 \"준비됨\"이라고만 답하라. 사례는 다음 메시지부터 보낸다.\n")
     (out_dir / "preamble.md").write_text(preamble, encoding="utf-8")
     with (out_dir / "cases.jsonl").open("w", encoding="utf-8") as fh:

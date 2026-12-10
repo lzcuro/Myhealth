@@ -21,7 +21,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-PROMPT_VERSION = "diet_coaching_v3_act"  # v3_trend + 추천 재료 (docs/decisions/2026-11-30-recommendation-material.md)
+PROMPT_VERSION = "diet_coaching_v4"  # v3_act + 짧은 근거 id (docs/decisions/2026-12-10-app-coaching-v4.md)
 
 
 def init(root: str) -> str:
@@ -198,6 +198,9 @@ def finish(work_dir: str, output_text: str, attempt: int = 1) -> str:
             result["retry"] = {"reason": retry.PARSE_FAILED,
                                "feedback": retry.feedback(retry.PARSE_FAILED, parse_error=str(e))}
         return json.dumps(result, ensure_ascii=False)
+    from baymax.agent.coaching import restore_draft_refs
+
+    draft = restore_draft_refs(draft, analysis, PROMPT_VERSION)  # v4 별칭 ref → 원래 ref. 다른 버전은 그대로
     grounded, report = validate_evidence(draft, analysis)
     removed = [r.get("text") if isinstance(r, dict) else str(r) for r in getattr(report, "removed", [])]
     result = {

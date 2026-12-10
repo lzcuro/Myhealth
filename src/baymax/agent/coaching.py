@@ -86,7 +86,7 @@ def build_coaching_context(analysis: dict[str, Any]) -> dict[str, Any]:
     return context
 
 
-PROMPT_VERSIONS = ("diet_coaching_v1", "diet_coaching_v3", "diet_coaching_v3_trend", "diet_coaching_v3_act")
+PROMPT_VERSIONS = ("diet_coaching_v1", "diet_coaching_v3", "diet_coaching_v3_trend", "diet_coaching_v3_act", "diet_coaching_v4")
 
 
 def build_context(analysis: dict[str, Any], version: str = PROMPT_VERSION) -> dict[str, Any]:
@@ -104,6 +104,10 @@ def build_context(analysis: dict[str, Any], version: str = PROMPT_VERSION) -> di
         from baymax.agent.coaching_v3 import build_coaching_context_v3_act
 
         return build_coaching_context_v3_act(analysis)
+    if version == "diet_coaching_v4":
+        from baymax.agent.coaching_v4 import build_coaching_context_v4
+
+        return build_coaching_context_v4(analysis)
     raise ValueError(f"unknown prompt version: {version}")
 
 
@@ -117,7 +121,18 @@ def prompt_files(version: str = PROMPT_VERSION) -> list[Path]:
         files = sorted([*files, PROMPTS / "diet_coaching_v3.context.yaml"])
     if version == "diet_coaching_v3_act":  # v3·v3_trend의 해석 문장도 읽는다
         files = sorted([*files, PROMPTS / "diet_coaching_v3.context.yaml", PROMPTS / "diet_coaching_v3_trend.context.yaml"])
+    if version == "diet_coaching_v4":  # 입력은 v3_act와 같은 해석 문장으로 만든다
+        files = sorted([*files, *(PROMPTS / f"diet_coaching_{v}.context.yaml" for v in ("v3", "v3_trend", "v3_act"))])
     return files
+
+
+def restore_draft_refs(draft: dict[str, Any], analysis: dict[str, Any], version: str) -> dict[str, Any]:
+    """모델이 별칭 ref로 쓴 초안을 원래 ref로 되돌린다(v4). 다른 버전은 그대로 돌려준다. 파싱 직후, Grounding 전에 부른다."""
+    if version != "diet_coaching_v4":
+        return draft
+    from baymax.agent.coaching_v4 import restore_refs
+
+    return restore_refs(draft, analysis)
 
 
 def build_messages(analysis: dict[str, Any], version: str = PROMPT_VERSION) -> list[dict[str, str]]:

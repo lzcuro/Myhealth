@@ -68,6 +68,8 @@ def _context_refs(context: dict[str, Any]) -> set[str]:
         if isinstance(node, dict):
             if isinstance(node.get("evidence"), dict):
                 refs.update(node["evidence"])
+            # 추천 재료(action.records, repeats, meal_average)의 ref도 입력에 있는 ref다 (v3_act부터)
+            refs.update(k for k in node if isinstance(k, str) and k.startswith("ev-"))
             for v in node.values():
                 walk(v)
         elif isinstance(node, list):

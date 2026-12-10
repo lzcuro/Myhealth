@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
     private val vm: CoachingViewModel by viewModels()
 
     fun vmRunBatch() = vm.runDemoBatch(this)
-    fun vmRunBench(o: LlmEngine.Options) = vm.runBench(this, o)
+    fun vmRunBench(o: LlmEngine.Options, repeat: Int) = vm.runBench(this, o, repeat)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -141,7 +141,9 @@ private fun MainActivity.startBatchIfAsked(intent: Intent?) {
             activation = intent.getStringExtra("act"),
             speculative = intent.getStringExtra("spec"),
             maxTokens = intent.getIntExtra("max_tokens", 0).takeIf { it > 0 },
-        )
+            prefix = intent.getBooleanExtra("prefix", true),
+        ),
+        repeat = intent.getIntExtra("repeat", 1),
     )
 }
 

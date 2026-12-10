@@ -61,6 +61,12 @@ class PythonPipeline(private val context: Context) {
     fun finish(workDir: File, outputText: String, attempt: Int = 1): JSONObject =
         JSONObject(bridge.callAttr("finish", workDir.absolutePath, outputText, attempt).toString())
 
+    /** 코칭 시스템 프롬프트(prepare()의 "system"과 같다). 모델을 올린 뒤 미리 처리해 둘 때 쓴다. */
+    fun coachingSystem(): String {
+        ensureInit()
+        return bridge.callAttr("coaching_system").toString()
+    }
+
     /** 다시 생성할 때의 코칭 입력: 원래 입력 + 실패 피드백. */
     fun retryUser(user: String, feedback: String): String =
         bridge.callAttr("retry_user", user, feedback).toString()

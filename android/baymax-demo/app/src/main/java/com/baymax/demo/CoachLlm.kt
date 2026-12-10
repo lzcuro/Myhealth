@@ -25,6 +25,8 @@ data class LlmOutput(
     val promptTokens: Int? = null,
     val completionTokens: Int? = null,
     val firstTokenSeconds: Double? = null,
+    /** 기기 LLM만: 입력·출력 토큰 수, tok/s, 접두 캐시 상태(LlmEngine.Output.stats) */
+    val stats: JSONObject? = null,
 )
 
 interface CoachLlm {
@@ -43,7 +45,8 @@ class DeviceLlm(private val engine: LlmEngine) : CoachLlm {
 
     override fun generate(system: String, user: String, scenarioId: String?, onPartial: ((String) -> Unit)?): LlmOutput {
         val o = engine.generate(system, user, onPartial)
-        return LlmOutput(o.text, o.seconds, o.finishReason, "기기 ${engine.backendName}", firstTokenSeconds = o.firstTokenSeconds)
+        return LlmOutput(o.text, o.seconds, o.finishReason, "기기 ${engine.backendName}", firstTokenSeconds = o.firstTokenSeconds,
+            stats = o.stats)
     }
 }
 

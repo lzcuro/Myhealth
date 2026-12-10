@@ -9,12 +9,17 @@ import com.google.ai.edge.litertlm.SpeculativeDecodingConfig
 import com.google.ai.edge.litertlm.SpeculativeDecodingMode
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.ExperimentalApi
+import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 
 /** 다른 생성(코칭·상담)이 진행 중이라 이번 입력을 받지 않았다. 화면은 이 경우 입력을 막아 두므로 보통 오지 않는다. */
@@ -25,21 +30,30 @@ class LlmBusyException : IllegalStateException("다른 답변을 만드는 중�
  * 반드시 백그라운드 스레드(Dispatchers.IO)에서 부른다.
  * PC 평가와 같게 greedy(topK=1, temperature=0), 출력 최대 1536토큰.
  */
+@OptIn(ExperimentalApi::class)
 class LlmEngine(private val context: Context) {
 
-    /** firstTokenSeconds: 첫 글자가 나올 때까지(입력 처리, prefill). 스트리밍일 때만 잰다. */
-    data class Output(val text: String, val finishReason: String?, val seconds: Double, val firstTokenSeconds: Double? = null)
+    /**
+     * firstTokenSeconds: 첫 글자가 나올 때까지(입력 처리, prefill). 스트리밍일 때만 잰다.
+     * stats: LiteRT-LM BenchmarkInfo(이번 생성의 입력·출력 토큰 수와 tok/s)와 접두 캐시 상태. 실행 기록에 그대로 남긴다.
+     */
+    data class Output(val text: String, val finishReason: String?, val seconds: Double, val firstTokenSeconds: Double? = null,
+                      val stats: JSONObject? = null)
 
     /**
      * 가속 실험용 엔진 옵션 (docs/decisions/2026-11-30-device-inference-speed.md). null이면 LiteRT-LM 기본값.
      * threads: CPU 스레드 수. activation: "f32" | "f16" | "i16" | "i8". speculative: "on" | "off" | "adaptive".
      * maxTokens: KV 캐시 크기(입력+출력 토큰). null이면 GPU는 MAX_NUM_TOKENS → GPU_FALLBACK_NUM_TOKENS 순서, CPU는 MAX_NUM_TOKENS.
+     * prefix: 시스템 프롬프트를 미리 처리해 둔 대화를 복제해 쓴다(접두 캐시, docs/decisions/2026-12-08-llm-prefix-cache.md).
+     *   false면 이전처럼 생성마다 새 대화를 만들어 시스템 프롬프트부터 다시 처리한다(비교 측정용).
      */
     data class Options(val gpu: Boolean = false, val threads: Int? = null, val activation: String? = null, val speculative: String? = null,
-                       val maxTokens: Int? = null) {
-        fun label() = (if (gpu) "GPU" else "CPU") +
-            listOfNotNull(threads?.let { "${it}스레드" }, activation, speculative?.let { "spec-$it" }, maxTokens?.let { "kv$it" })
-                .joinToString(prefix = if (threads != null || activation != null || speculative != null || maxTokens != null) " " else "", separator = " ")
+                       val maxTokens: Int? = null, val prefix: Boolean = true) {
+        fun label(): String {
+            val parts = listOfNotNull(threads?.let { "${it}스레드" }, activation, speculative?.let { "spec-$it" }, maxTokens?.let { "kv$it" },
+                "prefix-off".takeIf { !prefix })
+            return (if (gpu) "GPU" else "CPU") + parts.joinToString(prefix = if (parts.isEmpty()) "" else " ", separator = " ")
+        }
     }
 
     /**
@@ -100,6 +114,8 @@ class LlmEngine(private val context: Context) {
         val gpuKvs = o.maxTokens?.let { listOf(it) } ?: listOf(MAX_NUM_TOKENS, GPU_FALLBACK_NUM_TOKENS).dropWhile { remembered != null && it != remembered }
         val order = (if (preferGpu) gpuKvs.map { "GPU" to it } else emptyList()) + ("CPU" to (o.maxTokens ?: MAX_NUM_TOKENS))
         var last: Throwable? = null
+        // 생성마다 입력·출력 토큰 수와 tok/s를 받는다(Conversation.getBenchmarkInfo). 엔진을 만들기 전에 켜야 한다
+        ExperimentalFlags.enableBenchmark = true
         for ((name, kv) in order) {
             val t0 = System.nanoTime()
             try {
@@ -154,10 +170,72 @@ class LlmEngine(private val context: Context) {
         throw IllegalStateException("모델을 올리지 못했습니다: ${last?.message}", last)
     }
 
+    // ---------- 접두 캐시 (docs/decisions/2026-12-08-llm-prefix-cache.md) ----------
+    // 시스템 프롬프트(코칭 약 1,900토큰)만 처리해 둔 대화(base)를 두고, 생성마다 base.clone()으로 이어 쓴다.
+    // LiteRT-LM advanced 엔진에서 복제는 KV를 복사하지 않고 공유한다(runtime/framework/resource_management, v0.20.0).
+    // 복제본이 이어 받는 입력이 이전에 처리한 토큰과 앞부분이 같으면 엔진이 그만큼 건너뛴다(재생성, 같은 주 다시 코칭).
+    // base는 하나만 둔다: 시스템 프롬프트가 다른 base를 여럿 두면 전환 때마다 엔진이 문맥을 따로 저장해 메모리를 더 쓴다.
+    private var base: Conversation? = null
+    private var baseKey: Pair<String, Int>? = null
+    private var baseTokens: Int? = null
+    private var basePrefillSeconds: Double? = null
+    @Volatile private var warming = false
+
+    private fun conversationConfig(system: String, maxOutputTokens: Int, prefillPreface: Boolean) = ConversationConfig(
+        systemInstruction = Contents.of(system),
+        samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0, seed = 0),
+        maxOutputToken = maxOutputTokens,
+        prefillPrefaceOnInit = prefillPreface,
+    )
+
+    /** generating 잠금 안에서만 부른다. 같은 시스템 프롬프트·출력 한도의 base가 있으면 그대로 쓴다. 반환: (base, 이번에 새로 만들었는지) */
+    private fun ensureBase(e: Engine, system: String, maxOutputTokens: Int): Pair<Conversation, Boolean> {
+        val key = system to maxOutputTokens
+        base?.takeIf { baseKey == key }?.let { return it to false }
+        closeBase()
+        val t0 = System.nanoTime()
+        val c = e.createConversation(conversationConfig(system, maxOutputTokens, prefillPreface = true))
+        base = c
+        baseKey = key
+        basePrefillSeconds = (System.nanoTime() - t0) / 1e9
+        baseTokens = runCatching { c.getTokenCount() }.getOrNull()
+        Log.i(TAG, "시스템 프롬프트 미리 처리: ${baseTokens ?: "?"}토큰, ${"%.1f".format(basePrefillSeconds)}초")
+        return c to true
+    }
+
+    private fun closeBase() {
+        runCatching { base?.close() }
+        base = null; baseKey = null; baseTokens = null; basePrefillSeconds = null
+    }
+
+    /**
+     * 시스템 프롬프트를 미리 처리해 둔다(모델을 올린 뒤, 사용자가 주를 고르는 동안). 다른 생성 중이면 건너뛴다.
+     * 반환: 이번에 처리한 초. 이미 돼 있으면 0.0, 건너뛰면 null.
+     */
+    fun prefill(system: String, maxOutputTokens: Int = MAX_OUTPUT_TOKENS): Double? {
+        if (!options.prefix) return null
+        val e = engine ?: return null
+        if (!generating.tryLock()) return null
+        warming = true
+        try {
+            val (_, created) = ensureBase(e, system, maxOutputTokens)
+            return if (created) basePrefillSeconds else 0.0
+        } catch (t: Throwable) {
+            Log.w(TAG, "시스템 프롬프트 미리 처리 실패: ${t.message}")
+            closeBase()
+            return null
+        } finally {
+            warming = false
+            generating.unlock()
+        }
+    }
+
     /** onPartial이 있으면 스트리밍으로 받아 지금까지의 원문 전체를 넘긴다. 출력은 sendMessage와 같다(greedy). */
     fun generate(system: String, user: String, onPartial: ((String) -> Unit)? = null,
                  maxOutputTokens: Int = MAX_OUTPUT_TOKENS): Output {
-        if (!generating.tryLock()) throw LlmBusyException()
+        // 미리 처리(수 초) 중이면 끝나길 기다린다. 다른 생성 중이면 바로 거절한다
+        val locked = generating.tryLock() || (warming && generating.tryLock(PREFILL_WAIT_S, TimeUnit.SECONDS))
+        if (!locked) throw LlmBusyException()
         try {
             return generateLocked(system, user, onPartial, maxOutputTokens)
         } finally {
@@ -167,18 +245,30 @@ class LlmEngine(private val context: Context) {
 
     private fun generateLocked(system: String, user: String, onPartial: ((String) -> Unit)?, maxOutputTokens: Int): Output {
         val e = checkNotNull(engine) { "모델이 아직 올라가지 않았습니다" }
-        val config = ConversationConfig(
-            systemInstruction = Contents.of(system),
-            samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0, seed = 0),
-            maxOutputToken = maxOutputTokens,
-        )
+        val stats = JSONObject().put("prefix_cache", options.prefix)
         val t0 = System.nanoTime()
-        e.createConversation(config).use { conversation ->
-            if (onPartial != null) {
+        val conversation = if (!options.prefix) {
+            e.createConversation(conversationConfig(system, maxOutputTokens, prefillPreface = false))
+        } else {
+            runCatching {
+                val (b, created) = ensureBase(e, system, maxOutputTokens)
+                stats.put("cached_prefix_tokens", baseTokens).put("base_prefilled_now", created)
+                if (created) stats.putNum("base_prefill_s", basePrefillSeconds)
+                b.clone()
+            }.getOrElse { err ->
+                // 복제가 안 되는 백엔드·버전이면 이전 방식으로 돌린다
+                Log.w(TAG, "접두 캐시 실패, 새 대화로 생성: ${err.message}")
+                closeBase()
+                stats.put("prefix_cache_error", "${err.javaClass.simpleName}: ${err.message}")
+                e.createConversation(conversationConfig(system, maxOutputTokens, prefillPreface = false))
+            }
+        }
+        conversation.use { c ->
+            var first: Double? = null
+            val text = if (onPartial != null) {
                 val sb = StringBuilder()
-                var first: Double? = null
                 runBlocking {
-                    conversation.sendMessageAsync(user).collect { msg ->
+                    c.sendMessageAsync(user).collect { msg ->
                         val piece = msg.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
                         // 조각(delta)으로 오면 이어 붙이고, 누적본으로 오면 바꿔 넣는다
                         if (sb.isNotEmpty() && piece.length > sb.length && piece.startsWith(sb)) sb.setLength(0)
@@ -187,14 +277,26 @@ class LlmEngine(private val context: Context) {
                         onPartial(sb.toString())
                     }
                 }
-                return Output(sb.toString(), null, (System.nanoTime() - t0) / 1e9, first)
+                sb.toString()
+            } else {
+                // Message에는 종료 이유가 없다(0.20.0). 텍스트 조각만 이어 붙인다
+                c.sendMessage(user).contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
             }
-            val reply = conversation.sendMessage(user)
-            // Message에는 종료 이유가 없다(0.20.0). 텍스트 조각만 이어 붙인다
-            val text = reply.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
-            return Output(text, null, (System.nanoTime() - t0) / 1e9)
+            val seconds = (System.nanoTime() - t0) / 1e9
+            // 이번 생성에서 엔진이 실제로 처리한 입력 토큰(접두 캐시가 먹으면 user 부분만)과 출력 속도
+            runCatching { c.getBenchmarkInfo() }.onSuccess { b ->
+                stats.put("prefill_tokens", b.lastPrefillTokenCount).putNum("prefill_tps", b.lastPrefillTokensPerSecond)
+                    .put("decode_tokens", b.lastDecodeTokenCount).putNum("decode_tps", b.lastDecodeTokensPerSecond)
+                    .putNum("ttft_s", b.timeToFirstTokenInSecond)
+            }.onFailure { stats.put("benchmark_error", it.message) }
+            runCatching { c.getTokenCount() }.onSuccess { stats.put("kv_tokens", it) }
+            Log.i(TAG, "생성 ${"%.1f".format(seconds)}초 $stats")
+            return Output(text, null, seconds, first, stats)
         }
     }
+
+    private fun JSONObject.putNum(key: String, v: Double?): JSONObject =
+        if (v != null && v.isFinite()) put(key, Math.round(v * 1000) / 1000.0) else this
 
     private fun availableMemoryMb(): Long {
         val info = ActivityManager.MemoryInfo()
@@ -204,6 +306,7 @@ class LlmEngine(private val context: Context) {
 
     @Synchronized
     fun close() {
+        closeBase()
         engine?.close()
         engine = null
     }
@@ -224,5 +327,7 @@ class LlmEngine(private val context: Context) {
         // 로드 직후 여유 RAM이 기준보다 낮으면 다시 재 보며 기다리는 최대 시간
         const val RAM_SETTLE_MS = 4000
         const val MAX_OUTPUT_TOKENS = 1536
+        // 시스템 프롬프트 미리 처리가 진행 중일 때 생성이 기다리는 최대 시간. S25 CPU에서 약 1,900토큰이 20초 안팎이다
+        const val PREFILL_WAIT_S = 60L
     }
 }

@@ -216,6 +216,14 @@ def finish(work_dir: str, output_text: str, attempt: int = 1) -> str:
     return json.dumps(result, ensure_ascii=False)
 
 
+def coaching_system() -> str:
+    """코칭 시스템 프롬프트. prepare()의 "system"과 같은 문자열이다. 앱이 모델을 올린 뒤 이것만 미리 처리해 둔다
+    (접두 캐시, docs/decisions/2026-12-08-llm-prefix-cache.md). init() 뒤에 부른다."""
+    from baymax.agent.coaching import PROMPTS
+
+    return (PROMPTS / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
+
+
 def retry_user(user: str, feedback_text: str) -> str:
     """다시 생성할 때의 코칭 입력. 시스템 프롬프트는 그대로 쓴다."""
     from baymax.agent.retry import retry_user as build

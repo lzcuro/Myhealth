@@ -197,8 +197,20 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
     fun preloadDeviceModel(preferGpu: Boolean = true) = launchRun("기기 모델을 올리는 중 (10~30초)") {
         engine.configure(LlmEngine.DEFAULT.copy(gpu = preferGpu))
         engine.load()
-        "기기 모델 준비: ${engine.backendName}, ${"%.1f".format(engine.loadSeconds)}초"
+        val warm = warmCoachingPrefix()
+        "기기 모델 준비: ${engine.backendName}, ${"%.1f".format(engine.loadSeconds)}초" +
+            (warm?.let { " · 시스템 프롬프트 미리 처리 ${"%.1f".format(it)}초" } ?: "")
     }
+
+    /** 직전 시스템 프롬프트 미리 처리에 걸린 초(실행 기록용). 이미 돼 있었으면 0.0, 하지 않았으면 null */
+    @Volatile private var lastWarmPrefillSeconds: Double? = null
+
+    /**
+     * 모델을 올린 뒤 코칭 시스템 프롬프트를 미리 처리해 둔다(접두 캐시, docs/decisions/2026-12-08-llm-prefix-cache.md).
+     * 코칭을 누르면 사용자 데이터 부분만 처리한다. 다른 생성 중이거나 실패하면 건너뛴다(코칭 때 처리된다).
+     */
+    private fun warmCoachingPrefix(): Double? =
+        runCatching { engine.prefill(pipeline.coachingSystem()) }.getOrNull().also { lastWarmPrefillSeconds = it }
 
     /**
      * 시연 시나리오 전부를 기기 LLM으로 차례로 돌린다(기기 측정용). adb로만 켠다:
@@ -338,14 +350,16 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
     /** 사용자 앱: 앱을 열면 모델을 미리 올려 둔다(GPU 약 17초, 코칭을 누르기 전에 끝난다). 실패해도 코칭 때 다시 올린다. */
     fun warmUpDeviceModel() {
         if (isEmulator || engine.isLoaded || !engine.modelFile().isFile) return
-        viewModelScope.launch(Dispatchers.IO) { runCatching { engine.load() } }
+        viewModelScope.launch(Dispatchers.IO) { runCatching { engine.load(); warmCoachingPrefix() } }
     }
 
     /**
      * 추론 가속 실험(관리자 앱, adb로만): 엔진 옵션을 바꿔 trend_032를 한 번 돌린다. 실행 기록에 옵션·첫 글자 시간이 남는다.
      *   adb shell am start -n com.baymax.demo/.MainActivity --ez bench true --ez gpu false --ei threads 8 --es act f32 --es spec on
+     * 접두 캐시: --ez prefix false면 끈다(이전 방식). 켜면 모델을 올린 뒤 시스템 프롬프트를 먼저 처리하고 코칭한다.
+     * --ei repeat 2: 같은 시나리오를 연달아 돌린다. 두 번째는 입력 전체가 앞의 처리와 같아 재생성의 최대 이득을 본다.
      */
-    fun runBench(activity: Activity, o: LlmEngine.Options) {
+    fun runBench(activity: Activity, o: LlmEngine.Options, repeat: Int = 1) {
         if (_state.value.running) return
         engine.configure(o)
         _state.update {
@@ -354,7 +368,8 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
         }
         launchRun("가속 실험: ${o.label()}") {
             engine.load()
-            coach(activity, _state.value, demos[0])
+            warmCoachingPrefix()
+            (1..repeat.coerceIn(1, 5)).map { coach(activity, _state.value, demos[0]) }.last()
         }
     }
 
@@ -591,6 +606,7 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun attemptLog(n: Int, o: LlmOutput, f: JSONObject, reason: String?): JSONObject =
         JSONObject().put("attempt", n).put("reason", reason).put("generate_s", o.seconds)
+            .put("first_token_s", o.firstTokenSeconds).put("llm_stats", o.stats)
             .put("output_text", o.text).put("finished", f)
 
     private fun lines(a: JSONArray): String = (0 until a.length()).joinToString("\n") { a.getString(it) }
@@ -640,6 +656,8 @@ class CoachingViewModel(app: Application) : AndroidViewModel(app) {
             .put("finish_reason", out.finishReason)
             .put("first_token_s", out.firstTokenSeconds)
             .put("engine_options", engine.options.label())
+            .put("llm_stats", out.stats)  // 입력·출력 토큰 수와 tok/s, 접두 캐시(LlmEngine.Output.stats)
+            .put("warm_prefill_s", lastWarmPrefillSeconds)
             .put("prepared", prepared).put("output_text", out.text).put("finished", finished)
             .put("attempts", JSONArray(attempts))  // 생성마다 원문·검증 결과. 재생성이 없으면 1개
             .put("demo_id", demoId)

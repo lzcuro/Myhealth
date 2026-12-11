@@ -21,7 +21,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-PROMPT_VERSION = "diet_coaching_v4"  # v3_act + 짧은 근거 id (docs/decisions/2026-12-10-app-coaching-v4.md)
+PROMPT_VERSION = "diet_coaching_v5_1"  # v4 입력 + 줄인 시스템 프롬프트 (docs/decisions/2026-12-11-app-coaching-v5-1.md)
 
 
 def init(root: str) -> str:

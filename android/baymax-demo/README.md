@@ -84,7 +84,7 @@ adb exec-out run-as com.baymax.demo cat files/runs/<파일>.json > run.json
 
 프롬프트를 바꾸고 시연 시나리오를 다시 돌린 뒤:
 ```
-.venv/bin/python scripts/run_coaching.py --model gemma4-e4b-mobile-text --prompt diet_coaching_v4 \
+.venv/bin/python scripts/run_coaching.py --model gemma4-e4b-mobile-text --prompt diet_coaching_v5_1 \
   --inputs eval/eval_b/trend/scenarios/trend_0{32,02,09,12,29,37,36,48}/analysis_act.json --out tests/gemma_mobile/<run>
 .venv/bin/python scripts/export_replay.py tests/gemma_mobile/<run>
 ```

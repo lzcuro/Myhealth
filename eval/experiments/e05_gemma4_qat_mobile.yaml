@@ -1,0 +1,38 @@
+id: e05_gemma4_qat_mobile
+description: Google 공식 QAT Mobile(wNa8o8) E2B·E4B가 같은 계열 공식 QAT GGUF보다 작으면서 수치 환각과 judge 점수를 지키는지 본다
+base_model: google/gemma-4-{E2B,E4B}-it-qat-mobile-transformers  # revision은 모델 카드에 있다
+prompt_version: diet_coaching_v1
+fewshot: 0
+backend: transformers_hf
+eval_set: eval/eval_b/drafts  # 합성 시나리오 100건
+generation:
+  temperature: 0.0
+  seed: 0
+  max_tokens: 1536
+  constrain: null  # transformers 백엔드에는 문법 제약이 없다. 비교 대상 GGUF run도 제약 없는 run이다
+  dtype: float32
+  gpu: CUDA 1  # 2026-11-28 재개분. 처음 부분은 다른 GPU에서 돌았다 (manifest resumed)
+conditions:
+  - {model: gemma4-e4b-mobile-text, text_weights_gb: 3.18, judge: true}
+  - {model: gemma4-e2b-mobile-text, text_weights_gb: 2.12, judge: true}
+dropped:
+  - {model: gemma4-e4b-mobile, reason: Text-only와 출력이 같다 (16/16). docs/decisions/2026-11-28-mobile-text-only-runs.md}
+  - {model: gemma4-e2b-mobile, reason: Text-only와 출력이 같다 (37/37)}
+compare_with:  # 같은 사례(R-001~R-100)끼리 judge 점수를 맞댄다
+  - tests/gemma/20261123_gemma4-e4b-q4_*  # E4B 공식 QAT Q4_0 GGUF, 5.15 GB
+  - tests/gemma/20261123_gemma4-e2b-q4_*  # E2B 공식 QAT Q4_0 GGUF, 3.35 GB
+  - tests/gemma_quant/20261124_gemma4-e4b-bf16_*  # 상한 참고
+  - tests/golden/coaching/gpt-5.5  # 품질 상한 참고 (API)
+metrics:
+  - 수치 환각 건수 (grounding_score.json numbers_removed). 주 지표
+  - 파싱 실패, Grounding 점수, 자동 검사 통과
+  - judge 평균, ≤5 비율, ≥8 비율 (judge_prompt_v2)
+  - 같은 계열 GGUF와 사례별 judge 차이의 부호 검정
+  - 텍스트 가중치 크기 (safetensors에서 비전·오디오 타워 제외)
+outputs:
+  runs: tests/gemma_mobile/<YYYYMMDD>_<모델>_transformers_hf_diet_coaching_v1_fs0_drafts100_gpu/
+  report: eval/reports/quant_gemma4_e4b.md (QAT Mobile 절)
+deferred:
+  - LiteRT-LM 번들(.litertlm)이 이 safetensors와 같은 가중치·출력인지 확인 (KV 캐시 int8 포함)
+  - QAT GGUF와 Mobile 출력을 한 judge 세션에서 섞어 다시 채점 (세션 간 채점 잡음 제거)
+  - S25 실측 (지연·메모리)

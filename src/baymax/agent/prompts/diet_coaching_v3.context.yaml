@@ -1,0 +1,117 @@
+# diet_coaching_v3 입력의 해석 문장. src/baymax/agent/coaching_v3.py가 읽는다.
+# 엔진이 이미 내린 판정을 문장으로 옮긴 것이다. 모델은 이 문장을 다시 해석하지 않고 따른다.
+# 숫자와 날짜는 넣지 않는다. 숫자·날짜는 evidence에만 둔다 (모델이 evidence가 아닌 쪽을 인용하지 않게).
+# 그 주에 해당하는 문장만 붙인다. 해당 없는 설명은 넣지 않는다
+#   (2026-11-03 용어집 시험: 늘 붙던 미확인 제품 설명 때문에 없는 미확인 제품 언급이 3건 → 11건).
+# 결정: docs/decisions/2026-11-29-coaching-input-v3.md
+
+nutrients:
+  protein_g: 단백질
+  carbohydrate_g: 탄수화물
+  fat_g: 지방
+  saturated_fat_g: 포화지방
+  sugar_g: 당
+  fiber_g: 식이섬유
+  sodium_mg: 나트륨
+  potassium_mg: 칼륨
+  energy_kcal: 열량
+  protein: 단백질
+  carbohydrate: 탄수화물
+  fat: 지방
+  saturated_fat: 포화지방
+  sugar: 당
+
+meals:
+  breakfast: 아침
+  lunch: 점심
+  dinner: 저녁
+  morning_snack: 오전 간식
+  afternoon_snack: 오후 간식
+  evening_snack: 저녁 간식
+
+score_components:
+  energy_balance: 열량 구성
+  sodium: 나트륨
+  stimulant: 카페인
+  meal_regularity: 끼니 기록
+
+records:
+  no_records: 기록이 하나도 없는 날이 있다(ev-days-without-records). 먹지 않았다는 뜻이 아니다.
+  low_coverage: 주요 끼니가 한 끼 이하로 기록된 날이 있다(ev-low-meal-coverage-days). 끼니를 걸렀다는 뜻이 아니다.
+  excluded: 이런 날은 평균·비율·나트륨 판정에서 빠졌다. 이 날을 대상으로 추천하지 않는다.
+
+score:
+  scored: 앱이 정한 산식의 주간 점수다. 의학적 평가가 아니다. 등급은 '{band}'이다.
+  insufficient_data: 이번 주는 판정할 수 있는 날이 모자라 식단 점수를 내지 않았다. 점수와 등급을 말하지 않는다.
+  not_assessed: "점수에서 뺀 항목: {items}. 이 항목은 좋거나 나쁘다고 말하지 않는다."
+  reasons:
+    no_assessable_days: 판정할 기록이 없음
+    too_few_days: 판정할 수 있는 날이 적음
+    no_sodium_days: 나트륨 값이 있는 날이 없음
+    no_energy_share_days: 열량 구성을 낼 수 있는 날이 없음
+    no_limit_for_population: 나이를 몰라 기준이 없음
+    no_reference_for_profile: 나이에 맞는 기준이 없음
+    no_records: 기록이 없음
+
+caffeine:
+  over_limit: 카페인 음료 합계가 하루 참조 기준을 넘은 날이 있다. 자세한 내용은 관찰에 있다.
+  below_limit: 기록된 카페인 음료는 함량이 모두 확인됐고, 모든 날 하루 참조 기준 안이었다.
+  partially_assessable: 함량을 확인하지 못한 음료가 있어 일부 날은 기준 안인지 판정할 수 없다. 그날을 기준 안이라고 말하지 않는다.
+  no_stimulant_items: 카페인이 들어 있을 만한 음료가 기록되지 않아 카페인은 판정하지 않았다. 카페인이 기준 안이라거나 적다고 말하지 않는다.
+  no_limit_configured: 나이를 몰라 카페인 기준을 적용하지 않았다. 카페인 기준 초과 여부를 말하지 않는다.
+  no_record: 카페인을 판정할 기록이 없다. 카페인에 대해 말하지 않는다.
+
+insights:
+  CAFFEINE_OVER_LIMIT_DAY:
+    meaning: 이 날 기록된 카페인 음료의 합계가 하루 참조 기준을 넘었다.
+    lower_bound: 함량을 확인하지 못한 음료도 있어 실제 섭취량은 더 많았을 수 있다. 넘은 양은 최소값으로 말한다.
+    direction: 줄이기
+  CAFFEINE_REPEAT_PATTERN:
+    meaning: 카페인 합계가 기준을 넘은 날이 이번 주에 두 번 이상 있었다.
+    direction: 줄이기
+  CAFFEINE_DATA_INCOMPLETE:
+    meaning: 카페인 함량을 확인하지 못한 음료가 기록된 날이 있다. 그날은 기준 안이라고 말할 수 없다.
+  ENERGY_SHARE_OUT_OF_REFERENCE:
+    above: 기간 전체 총열량 가운데 {nutrient}에서 온 비율이 참조 범위보다 높았다. 하루나 한 끼의 비율이 아니다.
+    below: 기간 전체 총열량 가운데 {nutrient}에서 온 비율이 참조 범위보다 낮았다. 하루나 한 끼의 비율이 아니다.
+    direction_above: "{nutrient} 줄이기"
+    direction_below: "{nutrient} 늘리기"
+  NUTRIENT_BELOW_REFERENCE:
+    meaning: 기록된 날의 하루 평균 {nutrient}이(가) 참조 기준 하한보다 낮았다.
+    direction: "{nutrient} 늘리기"
+  SODIUM_ABOVE_REFERENCE_DAYS:
+    meaning: 하루 나트륨 합계가 참조 기준을 넘은 날이 있었다. 하루 평균(ev-avg-sodium_mg)은 넘은 날만이 아니라 판정한 날 전체의 평균이다.
+    direction: 나트륨 줄이기
+  DIET_RECORD_GAPS:
+    meaning: 기록이 없거나 주요 끼니 기록이 부족한 날이 있다. 먹지 않았다는 뜻이 아니다. 이 날을 대상으로 추천하지 않는다.
+
+food_note: ev-food-* 는 그 합계에 많이 보탠 기록 식품이다([양, 단위, 날짜, 끼니, 식품명]). 그 식품이나 끼니 하나가 기준을 넘었다는 뜻이 아니다.
+
+# evidence에 붙는 범위 설명. 앞에서부터 처음 맞는 것을 쓴다. 자리표시자 {nutrient}, {component}
+scopes:
+  - {prefix: ev-avg-, text: "기록된 날의 하루 평균 {nutrient}"}
+  - {prefix: ev-share-ref-, suffix: -min, text: "총열량 대비 {nutrient} 참조 범위 하한"}
+  - {prefix: ev-share-ref-, suffix: -max, text: "총열량 대비 {nutrient} 참조 범위 상한"}
+  - {prefix: ev-share-, text: "기간 전체 총열량 대비 {nutrient} 비율"}
+  - {prefix: ev-ref-, suffix: -min, text: "하루 {nutrient} 참조 기준 하한"}
+  - {prefix: ev-ref-, suffix: -max, text: "하루 {nutrient} 참조 기준 상한"}
+  - {prefix: ev-day-, text: "그날 하루 {nutrient} 합계"}
+  - {prefix: ev-sodium-limit, text: 하루 나트륨 참조 기준}
+  - {prefix: ev-sodium-days-above-count, text: 나트륨이 기준을 넘은 일수}
+  - {prefix: ev-sodium-days-above, text: 나트륨이 기준을 넘은 날짜}
+  - {prefix: ev-caffeine-limit, text: 하루 카페인 참조 기준}
+  - {prefix: ev-caffeine-over-days-count, text: 카페인이 기준을 넘은 일수}
+  - {prefix: ev-caffeine-over-dates, text: 카페인이 기준을 넘은 날짜}
+  - {prefix: ev-caffeine-max-consecutive, text: 카페인 초과가 가장 길게 이어진 일수}
+  - {prefix: ev-caffeine-unknown-days, text: 함량을 확인하지 못한 음료가 있는 날짜}
+  - {prefix: ev-caffeine-, suffix: -known_subtotal, text: 그날 함량이 확인된 카페인 음료 합계}
+  - {prefix: ev-caffeine-, suffix: -over_by, text: 그날 기준을 넘은 양}
+  - {prefix: ev-score-, text: "{component} 항목 점수"}
+  - {prefix: ev-score, text: 주간 식단 점수}
+  - {prefix: ev-period-start, text: 기간 첫날}
+  - {prefix: ev-period-end, text: 기간 마지막 날}
+  - {prefix: ev-days-in-period, text: 기간 일수}
+  - {prefix: ev-days-with-records, text: 기록이 있는 날 수}
+  - {prefix: ev-eligible-days, text: 주요 끼니가 두 끼 이상 기록된 날 수}
+  - {prefix: ev-days-without-records, text: 기록이 하나도 없는 날짜}
+  - {prefix: ev-low-meal-coverage-days, text: 주요 끼니 기록이 부족한 날짜}

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 개발 서버 모드(시연 데이터만): 에뮬레이터 10.0.2.2 또는 adb reverse 127.0.0.1 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 수분 알림 (docs/decisions/2026-12-07-scope-today-features-and-external-food-search.md 결정 4) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 메뉴 추천의 주변 음식점 찾기(대략 위치만). docs/decisions/2026-12-08-location-for-nearby-restaurants.md -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- 물 기록을 앱에서 쓸 수 없을 때(SDK 정책) 삼성 헬스 앱을 연다 -->
+    <queries>
+        <package android:name="com.sec.android.app.shealth" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="${appLabel}"
+        android:largeHeap="true"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:usesCleartextTraffic="true">
+
+        <!-- LiteRT-LM GPU 백엔드 -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 수분 알림의 "250mL 기록" 버튼 -->
+        <receiver android:name=".WaterActionReceiver" android:exported="false" />
+    </application>
+</manifest>

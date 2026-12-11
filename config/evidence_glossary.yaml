@@ -1,0 +1,163 @@
+# Evidence 용어집. LLM 컨텍스트에 나오는 evidence ref, insight rule_id, 상태값의 뜻.
+# LLM judge가 코칭 문장의 뜻을 판정할 때 읽는다. 코칭 모델 입력에는 넣지 않는다.
+# 기준은 src/baymax/skills/diet/evidence.py(ref 생성)와 analysis.py(계산)다. 계산이 바뀌면 이 파일도 고친다.
+# 결정: docs/decisions/2026-11-03-evidence-glossary.md
+#
+# pattern의 자리표시자: <date> YYYY-MM-DD, <n> 1부터의 순번, <nutrient> 영양소 키, <meal> 끼니 키, <component> 점수 항목
+# not 항목은 자주 틀리게 읽는 뜻이다.
+# when_unknown 항목은 카페인 함량을 확인하지 못한 제품이 있는 입력(partially_assessable 또는 CAFFEINE_DATA_INCOMPLETE)에만 붙인다.
+# 그런 제품이 없는 입력에 미확인 제품 설명을 붙이면 읽는 쪽이 없는 미확인 제품을 전제한다 (모델 입력에 넣어 본 시험에서 3건 → 11건).
+
+schema_version: "0.1.0"
+updated: "2026-11-03"
+
+refs:
+  # 기간과 기록
+  - pattern: ev-period-start
+    meaning: 분석 기간의 첫날.
+  - pattern: ev-period-end
+    meaning: 분석 기간의 마지막 날.
+  - pattern: ev-days-in-period
+    meaning: 분석 기간의 일수.
+  - pattern: ev-days-with-records
+    meaning: 식품 기록이 하나라도 있는 날의 수.
+  - pattern: ev-eligible-days
+    meaning: 아침·점심·저녁 가운데 2끼 이상 기록된 날의 수. 평균, 총열량 대비 비율, 나트륨 판정은 이 날들로만 계산한다.
+  - pattern: ev-days-without-records
+    meaning: 기록이 하나도 없는 날짜.
+    not: 먹지 않은 날이 아니다. 기록이 없을 뿐이다.
+  - pattern: ev-low-meal-coverage-days
+    meaning: 기록은 있지만 주요 끼니(아침·점심·저녁)가 1개 이하인 날짜. 평균, 비율, 나트륨 판정에서 빠진다.
+    not: 끼니를 거른 날이 아니다.
+  - pattern: ev-meal-record-count
+    meaning: 기간 동안의 식품 기록 건수.
+    not: 끼니 수가 아니다. 한 끼에 여러 식품을 기록하면 여러 건이다.
+  - pattern: ev-missing-macro-records
+    meaning: 탄수화물·단백질·지방 값이 빠진 식품 기록의 건수.
+  - pattern: ev-stimulant-unknown-items
+    meaning: 카페인 함량을 확인하지 못한 각성 성분 후보 기록의 건수.
+  - pattern: ev-unmatched-foods
+    meaning: 각성 성분 후보 가운데 제품 목록과 정확히 맞지 않은 기록의 건수.
+
+  # 영양소 평균과 기준
+  - pattern: ev-avg-<nutrient>
+    meaning: eligible day들의 하루 합계 평균 (기록된 식사 기준). 그 영양소가 빠진 기록이 있는 날은 평균에서 빠진다.
+    not: 기준을 넘은 날들만의 평균이 아니다. 기간 전체 날짜의 평균도 아니다.
+  - pattern: ev-ref-<nutrient>-min
+    meaning: 하루 섭취량 참조 기준의 하한 (권장·충분섭취량 등). 평균이 이보다 낮으면 NUTRIENT_BELOW_REFERENCE가 생긴다.
+  - pattern: ev-ref-<nutrient>-max
+    meaning: 하루 섭취량 참조 기준의 상한.
+
+  # 총열량 대비 비율
+  - pattern: ev-share-<nutrient>
+    meaning: eligible day의 기록을 모두 모아 계산한 기간 전체 비율. 기록된 총열량 가운데 그 영양소에서 온 열량의 비율(%)이다.
+    not: 하루나 한 끼의 비율이 아니다. 무게(g) 비율이 아니다.
+  - pattern: ev-share-ref-<nutrient>-min
+    meaning: 총열량 대비 비율 참조 범위의 하한(%).
+  - pattern: ev-share-ref-<nutrient>-max
+    meaning: 총열량 대비 비율 참조 범위의 상한(%). 포화지방은 이 값 미만이어야 범위 안이다.
+
+  # 일별 합계
+  - pattern: ev-day-<date>-<nutrient>
+    meaning: 그날 기록된 식품의 합계. 그 영양소가 빠진 기록이 하나라도 있으면 값을 내지 않는다.
+
+  # 나트륨
+  - pattern: ev-sodium-limit
+    meaning: 하루 나트륨 참조 기준 (mg/day).
+  - pattern: ev-sodium-days-above
+    meaning: eligible day 가운데 하루 나트륨 합계가 기준을 넘은 날짜.
+    not: 끼니 기록이 부족한 날은 넘었더라도 들어가지 않는다.
+  - pattern: ev-sodium-days-above-count
+    meaning: ev-sodium-days-above의 날짜 수.
+  - pattern: ev-sodium-days-assessed
+    meaning: 나트륨을 판정한 날의 수 (나트륨 값이 있는 eligible day).
+
+  # 기여 식품
+  - pattern: ev-food-sodium-<date>-<n>
+    meaning: 그날 나트륨 합계에 크게 기여한 식품 하나와 그 식품의 나트륨(mg). 값은 [기여량, 단위, 날짜, 끼니, 식품명]이다. 기준을 넘은 날 가운데 합계가 큰 2일까지만 있다.
+    not: 이 식품 하나가 기준을 넘었다는 뜻이 아니다. 다른 초과일에 기여 식품이 없다고 그날 원인이 없다는 뜻도 아니다.
+  - pattern: ev-food-share-<nutrient>-<n>
+    meaning: 기간 전체의 그 영양소 합계(g)에 크게 기여한 식품 하나와 그 식품의 영양소 양(g). 기간 비율이 기준 범위를 넘은(above) 영양소에만 있다.
+    not: 그 식품이나 그 끼니의 비율이 기준을 넘었다는 뜻이 아니다. 값은 %가 아니라 g이다.
+  - pattern: ev-food-caffeine-<date>-<n>
+    meaning: 그날 카페인 합계에 크게 기여한 음료 하나와 그 음료의 카페인(mg). 초과일 가운데 합계가 큰 2일까지만 있다.
+    not: 이 음료 하나가 기준을 넘었다는 뜻이 아니다.
+
+  # 카페인
+  - pattern: ev-caffeine-limit
+    meaning: 프로필 대상군의 하루 카페인 참조 기준 (식약처, mg/day).
+  - pattern: ev-caffeine-<date>-known_subtotal
+    meaning: 그날 카탈로그로 함량이 확인된 카페인 음료의 합계(mg).
+    when_unknown: 함량을 확인하지 못한 제품이 있는 날은 실제 섭취량이 이보다 많을 수 있다. 그런 날은 총섭취량으로 말하지 않는다.
+  - pattern: ev-caffeine-<date>-over_by
+    meaning: 그날 known_subtotal이 기준을 넘은 양(mg).
+    when_unknown: 그 insight의 facts.is_lower_bound가 true면 최소한 이만큼 넘었다는 하한이다.
+  - pattern: ev-caffeine-over-dates
+    meaning: 카페인 합계가 기준을 넘은 날짜.
+  - pattern: ev-caffeine-over-days-count
+    meaning: ev-caffeine-over-dates의 날짜 수.
+  - pattern: ev-caffeine-max-consecutive
+    meaning: 기준을 넘은 날이 가장 길게 이어진 일수.
+  - pattern: ev-caffeine-unknown-days
+    meaning: 카페인 함량을 확인하지 못한 제품이 기록된 날짜.
+  - pattern: ev-caffeine-unknown-days-count
+    meaning: ev-caffeine-unknown-days의 날짜 수.
+  - pattern: ev-taurine-<date>-known_subtotal
+    meaning: 그날 확인된 제품의 타우린 합계(mg). 판정 기준이 없다.
+
+  # 끼니 분포
+  - pattern: ev-meal-energy-<meal>
+    meaning: 기간 동안 그 끼니로 기록된 열량의 합계(kcal).
+    not: 하루 평균이 아니다.
+  - pattern: ev-meal-energy-share-<meal>
+    meaning: 기간 동안 기록된 총열량 가운데 그 끼니의 비율(%).
+  - pattern: ev-meal-days-<meal>
+    meaning: 그 끼니가 기록된 날의 수.
+
+  # 식단 점수
+  - pattern: ev-score
+    meaning: 앱이 정한 산식의 주간 식단 점수 (0~100). 의학적 평가가 아니다.
+  - pattern: ev-score-<component>
+    meaning: 식단 점수 항목별 점수 (0~100). energy_balance는 총열량 대비 비율이 참조 범위에 가까운 정도, sodium은 eligible day 나트륨의 기준 대비 정도, stimulant는 카페인을 판정한 날 가운데 기준을 넘지 않은 날의 비율, meal_regularity는 기록된 날의 주요 끼니 기록 비율이다.
+
+placeholders:
+  nutrient: >
+    energy_kcal 열량, protein_g 단백질, carbohydrate_g 탄수화물, fat_g 지방, saturated_fat_g 포화지방,
+    trans_fat_g 트랜스지방, sugar_g 당, fiber_g 식이섬유, sodium_mg 나트륨, potassium_mg 칼륨, cholesterol_mg 콜레스테롤.
+    비율(ev-share-*)에서는 protein, carbohydrate, fat, saturated_fat, sugar.
+  meal: breakfast 아침, lunch 점심, dinner 저녁, morning_snack 오전 간식, afternoon_snack 오후 간식, evening_snack 저녁 간식.
+  component: energy_balance, sodium, stimulant, meal_regularity.
+
+insights:
+  CAFFEINE_OVER_LIMIT_DAY:
+    text: 그날 카페인 음료의 합계가 기준을 넘었다 (확정 초과).
+    when_unknown: facts.is_lower_bound가 true인 날은 함량을 확인하지 못한 제품도 있어 실제 초과량이 더 클 수 있다. false인 날은 초과량이 확정값이다.
+  CAFFEINE_REPEAT_PATTERN: 기간 동안 카페인 확정 초과일이 2일 이상이다.
+  CAFFEINE_DATA_INCOMPLETE: >
+    카페인 함량을 확인하지 못한 제품이 기록된 날이 있다. facts.unknown_titles가 그 제품이다. 그날은 기준 안이라고 말할 수 없다.
+  ENERGY_SHARE_OUT_OF_REFERENCE: >
+    기간 총열량 대비 비율이 참조 범위 밖이다. facts.nutrient는 영양소, facts.status는 above(범위보다 높음) 또는 below(낮음).
+  NUTRIENT_BELOW_REFERENCE: 그 영양소의 하루 평균(eligible day 기준)이 참조 기준 하한보다 낮다. facts.nutrient가 영양소다.
+  SODIUM_ABOVE_REFERENCE_DAYS: eligible day 가운데 하루 나트륨 합계가 참조 기준을 넘은 날이 있다.
+  DIET_RECORD_GAPS: 기록이 없는 날이나 주요 끼니가 1개 이하로 기록된 날이 있다. 먹지 않았다는 뜻이 아니다.
+  MACRO_SHARE_AVAILABLE: 총열량 대비 비율을 계산할 수 있다.
+
+caffeine_decision_status:
+  over_limit: 카페인 합계가 기준을 넘은 날이 있다.
+  partially_assessable: 함량을 확인하지 못한 제품이 있어 일부 날은 기준 안인지 판정할 수 없다.
+  below_limit: 기록된 카페인 음료의 함량이 모두 확인됐고 모든 날 기준 안이다.
+  no_stimulant_items: 카페인이 있을 만한 음료가 기록되지 않았다. 카페인에 대해 판정한 것이 없다.
+  no_limit_configured: 프로필 대상군(나이)을 몰라 기준을 적용하지 않았다.
+
+diet_score_status:
+  scored: 점수를 냈다. band_ko는 점수 구간 이름(매우 좋음·좋음·보통·나쁨·매우 나쁨)이다.
+  insufficient_data: 판정할 수 있는 날이나 항목이 모자라 점수를 내지 않았다. 점수를 새로 매기지 않는다.
+
+not_assessed_reasons:
+  no_limit_for_population: 프로필 대상군(나이)을 몰라 기준이 없다.
+  no_reference_for_profile: 프로필 나이에 맞는 참조 기준이 없다.
+  no_assessable_days: 판정할 수 있는 날이 없다.
+  too_few_days: 판정할 수 있는 날이 최소 일수보다 적다.
+  no_sodium_days: 나트륨 값이 있는 eligible day가 없다.
+  no_energy_share_days: 총열량 대비 비율을 낼 수 있는 날이 없다.
+  no_records: 기록이 없다.

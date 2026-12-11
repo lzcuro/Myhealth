@@ -1,0 +1,35 @@
+id: gemma4-e4b-qat-pleq2k
+family: gemma
+adapter: gemma
+role: qat_embedding_requant
+parameters: e4b
+quantization: q4_0_qat+ple_q2_k+tok_q6_k
+format: gguf
+backend: llama_cpp
+device_backend: litert_lm
+weights:
+  source: https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf
+  base_sha256: 676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee
+  conversion: 'gemma4-e4b-q4(공식 QAT Q4_0 GGUF)에서 llama-quantize --allow-requantize Q4_0 --token-embedding-type q6_k --tensor-type
+    per_layer_token_embd=q2_k로 임베딩만 다시 양자화했다. 본체 텐서는 공식 파일과 바이트 단위로 같다(확인함). llama-quantize: llama-quantize (llama.cpp 44d5087).
+    scripts/requant_qat_embeddings.py'
+  path: models/gemma-4-E4B-it-qat-q4_0/gemma-4-E4B_q4_0-it-pleQ2_K-tokQ6_K.gguf
+  sha256: 58a534da51c77251dc6110513f5fe43308cf8a46b47d743a547c91d5de6b7e62
+  size_bytes: 3767675232
+  license: apache-2.0
+  created_at: '2026-11-25'
+tensors:
+  params: 7463013674
+  bits_per_weight: 4.022
+  type_share:
+    Q4_0: 0.5286
+    Q2_K: 0.3777
+    Q6_K: 0.0899
+    F16: 0.0037
+    F32: 0.0001
+  embedding_types:
+    per_layer_token_embd.weight: Q2_K
+    token_embd.weight: Q6_K
+context_length: 131072
+prompt_version: diet_coaching_v1
+notes: QAT 임베딩 축소 실험용이다. token_embd는 출력층과 공유한다(output.weight 없음). 가중치는 models/ 아래에 두고 커밋하지 않는다.

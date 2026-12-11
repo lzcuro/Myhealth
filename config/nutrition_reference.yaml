@@ -1,0 +1,115 @@
+# 일반 영양 참조 기준. Python·Kotlin이 함께 읽는다.
+# 사용자 목표(target)와 다르다. 목표 대비 판정은 사용자가 정한 target으로만 한다.
+# 섭취 상한(카페인, 나트륨)은 consumption_limits.yaml에 둔다.
+# 결정: docs/decisions/2026-10-28-diet-score-and-sdk-nutrition.md
+#
+# metric
+#   energy_share_pct: (영양소 g × kcal/g) / 기록된 총열량(kcal) × 100. min·max는 %. kcal/g는 schema 상수.
+#   daily_amount: 기록된 식사 기준 하루 섭취량. min은 권장·충분 수준.
+# 대상: population, sex(any|M|F), age_min~age_max가 모두 맞을 때만 적용한다.
+# active: false 인 기준은 판정에 쓰지 않는다 (inactive_reason 참고).
+
+schema_version: "0.2.0"
+updated: "2026-10-28"
+
+assessment:
+  # daily_amount 판정에 필요한 최소 관찰일(eligible day)
+  min_observed_days: 2
+
+sources:
+  diet_coaching_doc: "식단 코칭 정리 자료 (2026-10-28, 20~30대 기준 권장 섭취량 표)"
+  kdri_2020: "보건복지부·한국영양학회. 2020 한국인 영양소 섭취기준"
+
+references:
+  # 총열량 대비 비율
+  - id: REF_ADULT_20_39_CARBOHYDRATE_SHARE
+    nutrient: carbohydrate_g
+    metric: energy_share_pct
+    min: 50
+    max: 65
+    population: adult
+    sex: any
+    age_min: 20
+    age_max: 39
+    source: diet_coaching_doc
+    active: true
+
+  - id: REF_ADULT_20_39_FAT_SHARE
+    nutrient: fat_g
+    metric: energy_share_pct
+    min: 15
+    max: 30
+    population: adult
+    sex: any
+    age_min: 20
+    age_max: 39
+    source: diet_coaching_doc
+    active: true
+
+  - id: REF_ADULT_20_39_SATURATED_FAT_SHARE
+    nutrient: saturated_fat_g
+    metric: energy_share_pct
+    min: null
+    max: 10
+    max_exclusive: true  # "10% 미만"
+    population: adult
+    sex: any
+    age_min: 20
+    age_max: 39
+    source: diet_coaching_doc
+    active: true
+
+  - id: REF_ADULT_20_39_SUGAR_SHARE
+    nutrient: sugar_g
+    metric: energy_share_pct
+    min: null
+    max: 20
+    population: adult
+    sex: any
+    age_min: 20
+    age_max: 39
+    source: diet_coaching_doc
+    active: true
+
+  # 하루 섭취량
+  # 단백질: 정리 자료는 "공식 연령별 기준 적용"이라고만 적었다. 수치는 2020 KDRI 권장섭취량이며 원문 대조가 필요하다.
+  - {id: REF_KDRI2020_PROTEIN_M_19_29, nutrient: protein_g, metric: daily_amount, min: 65, max: null, unit: g,
+     population: adult, sex: M, age_min: 19, age_max: 29, source: kdri_2020, active: true, verification: needs_check}
+  - {id: REF_KDRI2020_PROTEIN_M_30_49, nutrient: protein_g, metric: daily_amount, min: 65, max: null, unit: g,
+     population: adult, sex: M, age_min: 30, age_max: 49, source: kdri_2020, active: true, verification: needs_check}
+  - {id: REF_KDRI2020_PROTEIN_F_19_29, nutrient: protein_g, metric: daily_amount, min: 55, max: null, unit: g,
+     population: adult, sex: F, age_min: 19, age_max: 29, source: kdri_2020, active: true, verification: needs_check}
+  - {id: REF_KDRI2020_PROTEIN_F_30_49, nutrient: protein_g, metric: daily_amount, min: 50, max: null, unit: g,
+     population: adult, sex: F, age_min: 30, age_max: 49, source: kdri_2020, active: true, verification: needs_check}
+
+  - {id: REF_ADULT_20_39_FIBER_M, nutrient: fiber_g, metric: daily_amount, min: 25, max: null, unit: g,
+     population: adult, sex: M, age_min: 20, age_max: 39, source: diet_coaching_doc, active: true}
+  - {id: REF_ADULT_20_39_FIBER_F, nutrient: fiber_g, metric: daily_amount, min: 20, max: null, unit: g,
+     population: adult, sex: F, age_min: 20, age_max: 39, source: diet_coaching_doc, active: true}
+
+  - {id: REF_ADULT_20_39_POTASSIUM, nutrient: potassium_mg, metric: daily_amount, min: 3500, max: null, unit: mg,
+     population: adult, sex: any, age_min: 20, age_max: 39, source: diet_coaching_doc, active: true}
+
+  # SDK가 주는 vitaminA·vitaminC·calcium·iron의 단위를 확인하지 못해 비활성. 단위가 확인되면 active: true.
+  - {id: REF_ADULT_20_39_VITAMIN_A_M, nutrient: vitamin_a_ug_rae, metric: daily_amount, min: 800, max: null, unit: ug RAE,
+     population: adult, sex: M, age_min: 20, age_max: 39, source: diet_coaching_doc, active: false, inactive_reason: sdk_unit_unconfirmed}
+  - {id: REF_ADULT_20_39_VITAMIN_A_F, nutrient: vitamin_a_ug_rae, metric: daily_amount, min: 650, max: null, unit: ug RAE,
+     population: adult, sex: F, age_min: 20, age_max: 39, source: diet_coaching_doc, active: false, inactive_reason: sdk_unit_unconfirmed}
+  - {id: REF_ADULT_20_39_VITAMIN_C, nutrient: vitamin_c_mg, metric: daily_amount, min: 100, max: null, unit: mg,
+     population: adult, sex: any, age_min: 20, age_max: 39, source: diet_coaching_doc, active: false, inactive_reason: sdk_unit_unconfirmed}
+  - {id: REF_ADULT_20_39_CALCIUM_M, nutrient: calcium_mg, metric: daily_amount, min: 800, max: null, unit: mg,
+     population: adult, sex: M, age_min: 20, age_max: 39, source: diet_coaching_doc, active: false, inactive_reason: sdk_unit_unconfirmed}
+  - {id: REF_ADULT_20_39_CALCIUM_F, nutrient: calcium_mg, metric: daily_amount, min: 700, max: null, unit: mg,
+     population: adult, sex: F, age_min: 20, age_max: 39, source: diet_coaching_doc, active: false,
+     inactive_reason: sdk_unit_unconfirmed, notes: "정리 자료는 약 700~800. 하한 700을 둔다."}
+  - {id: REF_ADULT_20_39_IRON_M, nutrient: iron_mg, metric: daily_amount, min: 10, max: null, unit: mg,
+     population: adult, sex: M, age_min: 20, age_max: 39, source: diet_coaching_doc, active: false, inactive_reason: sdk_unit_unconfirmed}
+  - {id: REF_ADULT_20_39_IRON_F, nutrient: iron_mg, metric: daily_amount, min: 14, max: null, unit: mg,
+     population: adult, sex: F, age_min: 20, age_max: 39, source: diet_coaching_doc, active: false, inactive_reason: sdk_unit_unconfirmed}
+
+# 정리 자료에 있지만 고정 수치가 없어 판정하지 않는 필드
+not_assessed:
+  energy_kcal: "활동량별 산정. 활동량·기초대사량 입력이 생기기 전에는 판정하지 않는다."
+  polyunsaturated_fat_g: "지방산별 기준. 세부 지방산 기록이 없다."
+  monounsaturated_fat_g: "고정 권장량 없음"
+  cholesterol_mg: "고정 권장량 없음"

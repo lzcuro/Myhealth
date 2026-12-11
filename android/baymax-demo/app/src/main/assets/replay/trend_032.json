@@ -1,0 +1,9 @@
+{
+ "output_text": "```json\n{\n  \"period_label\": \"2026-10-21 ~ 2026-10-27\",\n  \"summary\": \"주간 식단 점수가 지난주보다 늘었으나, 단백질 섭취량은 지난주보다 줄어들었습니다. 이번 주에는 단백질 섭취를 늘리는 데 집중해 보세요.\",\n  \"observations\": [\n    {\n      \"title\": \"주간 식단 점수 상승\",\n      \"claim\": \"주간 식단 점수가 지난주 75점에서 이번 주 92점으로 나아졌습니다.\",\n      \"evidence_refs\": [\n        \"t1\",\n        \"t2\",\n        \"t3\"\n      ]\n    },\n    {\n      \"title\": \"나트륨 섭취 개선\",\n      \"claim\": \"나트륨 참조 기준을 넘은 날의 비율이 지난주 7일에서 이번 주 0일로 줄어들었습니다.\",\n      \"evidence_refs\": [\n        \"t4\",\n        \"t6\"\n      ]\n    },\n    {\n      \"title\": \"단백질 섭취량 감소\",\n      \"claim\": \"단백질 하루 평균이 지난주 89.6g에서 이번 주 49.3g으로 줄어들었습니다.\",\n      \"evidence_refs\": [\n        \"t8\",\n        \"t9\"\n      ]\n    }\n  ],\n  \"recommendations\": [\n    {\n      \"priority\": 1,\n      \"action\": \"아침 식사에 달걀이나 두부를 추가해 보세요. 바나나와 토스트만 기록된 아침에 달걀 하나를 더해 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e26\",\n        \"e24\",\n        \"e25\"\n      ]\n    },\n    {\n      \"priority\": 2,\n      \"action\": \"나물 비빔밥을 드실 때 밥 양을 줄여 보세요. 2026-10-21 점심에 나물 비빔밥을 드실 때 밥 양을 줄여 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e17\",\n        \"e19\"\n      ]\n    },\n    {\n      \"priority\": 3,\n      \"action\": \"아침 식사에 견과류나 등푸른 생선을 더해 보세요. 바나나와 토스트 2장만 기록된 아침에 견과류를 더해 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e23\",\n        \"e20\",\n        \"e21\"\n      ]\n    }\n  ],\n  \"chart_refs\": [\n    \"caffeine_daily\",\n    \"daily_energy_sodium\",\n    \"energy_share\",\n    \"meal_distribution\"\n  ]\n}\n```",
+ "prompt_version": "diet_coaching_v5_1",
+ "prompt_sha256": "d26e7635188dfee7edc1a5fda4c25a9897aa9830328521894c60ad5d0c92a707",
+ "run_id": "20261210_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v5_1_fs0",
+ "model": "gemma4-e4b-mobile-text",
+ "prompt_tokens": 2992,
+ "completion_tokens": 664
+}

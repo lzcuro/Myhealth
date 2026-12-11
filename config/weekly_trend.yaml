@@ -1,0 +1,177 @@
+# 주간 비교 지표 카탈로그. docs/decisions/2026-11-29-weekly-trend-comparison.md
+#
+# 최근 3주(rolling 7일 × 3)를 weekly_diet_analysis로 따로 분석한 뒤, 지표마다 지난주 대비 판정을 낸다.
+# 기준값(나트륨 2,300 mg, 단백질 하한 등)은 여기에 복사하지 않는다. 각 주 분석에 이미 들어 있는 값과 판정을 읽는다.
+#
+# kind
+#   number           값 하나를 비교한다. better 방향으로 unchanged 폭보다 크게 바뀌면 improved.
+#   day_rate         count / assessed 비율을 7일로 환산해 비교한다(7일 중 3일과 5일 중 3일은 다르다).
+#   reference_min    하한 기준이 있는 값. status within/below를 먼저 보고, 둘 다 below면 값 변화를 본다.
+#   reference_range  범위 기준이 있는 값. status within/above/below. 반대쪽 범위 밖으로 넘어가면 still_out.
+# unchanged_abs / unchanged_rel / unchanged_days_per_7
+#   이 폭 이하의 변화는 unchanged(기준이 있는 지표는 still_out). 초기값이며 3주 합성 시나리오를 본 뒤 조정한다.
+# requires
+#   비교 조건. 두 주 모두 만족해야 비교한다. 못 맞추면 not_comparable.
+# comparable_week_only
+#   true면 eligible day가 diet_score.yaml의 min_eligible_days_per_7(7일 기준)에 못 미치는 주와는 비교하지 않는다.
+# group
+#   같은 group의 지표는 highlights에 하나만 넣는다.
+# related_rules
+#   이번 주 insight 가운데 이 지표와 연결된 rule. highlights와 focus 순서에 insight priority를 쓴다.
+#   nutrient가 있으면 insight facts.nutrient가 같은 것만 연결한다.
+
+schema_version: "0.1.0"
+updated: "2026-11-29"
+
+week_count: 3
+week_days: 7
+
+highlights:
+  max_improved: 2
+  max_worsened: 2
+  max_still_out: 1
+
+metrics:
+  - id: diet_score
+    kind: number
+    label_ko: 식단 점수
+    group: diet_score
+    value_path: diet_score.score
+    unit: points
+    better: higher
+    unchanged_abs: 5
+    requires:
+      - {path: diet_score.status, in: [scored]}
+    comparable_week_only: true
+    related_rules: []
+
+  - id: sodium_days_above
+    kind: day_rate
+    label_ko: 나트륨 참조 기준을 넘은 날
+    group: sodium
+    count_path: weekly_summary.sodium.days_above_count
+    assessed_path: weekly_summary.sodium.days_assessed
+    unit: days
+    better: lower
+    unchanged_days_per_7: 1
+    comparable_week_only: true
+    related_rules: [{rule_id: SODIUM_ABOVE_REFERENCE_DAYS}]
+
+  - id: sodium_avg
+    kind: number
+    label_ko: 나트륨 하루 평균
+    group: sodium
+    value_path: weekly_summary.nutrients.sodium_mg.observed_day_average
+    unit: mg/day
+    better: lower
+    unchanged_rel: 0.05
+    comparable_week_only: true
+    related_rules: [{rule_id: SODIUM_ABOVE_REFERENCE_DAYS}]
+
+  - id: caffeine_over_days
+    kind: number
+    label_ko: 카페인 참조 기준을 넘은 날
+    group: caffeine
+    value_path: stimulants.caffeine.over_limit_day_count
+    unit: days
+    better: lower
+    unchanged_abs: 0
+    requires:
+      # 카페인 음료 기록이 없는 주(no_stimulant_items), 함량 미확인이 있는 주는 비교하지 않는다.
+      - {path: stimulants.caffeine.decision_status, in: [over_limit, below_limit]}
+    comparable_week_only: false
+    related_rules: [{rule_id: CAFFEINE_OVER_LIMIT_DAY}, {rule_id: CAFFEINE_REPEAT_PATTERN}]
+
+  - id: protein_g
+    kind: reference_min
+    label_ko: 단백질 하루 평균
+    group: protein_g
+    value_path: weekly_summary.nutrients.protein_g.observed_day_average
+    status_path: weekly_summary.nutrients.protein_g.reference.status
+    unit: g/day
+    unchanged_rel: 0.05
+    requires:
+      - {path: weekly_summary.nutrients.protein_g.reference.assessed, in: [true]}
+    comparable_week_only: true
+    related_rules: [{rule_id: NUTRIENT_BELOW_REFERENCE, nutrient: protein_g}]
+
+  - id: fiber_g
+    kind: reference_min
+    label_ko: 식이섬유 하루 평균
+    group: fiber_g
+    value_path: weekly_summary.nutrients.fiber_g.observed_day_average
+    status_path: weekly_summary.nutrients.fiber_g.reference.status
+    unit: g/day
+    unchanged_rel: 0.05
+    requires:
+      - {path: weekly_summary.nutrients.fiber_g.reference.assessed, in: [true]}
+    comparable_week_only: true
+    related_rules: [{rule_id: NUTRIENT_BELOW_REFERENCE, nutrient: fiber_g}]
+
+  - id: potassium_mg
+    kind: reference_min
+    label_ko: 칼륨 하루 평균
+    group: potassium_mg
+    value_path: weekly_summary.nutrients.potassium_mg.observed_day_average
+    status_path: weekly_summary.nutrients.potassium_mg.reference.status
+    unit: mg/day
+    unchanged_rel: 0.05
+    requires:
+      - {path: weekly_summary.nutrients.potassium_mg.reference.assessed, in: [true]}
+    comparable_week_only: true
+    related_rules: [{rule_id: NUTRIENT_BELOW_REFERENCE, nutrient: potassium_mg}]
+
+  - id: carbohydrate_share
+    kind: reference_range
+    label_ko: 탄수화물 에너지 비율
+    group: carbohydrate_share
+    value_path: weekly_summary.energy_share_pct.values.carbohydrate
+    status_path: weekly_summary.energy_share_pct.reference.carbohydrate.status
+    unit: "%"
+    unchanged_abs: 2
+    comparable_week_only: true
+    related_rules: [{rule_id: ENERGY_SHARE_OUT_OF_REFERENCE, nutrient: carbohydrate}]
+
+  - id: fat_share
+    kind: reference_range
+    label_ko: 지방 에너지 비율
+    group: fat_share
+    value_path: weekly_summary.energy_share_pct.values.fat
+    status_path: weekly_summary.energy_share_pct.reference.fat.status
+    unit: "%"
+    unchanged_abs: 2
+    comparable_week_only: true
+    related_rules: [{rule_id: ENERGY_SHARE_OUT_OF_REFERENCE, nutrient: fat}]
+
+  - id: saturated_fat_share
+    kind: reference_range
+    label_ko: 포화지방 에너지 비율
+    group: saturated_fat_share
+    value_path: weekly_summary.energy_share_pct.values.saturated_fat
+    status_path: weekly_summary.energy_share_pct.reference.saturated_fat.status
+    unit: "%"
+    unchanged_abs: 1
+    comparable_week_only: true
+    related_rules: [{rule_id: ENERGY_SHARE_OUT_OF_REFERENCE, nutrient: saturated_fat}]
+
+  - id: sugar_share
+    kind: reference_range
+    label_ko: 당류 에너지 비율
+    group: sugar_share
+    value_path: weekly_summary.energy_share_pct.values.sugar
+    status_path: weekly_summary.energy_share_pct.reference.sugar.status
+    unit: "%"
+    unchanged_abs: 2
+    comparable_week_only: true
+    related_rules: [{rule_id: ENERGY_SHARE_OUT_OF_REFERENCE, nutrient: sugar}]
+
+  - id: eligible_days
+    kind: number
+    label_ko: 주요 끼니를 두 끼 이상 기록한 날
+    group: records
+    value_path: data_quality.eligible_days
+    unit: days
+    better: higher
+    unchanged_abs: 1
+    comparable_week_only: false
+    related_rules: [{rule_id: DIET_RECORD_GAPS}]

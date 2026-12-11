@@ -1,0 +1,69 @@
+{
+  "cases": {
+    "c01": {
+      "scenario": "trend_037",
+      "source": "device"
+    },
+    "c02": {
+      "scenario": "trend_048",
+      "source": "device"
+    },
+    "c03": {
+      "scenario": "trend_009",
+      "source": "pc"
+    },
+    "c04": {
+      "scenario": "trend_032",
+      "source": "pc"
+    },
+    "c05": {
+      "scenario": "trend_029",
+      "source": "pc"
+    },
+    "c06": {
+      "scenario": "trend_002",
+      "source": "device"
+    },
+    "c07": {
+      "scenario": "trend_002",
+      "source": "pc"
+    },
+    "c08": {
+      "scenario": "trend_037",
+      "source": "pc"
+    },
+    "c09": {
+      "scenario": "trend_036",
+      "source": "pc"
+    },
+    "c10": {
+      "scenario": "trend_012",
+      "source": "pc"
+    },
+    "c11": {
+      "scenario": "trend_029",
+      "source": "device"
+    },
+    "c12": {
+      "scenario": "trend_009",
+      "source": "device"
+    },
+    "c13": {
+      "scenario": "trend_032",
+      "source": "device"
+    },
+    "c14": {
+      "scenario": "trend_012",
+      "source": "device"
+    },
+    "c15": {
+      "scenario": "trend_048",
+      "source": "pc"
+    },
+    "c16": {
+      "scenario": "trend_036",
+      "source": "device"
+    }
+  },
+  "skipped": []
+}

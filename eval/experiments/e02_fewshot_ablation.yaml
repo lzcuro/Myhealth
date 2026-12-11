@@ -6,8 +6,7 @@ base_experiment: e01_baseline
 models: []
 backends: []
 eval_sets:
-  - eval_a
-  - eval_b
+  - eval_b  # eval_a는 2026-11-29 보류 (docs/decisions/2026-11-29-scope-diet-coaching-only.md)
 notes: >
   few-shot 예시는 src/baymax/agent/prompts/ 의 버전 파일을 참조한다.
   모델별 출력 형식 차이는 adapters/에서만 흡수한다.

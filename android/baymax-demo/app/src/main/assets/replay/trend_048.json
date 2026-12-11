@@ -1,0 +1,9 @@
+{
+ "output_text": "```json\n{\n  \"period_label\": \"2026-10-21 ~ 2026-10-27\",\n  \"summary\": \"주간 식단 점수가 매우 좋았으며, 카페인 섭취량도 참조 기준을 잘 지켰습니다. 다만, 하루 평균 나트륨 섭취량이 참조 기준을 초과한 날이 있었으므로 나트륨 관리에 집중해 보세요.\",\n  \"observations\": [\n    {\n      \"title\": \"나트륨 섭취량 초과\",\n      \"claim\": \"기록된 날의 하루 평균 나트륨 섭취량은 3055.4mg으로, 하루 나트륨 참조 기준인 2300.0mg을 초과했습니다.\",\n      \"evidence_refs\": [\n        \"e15\",\n        \"e14\"\n      ]\n    },\n    {\n      \"title\": \"나트륨 초과 기록\",\n      \"claim\": \"나트륨이 기준을 넘은 날은 총 3일이며, 특히 2026-10-23 점심의 짜장면(중국집)과 2026-10-25 점심의 칼국수(명동교자)에서 높은 나트륨이 관찰되었습니다.\",\n      \"evidence_refs\": [\n        \"e13\",\n        \"e23\",\n        \"e24\"\n      ]\n    }\n  ],\n  \"recommendations\": [\n    {\n      \"priority\": 1,\n      \"action\": \"2026-10-23 점심 짜장면(중국집)은 소스를 반쯤 남겨 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e23\"\n      ]\n    },\n    {\n      \"priority\": 2,\n      \"action\": \"2026-10-25 점심 칼국수(명동교자)는 국물·소스 남기기 방법을 적용해 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e24\"\n      ]\n    },\n    {\n      \"priority\": 3,\n      \"action\": \"우동(김밥천국)과 같은 메뉴의 횟수를 줄여 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e24\"\n      ]\n    }\n  ],\n  \"chart_refs\": [\n    \"caffeine_daily\",\n    \"daily_energy_sodium\",\n    \"energy_share\",\n    \"meal_distribution\"\n  ]\n}\n```",
+ "prompt_version": "diet_coaching_v5_1",
+ "prompt_sha256": "d26e7635188dfee7edc1a5fda4c25a9897aa9830328521894c60ad5d0c92a707",
+ "run_id": "20261210_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v5_1_fs0",
+ "model": "gemma4-e4b-mobile-text",
+ "prompt_tokens": 2392,
+ "completion_tokens": 594
+}

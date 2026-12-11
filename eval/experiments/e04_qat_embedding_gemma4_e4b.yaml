@@ -1,0 +1,46 @@
+id: e04_qat_embedding_gemma4_e4b
+description: 공식 QAT Q4_0 본체는 그대로 두고 임베딩만 낮춰 4GB 아래로 줄일 때 수치 환각과 judge 점수가 버티는지 본다
+base_model: gemma4-e4b-q4  # google/gemma-4-E4B-it-qat-q4_0-gguf, 공식 QAT
+prompt_version: diet_coaching_v1
+fewshot: 0
+backend: llama_cpp
+eval_set: eval/eval_b/drafts  # 합성 시나리오 100건
+generation:
+  temperature: 0.0
+  seed: 0
+  max_tokens: 1536
+  n_ctx: 8192
+  n_gpu_layers: -1
+  gpu: CUDA 6  # 2026-11-28 재실행. 7개 run을 한 GPU에서 차례로 돌린다
+  constrain: json  # 일반 JSON 문법. 필드 구조는 강제하지 않는다
+why_constrain: >
+  diet_coaching_v1의 엄격한 JSON 형식은 대조 평가용이고 서비스에서는 형식을 단순화할 예정이다.
+  양자화가 깨뜨리는 것이 주로 형식(파싱 실패)이라서, 문법 제약으로 형식 실패를 막고 내용(수치 환각, judge)만 비교한다.
+conditions:  # 모두 JSON 문법 제약. docs/decisions/2026-11-28-e04-json-only-and-e2b-arm.md
+  - {model: gemma4-e4b-q4,                ple: Q6_K, token_embd: Q6_K, size_gb: 5.15, constrain: json, role: 기준점}
+  - {model: gemma4-e4b-qat-pleq4k,        ple: Q4_K, token_embd: Q6_K, size_gb: 4.43, constrain: json}
+  - {model: gemma4-e4b-qat-pleq3k-tokq4k, ple: Q3_K, token_embd: Q4_K, size_gb: 3.88, constrain: json}
+  - {model: gemma4-e4b-qat-pleq2k,        ple: Q2_K, token_embd: Q6_K, size_gb: 3.77, constrain: json}
+  - {model: gemma4-e4b-qat-pleq2k-tokq3k, ple: Q2_K, token_embd: Q3_K, size_gb: 3.51, constrain: json}
+  - {model: gemma4-e2b-q4,                ple: 공식, token_embd: 공식, size_gb: 3.35, constrain: json, role: 경쟁 기준선}
+  - {model: gemma4-e4b-q4,                ple: Q6_K, token_embd: Q6_K, size_gb: 5.15, constrain: json, role: 잡음 바닥(_rep2)}
+reference_runs:
+  - BF16 제약 없음 기존 run(tests/gemma_quant/20261124_gemma4-e4b-bf16_*)을 상한 참고로 쓴다
+  - 제약 없는 run은 돌리지 않는다 (2026-11-28 결정). 11/25 미완 run 두 개는 비교에 쓰지 않는다
+quantization: >
+  scripts/requant_qat_embeddings.py. llama-quantize --allow-requantize Q4_0 --token-embedding-type <tok>
+  --tensor-type per_layer_token_embd=<ple>. 본체 664개 텐서는 공식 파일과 바이트 단위로 같은지 확인한다.
+  token_embd는 출력층과 공유한다(output.weight 없음).
+metrics:
+  - 수치 환각 건수 (grounding_score.json numbers_removed). 주 지표
+  - 파싱 실패, Grounding 점수
+  - judge 평균, ≤5 비율 (judge_prompt_v2). QAT보다 작고 수치 환각이 QAT 수준인 조건만 채점한다
+  - QAT json과 출력 전문이 같은 건 수
+  - 파일 크기, 평균 비트, 지연 중앙값, 출력 토큰
+outputs:
+  runs: tests/gemma_quant/<YYYYMMDD>_<모델>_llama_cpp_diet_coaching_v1_fs0_json_drafts100_gpu[_rep2]/
+  report: eval/reports/quant_gemma4_e4b.md (QAT 임베딩 축소 절)
+deferred:
+  - 2비트가 무너지면 google/gemma-4-E4B-it-qat-mobile-transformers의 2비트 학습 임베딩을 옮겨 쓰는 조건
+  - 필드 구조까지 강제하는 스키마 문법 (config/schemas/coaching_draft.schema.json이 확정된 뒤)
+  - S25 실측

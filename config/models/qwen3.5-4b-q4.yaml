@@ -1,0 +1,24 @@
+id: qwen3.5-4b-q4
+family: qwen
+adapter: qwen
+role: on_device_candidate
+parameters: 4b
+quantization: q4_k_m
+format: gguf
+backend: llama_cpp
+device_backend: litert_lm
+weights:
+  source: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF
+  revision: e87f176479d0855a907a41277aca2f8ee7a09523
+  base_model: https://huggingface.co/Qwen/Qwen3.5-4B
+  path: models/qwen3.5-4b-q4_k_m/Qwen3.5-4B-Q4_K_M.gguf
+  sha256: 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
+  size_bytes: 2740937888
+  license: apache-2.0
+  downloaded_at: "2026-11-23"
+context_length: 262144
+prompt_version: diet_coaching_v1
+notes: >
+  Qwen 공식 GGUF가 없어 unsloth가 양자화한 Q4_K_M을 쓴다 (직접 양자화하지 않았다). 텍스트 가중치만 쓰고 비전 mmproj는 받지 않았다.
+  비추론 모드(enable_thinking=False)로 생성한다. 채팅 템플릿은 agent/adapters/qwen.py가 Qwen/Qwen3.5-4B의
+  chat_template.jinja(2026-03-02판)를 따른다.

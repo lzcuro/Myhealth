@@ -1,0 +1,26 @@
+id: gemma4-e2b-mobile
+family: gemma
+adapter: gemma
+role: on_device_candidate
+parameters: e2b
+quantization: qat_mobile_wNa8o8
+format: safetensors
+backend: transformers_hf
+device_backend: litert_lm
+load:
+  text_only: false  # true면 Gemma4ForCausalLM으로 언어 모델만 올린다 (비전·오디오 타워 제외)
+weights:
+  source: https://huggingface.co/google/gemma-4-E2B-it-qat-mobile-transformers
+  revision: dd693ff40353f057ca5f07e945ad867f4afbf2ec
+  path: models/gemma-4-E2B-it-qat-mobile-transformers
+  sha256: efab429012b97ab986c4d4838a46ff3ad95d618b42ce514771ca40fadc76a9a4  # model.safetensors
+  size_bytes: 2458111846
+  license: apache-2.0
+  downloaded_at: "2026-11-28"
+context_length: 131072
+prompt_version: diet_coaching_v1
+notes: >
+  Google 공식 QAT Mobile 체크포인트(quant_method gemma). 본체 4비트, 일부 층·임베딩·lm_head 2비트, per_layer gate/projection 8비트이며
+  비트 배치는 config.json quantization_config.module_quant_configs에 있다. Gemma 문서의 로드 메모리 표: Mobile 1.1 GB, Mobile (Text-only) 0.84 GB
+  (LiteRT-LM 기준). 이 카드는 PC transformers 실행용이고 기기 지연·메모리가 아니다.
+  가중치는 models/ 아래에 두고 커밋하지 않는다.

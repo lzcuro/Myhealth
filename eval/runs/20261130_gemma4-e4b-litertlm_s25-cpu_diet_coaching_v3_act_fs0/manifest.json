@@ -1,0 +1,217 @@
+{
+  "created_at": "2026-11-30T15:37:11",
+  "device": {
+    "model_file": "gemma-4-E4B-it.litertlm",
+    "runtime": "LiteRT-LM 0.20.0 (Android)",
+    "backends": [
+      "기기 CPU"
+    ]
+  },
+  "pc_replay": {
+    "runs": [
+      "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0"
+    ]
+  },
+  "prompt_version": [
+    "diet_coaching_v3_act"
+  ],
+  "prompt_sha256": "f7026e27284477b449255286b7c74bc1779050b927455446a4f2ab51fb458793",
+  "judge_prompts": [
+    "eval\\eval_b\\judge\\judge_prompt_v2.md",
+    "eval\\eval_b\\judge\\judge_prompt_v2_trend.md"
+  ],
+  "seed": 0,
+  "cases": 16,
+  "skipped": [],
+  "scenarios": {
+    "trend_032": {
+      "device_file": "20261130_152215.json",
+      "device_backend": "기기 CPU",
+      "device_generate_s": [
+        121.7
+      ],
+      "device_retry": [],
+      "device_grounding": {
+        "status": "modified",
+        "removed": [
+          "이번 주 주간 식단 점수는 92점으로 매우 좋으며, 지난주 대비 점수가 17점 늘어났습니다."
+        ],
+        "numbers_checked": 11,
+        "numbers_unsupported": 1
+      },
+      "device_error": null,
+      "pc_run": "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0",
+      "pc_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 11,
+        "numbers_unsupported": 0
+      },
+      "pc_error": null
+    },
+    "trend_002": {
+      "device_file": "20261130_152329.json",
+      "device_backend": "기기 CPU",
+      "device_generate_s": [
+        74.5
+      ],
+      "device_retry": [],
+      "device_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 8,
+        "numbers_unsupported": 0
+      },
+      "device_error": null,
+      "pc_run": "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0",
+      "pc_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 8,
+        "numbers_unsupported": 0
+      },
+      "pc_error": null
+    },
+    "trend_009": {
+      "device_file": "20261130_152501.json",
+      "device_backend": "기기 CPU",
+      "device_generate_s": [
+        91.4
+      ],
+      "device_retry": [],
+      "device_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 9,
+        "numbers_unsupported": 0
+      },
+      "device_error": null,
+      "pc_run": "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0",
+      "pc_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 9,
+        "numbers_unsupported": 0
+      },
+      "pc_error": null
+    },
+    "trend_012": {
+      "device_file": "20261130_152802.json",
+      "device_backend": "기기 CPU",
+      "device_generate_s": [
+        181.3
+      ],
+      "device_retry": [],
+      "device_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 8,
+        "numbers_unsupported": 0
+      },
+      "device_error": null,
+      "pc_run": "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0",
+      "pc_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 14,
+        "numbers_unsupported": 0
+      },
+      "pc_error": null
+    },
+    "trend_029": {
+      "device_file": "20261130_152938.json",
+      "device_backend": "기기 CPU",
+      "device_generate_s": [
+        95.7
+      ],
+      "device_retry": [],
+      "device_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 5,
+        "numbers_unsupported": 0
+      },
+      "device_error": null,
+      "pc_run": "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0",
+      "pc_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 4,
+        "numbers_unsupported": 0
+      },
+      "pc_error": null
+    },
+    "trend_037": {
+      "device_file": "20261130_153210.json",
+      "device_backend": "기기 CPU",
+      "device_generate_s": [
+        151.9
+      ],
+      "device_retry": [],
+      "device_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 9,
+        "numbers_unsupported": 0
+      },
+      "device_error": null,
+      "pc_run": "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0",
+      "pc_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 8,
+        "numbers_unsupported": 0
+      },
+      "pc_error": null
+    },
+    "trend_036": {
+      "device_file": "20261130_153455.json",
+      "device_backend": "기기 CPU",
+      "device_generate_s": [
+        164.2
+      ],
+      "device_retry": [],
+      "device_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 5,
+        "numbers_unsupported": 0
+      },
+      "device_error": null,
+      "pc_run": "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0",
+      "pc_grounding": {
+        "status": "modified",
+        "removed": [
+          "지난주 대비 카페인 음료 합계가 기준을 넘은 날이 0일에서 3일로 늘어났고, 나트륨 참조 기준을 넘은 날의 비율 역시 0%에서 100%로 늘어났습니다.",
+          "나트륨 참조 기준을 넘은 날의 비율이 지난주 0%에서 이번 주 100%로 늘어났습니다."
+        ],
+        "numbers_checked": 9,
+        "numbers_unsupported": 4
+      },
+      "pc_error": null
+    },
+    "trend_048": {
+      "device_file": "20261130_153636.json",
+      "device_backend": "기기 CPU",
+      "device_generate_s": [
+        101.2
+      ],
+      "device_retry": [],
+      "device_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 5,
+        "numbers_unsupported": 0
+      },
+      "device_error": null,
+      "pc_run": "20261130_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v3_act_fs0",
+      "pc_grounding": {
+        "status": "passed",
+        "removed": [],
+        "numbers_checked": 6,
+        "numbers_unsupported": 0
+      },
+      "pc_error": null
+    }
+  }
+}

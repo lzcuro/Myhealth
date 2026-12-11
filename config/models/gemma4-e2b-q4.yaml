@@ -1,0 +1,22 @@
+id: gemma4-e2b-q4
+family: gemma
+adapter: gemma
+role: on_device_candidate
+parameters: e2b
+quantization: q4_0_qat
+format: gguf
+backend: llama_cpp
+device_backend: litert_lm
+weights:
+  source: https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf
+  revision: 675cff42a74c774d6cb76f76d8eacb49b48c9b93
+  path: models/gemma-4-E2B-it-qat-q4_0/gemma-4-E2B_q4_0-it.gguf
+  sha256: fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634
+  size_bytes: 3349516256
+  license: apache-2.0
+  downloaded_at: "2026-11-23"
+context_length: 131072
+prompt_version: diet_coaching_v1
+notes: >
+  Google 공식 QAT Q4_0 GGUF다 (E4B와 같은 방식). 채팅 템플릿은 E4B와 같아 agent/adapters/gemma.py를 쓴다.
+  가중치는 models/ 아래에 두고 커밋하지 않는다.

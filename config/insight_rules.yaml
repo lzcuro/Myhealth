@@ -44,3 +44,41 @@ rules:
     when: "단백질·탄수화물·지방 입력이 있고 에너지 분모 > 0"
     result: "에너지 비율 계산 가능"
     safety: "영양소가 빠지거나 단위 변환이 불가하면 계산을 생략한다. 누락을 0으로 바꾸지 않는다."
+
+  # 2026-10-28 추가. 결정: docs/decisions/2026-10-28-diet-score-and-sdk-nutrition.md
+  - id: ENERGY_SHARE_OUT_OF_REFERENCE
+    when: "기간 총열량 대비 비율(탄수화물·지방·포화지방·당)이 nutrition_reference.yaml 범위 밖"
+    result: "범위를 벗어난 영양소, 관찰 비율, 참조 범위"
+    safety: "기록된 총열량 기준 비율이며 기록된 식사 기준이라고 말한다. 개인 목표와 섞지 않는다."
+
+  - id: NUTRIENT_BELOW_REFERENCE
+    when: "daily_amount 기준이 있는 영양소의 관찰일 평균이 기준 min 미만이고 관찰일 >= assessment.min_observed_days"
+    result: "영양소, 관찰 평균, 기준값"
+    safety: "기록된 식사 기준이다. 영양소가 빠진 기록이 있는 날은 평균에서 빠진다는 점을 함께 말한다."
+
+  - id: SODIUM_ABOVE_REFERENCE_DAYS
+    when: "eligible day의 나트륨 일합계가 참조 기준을 넘은 날 >= 1"
+    limit_id: KDRI2020_ADULT_SODIUM_CDRR
+    result: "넘은 날짜 목록과 일수"
+    safety: "참조값 비교로만 말하고 질환 위험을 단정하지 않는다."
+
+  - id: DIET_RECORD_GAPS
+    when: "기록 없는 날 >= 1 또는 주요 끼니가 1개 이하인 날 >= 1"
+    result: "기록 없는 날짜, 끼니 기록이 부족한 날짜"
+    safety: "기록 없음을 굶은 날로 해석하지 않는다."
+
+# 기여 식품. 2026-10-29 추가. insight를 만든 합계에 어떤 식품이 얼마나 기여했는지 evidence로 노출한다.
+# 코칭이 "어느 날 어떤 식품"을 짚을 수 있게 하되, LLM 입력 길이와 근거 없는 식품 언급을 함께 묶어 둔다.
+# 고르는 법: 기여량 내림차순으로 하나씩 담는다. 다음 중 하나면 멈춘다.
+#   - 이미 담은 식품의 누적 비중이 cumulative_share 이상
+#   - 다음 식품의 비중이 min_item_share 미만 (사소한 식품을 원인처럼 짚지 않는다)
+#   - max_items개를 담음
+# 첫 식품이 min_item_share 미만이면 아무것도 담지 않는다. 고르게 나눠 먹은 경우 특정 식품을 짚지 않는다.
+# 기준 미만(below) 판정은 먹지 않은 것이 문제라 기여 식품이 없다.
+contributors:
+  max_items: 3
+  cumulative_share: 0.5
+  min_item_share:
+    day: 0.15     # 하루 합계 대비. 하루 기록은 보통 3~6건이다.
+    period: 0.10  # eligible day 전체 합계 대비. 기록 수가 4배 이상이라 한 식품의 비중이 자연히 작다.
+  max_days: 2     # 일별 insight(나트륨·카페인 초과일)는 합계가 큰 날부터 이 일수만 기여 식품을 붙인다.

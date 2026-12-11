@@ -1,0 +1,150 @@
+# 오늘의 메뉴 추천: 끼니 고르기, 남은 영양 여유, 검색어 규칙, 점수.
+# 결정: docs/decisions/2026-12-07-scope-today-features-and-external-food-search.md 결정 5·6,
+#       docs/decisions/2026-12-08-menu-recommendation-search.md
+# 엔진(Python)은 네트워크를 쓰지 않는다. 검색은 앱(Kotlin)이 하고, 엔진은 받은 영양성분 목록에 점수만 매긴다.
+schema_version: menu_recommend.v1
+
+# 검색하는 DB. 화면의 출처 표시에 그대로 쓴다.
+source:
+  id: mfds_cookrcp01
+  name_ko: "식품의약품안전처 조리식품 레시피 DB"
+  short_ko: "식약처 레시피 DB"
+  site: "foodsafetykorea.go.kr"
+  service: "COOKRCP01"
+  # DB 값은 1인분 기준이다(API 명세 INFO_ENG 등). 화면에 "1인분"을 붙인다.
+  basis_ko: "1인분"
+
+# 끼니 고르기: 지금 시각 이전이면 그 끼니. 마지막 끼니가 지나면 내일 아침.
+slots:
+  - {meal: breakfast, until: "10:30", label_ko: "아침"}
+  - {meal: lunch, until: "15:00", label_ko: "점심"}
+  - {meal: dinner, until: "21:00", label_ko: "저녁"}
+next_day_slot: {meal: breakfast, label_ko: "내일 아침"}
+
+# 하루 에너지 목표 = 기초대사량(config/energy.yaml, Mifflin-St Jeor) × 신체활동수준(PAL).
+# PAL 1.55: FAO/WHO/UNU (2004) Human energy requirements, 표 5.1 "sedentary or light activity" 1.40~1.69의 가운데.
+# 개인 처방이 아니라 끼니 크기를 고르기 위한 참조 추정이다. 화면에는 "참조 추정"으로만 쓴다.
+energy:
+  pal: 1.55
+  pal_source: "FAO/WHO/UNU 2004, Human energy requirements, Table 5.1 (sedentary/light 1.40-1.69)"
+  verification: needs_check
+  # 끼니별 몫(하루 목표 대비). 제품 규칙: 아침이 가볍고 점심·저녁이 비슷하게.
+  meal_share: {breakfast: 0.25, lunch: 0.35, dinner: 0.35}
+  # 오늘 기록된 섭취가 목표를 넘으면 남은 열량은 0이 아니라 이 비율(가벼운 한 끼)로 잡는다. 굶기기 문구를 만들지 않는다.
+  min_meal_share: 0.15
+
+# 나트륨: consumption_limits.yaml의 성인 하루 참조값(KDRI2020_ADULT_SODIUM_CDRR)에서 오늘 기록된 양을 뺀 것을
+# 남은 끼니 수로 나눈 값이 이번 끼니 여유다.
+sodium:
+  limit_substance: sodium
+  # 오늘 이미 참조값의 이 비율을 넘었으면 "오늘 나트륨이 많은 편" 검색어를 더한다.
+  high_ratio: 0.6
+
+# 단백질: nutrition_reference.yaml의 하루 권장(성별·나이)에서 오늘 기록된 양을 뺀다.
+protein:
+  # 남은 끼니 몫의 이 비율보다 지금까지 덜 먹었으면 "단백질 보충" 검색어를 더한다.
+  low_ratio: 0.8
+
+# 검색어 규칙. 레시피 DB는 이름(RCP_NM) 부분 일치로 찾는다. 숫자 없는 식품·조리 이름만 쓴다.
+queries:
+  base: {breakfast: [죽, 샌드위치, 달걀], lunch: [비빔밥, 덮밥, 국수], dinner: [비빔밥, 구이, 찜]}
+  protein_low: [닭가슴살, 두부, 연어]
+  sodium_high: [샐러드, 찜]
+  energy_low: [샐러드, 나물]
+  # 과거에 먹은 음식 이름을 몇 개까지 검색할지(최근 21일, 자주 먹은 순)
+  past_foods_max: 2
+  # LLM이 제안한 검색어를 몇 개까지 받을지
+  llm_max: 3
+  # 검색어 하나의 최대 길이(글자). 길면 레시피 이름과 맞지 않는다.
+  max_len: 10
+  total_max: 10
+
+# 주변 음식점(카카오 로컬 API, 음식점 분류 FD6). 앱이 검색하고, 엔진은 값만 정한다.
+# 검색어는 추천 메뉴 이름이 아니라 그 메뉴를 찾은 일반 음식 검색어(비빔밥·덮밥 등)다. 레시피 이름은 가게 메뉴와 맞지 않는다.
+# 결정: docs/decisions/2026-12-08-location-for-nearby-restaurants.md
+places:
+  source_ko: "카카오맵"
+  radius_m: 2000        # 배달·도보 모두 무리 없는 거리(제품 규칙)
+  per_item: 3           # 메뉴 하나에 보여 줄 매장 수
+  # 검색어 하나에 받을 결과 수(카카오 최대 15). 많이 받아 이름·업종에 검색어가 든 매장을 앞에 세운다.
+  # 2026-12-08: '죽' 검색 상위 5곳에 애슐리퀸즈·칼국수집이 섞였다(키워드 검색은 장소 정보 전체로 맞춘다).
+  size: 15
+
+# 취향 질문(명세 F3). 음식 카탈로그가 생기기 전에는 답을 검색어와 레시피 이름·분류 일치로만 쓴다.
+# - 질문은 끼니별 순서에서 최대 max_questions개. 최근 habit_days일 동안 같은 답을 habit_min번 넘게 했으면 묻지 않고 그 답을 쓴다.
+# - 답의 queries는 앞쪽 검색어가 된다(pref_queries_max개까지, 답마다 번갈아). avoid에 걸리는 규칙 검색어는 뺀다.
+# - 점수: 답에 match/avoid가 있으면 영양 점수 × (1 - weight/100) + 취향 일치율 × weight. 맞음 1, 피함 0, 알 수 없음 0.5.
+# - energy_factor는 끼니 참조 열량에 곱한다(가볍게·든든하게). 제품 규칙이고 영양 기준이 아니다.
+# 검색어·이름 조각은 숫자 없는 한글 음식·조리 이름만 쓴다. 답은 기기에만 저장하고 밖으로 보내지 않는다(검색어만 나간다).
+preferences:
+  max_questions: 3
+  habit_days: 7
+  habit_min: 3
+  pref_queries_max: 4
+  weight: 30
+  order:
+    breakfast: [weight, staple, protein, broth]
+    lunch: [broth, staple, protein, spicy, cook]
+    dinner: [broth, protein, cook, spicy, staple]
+  questions:
+    - id: broth
+      text_ko: "국물 있는 음식이 끌려요?"
+      options:
+        - {id: "yes", label_ko: "국물", queries: [찌개, 탕, 국], match: {categories: ["국&찌개"], name_any: [국, 탕, 찌개, 전골, 죽]}}
+        - {id: any, label_ko: "상관없음"}
+        - {id: "no", label_ko: "국물 없이", queries: [덮밥, 비빔밥], avoid: {categories: ["국&찌개"], name_any: [국, 탕, 찌개, 전골]}}
+    - id: staple
+      text_ko: "밥, 면, 빵 중에는요?"
+      options:
+        - {id: rice, label_ko: "밥", queries: [비빔밥, 덮밥], match: {categories: [밥], name_any: [밥, 죽]}}
+        - {id: noodle, label_ko: "면", queries: [국수, 우동], match: {name_any: [국수, 면, 우동, 파스타, 냉면]}}
+        - {id: bread, label_ko: "빵", queries: [샌드위치, 토스트], match: {name_any: [샌드위치, 토스트, 빵, 버거]}}
+        - {id: any, label_ko: "상관없음"}
+    - id: protein
+      text_ko: "어떤 단백질이 좋아요?"
+      options:
+        - {id: meat, label_ko: "고기", queries: [닭, 돼지고기, 소고기], match: {name_any: [닭, 돼지, 소고기, 쇠고기, 불고기, 제육, 고기, 갈비]}}
+        - {id: fish, label_ko: "생선·해산물", queries: [연어, 생선, 새우], match: {name_any: [연어, 생선, 고등어, 새우, 오징어, 조개, 굴, 참치, 대구]}}
+        - {id: soy_egg, label_ko: "두부·콩·달걀", queries: [두부, 달걀], match: {name_any: [두부, 콩, 달걀, 계란]}}
+        - {id: any, label_ko: "상관없음"}
+    - id: cook
+      text_ko: "조리법은요?"
+      options:
+        - {id: steam, label_ko: "찜·삶음", queries: [찜, 수육], match: {name_any: [찜, 수육, 삶은, 숙회]}}
+        - {id: grill, label_ko: "구이", queries: [구이], match: {name_any: [구이]}}
+        - {id: fry, label_ko: "볶음·튀김", queries: [볶음, 튀김], match: {name_any: [볶음, 튀김, 커틀릿]}}
+        - {id: any, label_ko: "상관없음"}
+    - id: spicy
+      text_ko: "매운 건요?"
+      options:
+        - {id: "yes", label_ko: "좋아요", queries: [김치, 고추장], match: {name_any: [김치, 고추장, 고추, 매운, 얼큰, 제육, 떡볶이]}}
+        - {id: mild, label_ko: "덜 맵게", avoid: {name_any: [김치, 고추장, 고추, 매운, 얼큰, 떡볶이]}}
+        - {id: any, label_ko: "상관없음"}
+    - id: weight
+      text_ko: "가볍게, 든든하게?"
+      options:
+        - {id: light, label_ko: "가볍게", queries: [샐러드], energy_factor: 0.85}
+        - {id: hearty, label_ko: "든든하게", energy_factor: 1.15}
+        - {id: any, label_ko: "상관없음"}
+
+# 레시피 분류(RCP_PAT2). 주식을 먼저 고르고, 모자라면 부식으로 채운다. 후식은 고르지 않는다.
+categories:
+  main: [밥, 일품]
+  side: [국&찌개, 반찬]
+  excluded: [후식]
+
+# 점수(0~100). 남은 여유에 얼마나 맞는지만 본다. 맛·선호는 보지 않는다.
+score:
+  # 끼니 목표 열량과의 차이 비율이 이 값이면 열량 점수 0
+  energy_zero_at: 0.8
+  weights: {energy: 40, sodium: 30, protein: 20, macro: 10}
+  # 나트륨이 이번 끼니 여유의 이 배수면 나트륨 점수 0
+  sodium_zero_at_ratio: 2.0
+  # 탄수화물·지방 열량 비율이 nutrition_reference.yaml 범위 밖으로 이만큼(%p) 벗어나면 비율 점수 0
+  macro_zero_at_pp: 20
+  # DB 행의 열량과 4·4·9 환산(탄수화물·단백질·지방)이 이 비율 넘게 어긋나면 버린다.
+  # 2026-12-08: "두부달걀덮밥" 669.4kcal인데 영양소 환산 약 149kcal인 행이 1위가 됐다.
+  energy_consistency_tolerance: 0.4
+  top_n: 3
+  # 같은 검색어에서 온 후보는 이 개수까지만 결과에 넣는다(다양성)
+  per_query_max: 2

@@ -1,0 +1,25 @@
+id: hyperclovax-seed-1.5b-q4
+family: hyperclovax
+adapter: hyperclovax
+role: excluded  # 2026-11-23 비교 대상에서 제외 (docs/decisions/2026-11-23-comparison-models.md)
+parameters: 1.5b
+quantization: q4_k_m
+format: gguf
+backend: llama_cpp
+device_backend: litert_lm
+weights:
+  source: https://huggingface.co/naver-ellm/HyperCLOVAX-SEED-Text-Instruct-1.5B-GGUF
+  revision: b9bbb68d6635a8b80263bf7165c8b908d64f28de
+  base_model: https://huggingface.co/naver-hyperclovax/HyperCLOVAX-SEED-Text-Instruct-1.5B
+  path: models/hyperclovax-seed-1.5b-q4_k_m/HyperCLOVAX-SEED-Text-Instruct-1.5B-Q4_K_M.gguf
+  sha256: 6e0841f886f55411327d4659308f2408424f0ac55a2d32f60a49f470c71381a6
+  size_bytes: 1006572160
+  license: HyperCLOVA X SEED Model License Agreement
+  downloaded_at: "2026-11-23"
+context_length: 131072
+prompt_version: diet_coaching_v1
+notes: >
+  네이버 HyperCLOVA X llama.cpp 포크가 안내하는 naver-ellm 저장소의 Q4_K_M GGUF다 (허깅페이스 인증 계정은 아니다).
+  구조는 llama라 본선 llama.cpp에서 읽힌다. 라이선스는 상업 이용을 허용하되 월간 사용자 1천만 명 이상 서비스 등에 추가 조건이 있고,
+  배포 시 고지가 필요하다 (원문은 원본 저장소에 있고 로그인해야 받는다). 채팅 템플릿은 GGUF 메타데이터의 템플릿을
+  agent/adapters/hyperclovax.py가 따른다.

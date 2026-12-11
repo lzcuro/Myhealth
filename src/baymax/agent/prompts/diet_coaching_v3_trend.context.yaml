@@ -1,0 +1,85 @@
+# diet_coaching_v3_trend 입력의 trend 블록 해석 문장. src/baymax/agent/coaching_v3.py가 읽는다.
+# 나머지 블록(records, diet_score, caffeine, insights)은 diet_coaching_v3.context.yaml을 그대로 쓴다.
+# 판정(나아짐·나빠짐)과 값이 움직인 방향(늘었다·줄었다)은 엔진이 정한다. 모델은 다시 판단하지 않는다.
+# 숫자와 날짜는 넣지 않는다. 숫자·날짜는 evidence에만 둔다.
+# 결정: docs/decisions/2026-11-29-weekly-trend-comparison.md
+
+meaning: 최근 주와 이번 주를 비교한 결과다. 아래 지표만 바뀌었거나 이번 주에 중요하다. 나아졌는지 나빠졌는지는 앱이 판정했으니 그대로 쓴다. 여기 없는 지표를 지난주와 비교해 말하지 않는다. 바뀐 이유를 단정하지 않는다.
+
+weeks:
+  W-2: 지지난 주
+  W-1: 지난주
+  W0: 이번 주
+
+# 지표 이름(조사 포함 주어). meaning 문장 앞에 온다.
+subjects:
+  diet_score: 주간 식단 점수가
+  sodium_days_above: 나트륨 하루 합계가 참조 기준을 넘은 날의 비율이
+  sodium_avg: 나트륨 하루 평균이
+  caffeine_over_days: 카페인 음료 합계가 참조 기준을 넘은 날이
+  protein_g: 단백질 하루 평균이
+  fiber_g: 식이섬유 하루 평균이
+  potassium_mg: 칼륨 하루 평균이
+  carbohydrate_share: 총열량 가운데 탄수화물 비율이
+  fat_share: 총열량 가운데 지방 비율이
+  saturated_fat_share: 총열량 가운데 포화지방 비율이
+  sugar_share: 총열량 가운데 당 비율이
+  eligible_days: 주요 끼니를 두 끼 이상 기록한 날이
+
+# evidence 범위 설명. {week}는 weeks의 값.
+scopes:
+  diet_score: "{week} 주간 식단 점수"
+  sodium_days_above: "{week} 나트륨 참조 기준을 넘은 날 수"
+  sodium_days_above_assessed: "{week} 나트륨을 판정한 날 수"
+  sodium_avg: "{week} 나트륨 하루 평균"
+  caffeine_over_days: "{week} 카페인 참조 기준을 넘은 날 수"
+  protein_g: "{week} 단백질 하루 평균"
+  fiber_g: "{week} 식이섬유 하루 평균"
+  potassium_mg: "{week} 칼륨 하루 평균"
+  carbohydrate_share: "{week} 기간 전체 총열량 중 탄수화물 비율"
+  fat_share: "{week} 기간 전체 총열량 중 지방 비율"
+  saturated_fat_share: "{week} 기간 전체 총열량 중 포화지방 비율"
+  sugar_share: "{week} 기간 전체 총열량 중 당 비율"
+  eligible_days: "{week} 주요 끼니를 두 끼 이상 기록한 날 수"
+
+moved:
+  up: 지난주보다 늘었다.
+  down: 지난주보다 줄었다.
+
+changes:
+  improved: 나아진 방향이다.
+  worsened: 나빠진 방향이다.
+  still_out: 지난주와 이번 주 모두 참조 기준 밖이다.
+
+# 기준이 있는 지표의 이번 주 상태
+reference_status:
+  within: 이번 주는 참조 기준 안이다.
+  below: 이번 주는 참조 기준보다 낮다.
+  above: 이번 주는 참조 기준보다 높다.
+
+crossed: 지난주는 참조 기준의 반대쪽 밖이었고, 이번 주도 기준 밖이다. 나아졌다고 말하지 않는다.
+
+streaks:
+  two_weeks_improved: 지지난 주부터 두 주 연속 나아졌다.
+  two_weeks_worsened: 지지난 주부터 두 주 연속 나빠졌다.
+
+# 입력에 보이는 판정 이름
+change_labels:
+  improved: 나아짐
+  worsened: 나빠짐
+  still_out: 기준 밖 그대로
+
+# focus 방향. 지표 id → increase/decrease
+focus:
+  diet_score: {increase: 식단 점수 올리기}
+  sodium_days_above: {decrease: 나트륨 줄이기}
+  sodium_avg: {decrease: 나트륨 줄이기}
+  caffeine_over_days: {decrease: 카페인 줄이기}
+  protein_g: {increase: 단백질 늘리기}
+  fiber_g: {increase: 식이섬유 늘리기}
+  potassium_mg: {increase: 칼륨 늘리기}
+  carbohydrate_share: {increase: 탄수화물 비율 늘리기, decrease: 탄수화물 비율 줄이기}
+  fat_share: {increase: 지방 비율 늘리기, decrease: 지방 비율 줄이기}
+  saturated_fat_share: {decrease: 포화지방 줄이기}
+  sugar_share: {decrease: 당 줄이기}
+  eligible_days: {increase: 끼니 기록 늘리기}

@@ -1,0 +1,52 @@
+# 수분 알림 규칙. docs/decisions/2026-12-07-scope-today-features-and-external-food-search.md 결정 4
+# 엔진(baymax.skills.hydration)만 이 숫자를 읽는다. Kotlin·프롬프트에 같은 숫자를 복사하지 않는다.
+version: hydration.v1
+
+# 하루 목표를 고르는 순서. 삼성 헬스에 사용자가 정한 목표가 있으면 그것을 쓴다.
+goal_priority: [samsung_health_goal, reference_liquid_intake]
+
+# 참조 기준: 2020 한국인 영양소 섭취기준(보건복지부·한국영양학회), 수분 충분섭취량 중 "액체" 몫(mL/일).
+# 삼성 헬스 수분 기록은 마신 양이라 음식 속 수분을 뺀 액체 몫과 비교한다.
+# status: needs_check — 표 원문과 한 번 더 맞춰 볼 것(연령 구간별 값).
+reference:
+  id: kdri_2020_water_liquid_ai
+  source: "2020 한국인 영양소 섭취기준, 수분 충분섭취량(액체)"
+  status: needs_check
+  basis: liquid   # total(음식 포함)이 아니라 액체 몫
+  adult:
+    # [나이 하한, 나이 상한(포함), 남, 여]
+    - {min_age: 19, max_age: 29, M: 1200, F: 1000}
+    - {min_age: 30, max_age: 49, M: 1200, F: 1000}
+    - {min_age: 50, max_age: 64, M: 1000, F: 1000}
+    - {min_age: 65, max_age: 74, M: 1000, F: 900}
+    - {min_age: 75, max_age: 200, M: 1100, F: 1000}
+  # 성별·나이를 모르면 성인 표의 가장 낮은 값으로 둔다(과한 알림을 피한다)
+  unknown_profile_ml: 900
+
+# 운동한 날 보정. 제품 규칙(건강 기준값이 아니다).
+# 근거: ACSM 2007 운동과 수분 보충 입장문이 보고한 땀 손실 0.4~1.8 L/h의 하한 쪽으로 보수적으로 잡았다.
+exercise_adjustment:
+  id: hydration_exercise_bonus_v1
+  kind: product_rule
+  ml_per_30_min: 250
+  max_bonus_ml: 750
+
+# 시각별 진행 점검표(제품 규칙). 이 시각이 지나면 목표의 min_ratio만큼 마셨기를 기대한다.
+checkpoints:
+  - {id: morning, at: "11:00", min_ratio: 0.25}
+  - {id: midday, at: "14:00", min_ratio: 0.45}
+  - {id: afternoon, at: "17:00", min_ratio: 0.65}
+  - {id: evening, at: "20:00", min_ratio: 0.85}
+
+notify:
+  max_per_day: 3
+  quiet_start: "21:00"   # 이 시각부터
+  quiet_end: "08:00"     # 이 시각 전까지 알리지 않는다
+  default_recheck_minutes: 60
+
+# 최근 기록이 적으면 "덜 마셨다"가 아니라 "기록해 볼까요?"로 말한다(DIET_RECORD_GAPS와 같은 원칙)
+record_sparse:
+  lookback_days: 7      # 오늘을 뺀 지난 7일
+  min_logged_days: 3    # 이 일수 미만이면 sparse
+
+quick_add_ml: 250

@@ -1,0 +1,39 @@
+id: e03_quant_ladder_gemma4_e4b
+description: Gemma-4 E4B의 비트 수만 낮추며 Grounding 실패와 judge 점수가 얼마나 나빠지는지 본다
+base_model: google/gemma-4-E4B-it
+base_revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+prompt_version: diet_coaching_v1
+fewshot: 0
+backend: llama_cpp
+eval_set: eval/eval_b/drafts  # 합성 시나리오 100건
+generation:
+  temperature: 0.0
+  seed: 0
+  max_tokens: 1536
+  n_ctx: 8192
+  n_gpu_layers: -1
+  gpu: CUDA 6
+conditions:
+  - {model: gemma4-e4b-bf16,   role: 기준점 (양자화 없음), judge: true}
+  - {model: gemma4-e4b-q8_0,   judge: true}
+  - {model: gemma4-e4b-q6_k,   judge: false}
+  - {model: gemma4-e4b-q5_k_m, judge: false}
+  - {model: gemma4-e4b-q4_k_m, judge: true}
+  - {model: gemma4-e4b-q4_0,   role: 학습 후 양자화 Q4_0, 아래 QAT와 형식이 같다, judge: false}
+  - {model: gemma4-e4b-q3_k_m, judge: true}
+  - {model: gemma4-e4b-q4,     role: 공식 QAT Q4_0 (기존 run 재사용), judge: true}
+fixed_embedding: q6_k  # token_embd, per_layer_token_embd. BF16 기준점만 BF16 그대로
+noise_floor:
+  - gemma4-e4b-bf16 두 번째 run
+  - gemma4-e4b-q4 두 번째 run
+metrics:
+  - Grounding 점수 (100 - 수치로 문장이 걸러진 건 - 파싱 실패), docs/decisions/2026-11-23-grounding-score.md
+  - 파싱 실패 건수
+  - judge 평균, ≤5 비율 (judge_prompt_v2). BF16 대비 새로 생긴 오류도 judge로 본다
+  - 파일 크기, 평균 비트, 지연 중앙값, 출력 토큰
+outputs:
+  runs: tests/gemma_quant/<YYYYMMDD>_<모델>_llama_cpp_diet_coaching_v1_fs0_drafts100_gpu/
+  report: eval/reports/quant_gemma4_e4b.md
+deferred:
+  - Q2_K, imatrix(IQ 계열). 보정 문장은 평가 시나리오나 개인 건강 데이터가 아닌 일반 한국어 텍스트로 만든다
+  - S25 실측

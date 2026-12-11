@@ -1,0 +1,9 @@
+{
+ "output_text": "```json\n{\n  \"period_label\": \"2026-10-21 ~ 2026-10-27\",\n  \"summary\": \"지난주보다 주간 식단 점수가 줄고 카페인 참조 기준을 넘은 날이 늘어났습니다. 이번 주에는 카페인 섭취를 줄이는 데 집중해 보세요.\",\n  \"observations\": [\n    {\n      \"title\": \"주간 식단 점수 하락\",\n      \"claim\": \"주간 식단 점수가 지난주 97점에서 이번 주 89점으로 줄었습니다.\",\n      \"evidence_refs\": [\n        \"t3\",\n        \"t4\"\n      ]\n    },\n    {\n      \"title\": \"카페인 참조 기준 초과\",\n      \"claim\": \"카페인 음료 합계가 하루 참조 기준을 넘은 날이 이번 주에 두 번 있었습니다.\",\n      \"evidence_refs\": [\n        \"e16\",\n        \"e17\"\n      ]\n    },\n    {\n      \"title\": \"나트륨 섭취 기준 초과\",\n      \"claim\": \"하루 나트륨 합계가 참조 기준을 넘은 날이 있었습니다.\",\n      \"evidence_refs\": [\n        \"e20\",\n        \"e23\"\n      ]\n    }\n  ],\n  \"recommendations\": [\n    {\n      \"priority\": 1,\n      \"action\": \"아이스아메리카노(메가커피)는 더 작은 사이즈로 바꾸거나 디카페인·차로 바꿔 보세요.\",\n      \"reason_evidence_refs\": [\n        \"f1\",\n        \"f3\"\n      ]\n    },\n    {\n      \"priority\": 2,\n      \"action\": \"냉모밀(김밥천국)은 국물·소스 남기기를 실천해 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e26\"\n      ]\n    },\n    {\n      \"priority\": 3,\n      \"action\": \"된장찌개는 같은 메뉴 횟수를 줄여 보세요.\",\n      \"reason_evidence_refs\": [\n        \"e27\"\n      ]\n    }\n  ],\n  \"chart_refs\": [\n    \"caffeine_daily\",\n    \"daily_energy_sodium\",\n    \"energy_share\",\n    \"meal_distribution\"\n  ]\n}\n```",
+ "prompt_version": "diet_coaching_v5_1",
+ "prompt_sha256": "d26e7635188dfee7edc1a5fda4c25a9897aa9830328521894c60ad5d0c92a707",
+ "run_id": "20261210_gemma4-e4b-mobile-text_transformers_hf_diet_coaching_v5_1_fs0",
+ "model": "gemma4-e4b-mobile-text",
+ "prompt_tokens": 3160,
+ "completion_tokens": 549
+}

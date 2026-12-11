@@ -1,0 +1,36 @@
+id: gemma4-e4b-bf16
+family: gemma
+adapter: gemma
+role: quantization_ladder
+parameters: e4b
+quantization: bf16
+format: gguf
+backend: llama_cpp
+device_backend: litert_lm
+weights:
+  source: https://huggingface.co/google/gemma-4-E4B-it
+  revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+  source_sha256: cfbd3d2f1cd71bd471c37fe2bf8546d5028d41e5736f64e1ca6c6b8893125503  # model.safetensors
+  conversion: >
+    llama.cpp convert_hf_to_gguf.py (ggml-org/llama.cpp 44d50873b56b568c28ef2ad8d6445069feaa9fbd, transformers 5.15.0)
+    --outtype bf16. 공식 QAT GGUF와 토큰 목록, 특수 토큰, 채팅 템플릿이 같고, 평가 프롬프트 100건과 출력 100건의
+    토큰화 결과도 같다. KV를 공유하는 뒤쪽 층의 쓰이지 않는 attn_k/attn_v 가중치가 남아 있어 텐서 수는 720개다(QAT 666개).
+  path: models/gemma-4-E4B-it/gemma-4-E4B-it-BF16.gguf
+  sha256: e957c97f62fcd2842383fb9de16bb0593bd28e9cc384b135af3061582b0ebe38
+  size_bytes: 15053092064
+  license: apache-2.0
+  downloaded_at: "2026-11-24"
+tensors:
+  params: 7518069290
+  bits_per_weight: 16.001
+  type_share:
+    BF16: 0.9999
+    F32: 0.0001
+  embedding_types:
+    token_embd.weight: BF16
+    per_layer_token_embd.weight: BF16
+context_length: 131072
+prompt_version: diet_coaching_v1
+notes: >
+  양자화 단계 실험(eval/experiments/e03_quant_ladder_gemma4_e4b.yaml)의 기준점이다. 양자화하지 않았다.
+  가중치는 models/ 아래에 두고 커밋하지 않는다.

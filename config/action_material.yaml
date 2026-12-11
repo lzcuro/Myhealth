@@ -1,0 +1,65 @@
+# 추천 재료: 엔진이 기록에서 "바꿀 끼니·식품"과 "지난주와 달라진 식품"을 골라 코칭 입력에 넣는다.
+# 결정: docs/decisions/2026-11-30-recommendation-material.md
+# 숫자 기준(상한·참조값)은 여기 두지 않는다. 판정은 insight와 trend가 이미 했고, 이 파일은 고르는 방법만 정한다.
+schema_version: action_material.v1
+
+# 한 insight에 붙이는 기록 식품 수, 달라진 식품 수
+max_records: 2
+max_changes: 2
+# "늘리기" 끼니를 고를 때 그 끼니가 기록된 날이 이만큼은 있어야 한다 (기록 없는 끼니는 굶은 끼니가 아니다)
+min_meal_days: 2
+add_meals: [breakfast, lunch, dinner]
+
+# 줄이기: 그 영양소를 가장 많이 보탠 기록 식품을 고른다. ways는 식품에 붙여 쓸 방법이다(숫자 없음).
+reduce:
+  sodium_mg:
+    ways: [국물·소스 남기기, 같은 메뉴 횟수 줄이기, 덜 짠 메뉴로 바꾸기]
+  saturated_fat_g:
+    ways: [양 줄이기, 같은 메뉴 횟수 줄이기, 굽거나 찐 메뉴로 바꾸기]
+  fat_g:
+    ways: [양 줄이기, 튀김·볶음 대신 굽거나 찐 메뉴로 바꾸기]
+  carbohydrate_g:
+    ways: [밥·면 양 줄이기, 단백질 반찬을 곁들여 비율 맞추기]
+  sugar_g:
+    ways: [같은 간식·디저트 횟수 줄이기, 양을 반으로 나누기]
+  # 카페인은 기여 음료가 insight의 ev-food-*로 이미 붙는다. 방법만 준다(records 없음).
+  caffeine:
+    ways: [더 작은 사이즈로 바꾸기, 디카페인·차로 바꾸기, 하루 잔 수 줄이기]
+    ways_only: true
+
+# 늘리기: 그 영양소가 가장 적은 끼니를 고르고, 거기에 더할 식품군을 권한다(일반 제안, 사용자가 먹은 것이 아니다).
+add:
+  protein_g:
+    foods: [달걀, 두부, 그릭요거트, 닭가슴살, 생선, 우유]
+  fiber_g:
+    foods: [현미밥, 나물 반찬, 사과, 고구마, 콩류, 브로콜리]
+  potassium_mg:
+    foods: [바나나, 시금치, 감자, 토마토, 우유, 버섯]
+  carbohydrate_g:
+    foods: [현미밥, 고구마, 통밀빵, 과일, 오트밀]
+  fat_g:
+    foods: [견과류, 등푸른 생선, 올리브유 드레싱, 아보카도, 달걀]
+
+# insight → 영양소, 방향
+insights:
+  SODIUM_ABOVE_REFERENCE_DAYS: {nutrient: sodium_mg, kind: reduce}
+  CAFFEINE_OVER_LIMIT_DAY: {nutrient: caffeine, kind: reduce}
+  CAFFEINE_REPEAT_PATTERN: {nutrient: caffeine, kind: reduce}
+  NUTRIENT_BELOW_REFERENCE: {nutrient_from_facts: true, kind: add}
+  NUTRIENT_BELOW_TARGET: {nutrient_from_facts: true, kind: add}
+  ENERGY_SHARE_OUT_OF_REFERENCE:
+    nutrient_from_facts: true   # facts.nutrient(carbohydrate 등)에 _g를 붙인다
+    kind_from_status: {above: reduce, below: add}
+
+# 지난주와 달라진 식품: trend 지표 → 영양소, 좋은 방향
+changes:
+  # 기여 식품을 비교할 상위 개수
+  top_k: 3
+  # 두 주 중 많은 쪽 기록 횟수가 이보다 적으면 달라진 식품으로 보지 않는다 (1회 → 0회는 우연일 수 있다)
+  min_count: 2
+  metrics:
+    sodium_days_above: {nutrient: sodium_mg, better: lower}
+    sodium_avg: {nutrient: sodium_mg, better: lower}
+    protein_g: {nutrient: protein_g, better: higher}
+    fiber_g: {nutrient: fiber_g, better: higher}
+    potassium_mg: {nutrient: potassium_mg, better: higher}

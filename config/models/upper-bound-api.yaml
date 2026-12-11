@@ -1,0 +1,19 @@
+id: upper-bound-api
+family: api
+adapter: null
+role: quality_ceiling
+parameters: null
+quantization: null
+format: api
+backend: api
+device_backend: null
+weights: null
+provider: openai
+model: gpt-5.5
+context_length: null
+prompt_version: diet_coaching_v1
+notes: >
+  온디바이스 후보와 비교하는 품질 상한이다. provider와 model 이름은
+  docs/decisions에 호출 범위와 데이터 최소화 규칙을 남긴 뒤에 채운다.
+  호출 범위: docs/decisions/2026-11-19-golden-coaching-gpt55-api.md (합성 시나리오만).
+  개인 건강 원문과 Samsung Health 내보내기는 이 백엔드로 보내지 않는다.

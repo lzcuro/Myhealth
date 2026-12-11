@@ -1,0 +1,22 @@
+id: exaone4.0-1.2b-q4
+family: exaone
+adapter: exaone
+role: on_device_candidate
+parameters: 1.2b
+quantization: q4_k_m
+format: gguf
+backend: llama_cpp
+device_backend: litert_lm
+weights:
+  source: https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-1.2B-GGUF
+  revision: 162446400ea4596377a3ce1d3ddffa32971af0a6
+  path: models/exaone-4.0-1.2b-q4_k_m/EXAONE-4.0-1.2B-Q4_K_M.gguf
+  sha256: 7b5e753540183ae4d56e6febd9b48cdd944de53386e6faa8f51c8f98cb2b47df
+  size_bytes: 812437792
+  license: EXAONE AI Model License Agreement 1.2 - NC
+  downloaded_at: "2026-11-23"
+context_length: 65536
+prompt_version: diet_coaching_v1
+notes: >
+  LG 공식 Q4_K_M GGUF다. 라이선스가 연구·교육 목적만 허용한다(상업 이용 금지, 출력 포함). 이 프로젝트에서는 비교 평가에만 쓰고
+  제품(앱)에 넣지 않는다. 비추론 모드(공식 템플릿 기본값)로 생성한다. 채팅 템플릿은 agent/adapters/exaone.py가 따른다.

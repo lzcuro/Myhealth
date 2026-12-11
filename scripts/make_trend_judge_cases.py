@@ -38,8 +38,9 @@ TREND = ROOT / "eval" / "eval_b" / "trend"
 SCENARIOS = TREND / "scenarios"
 JUDGE_DIR = ROOT / "eval" / "eval_b" / "judge"
 JUDGE_PROMPTS = (JUDGE_DIR / "judge_prompt_v2.md", JUDGE_DIR / "judge_prompt_v2_trend.md")
-JUDGE_VIEW = {"diet_coaching_v4": "diet_coaching_v3_act"}
-TREND_VERSIONS = ("diet_coaching_v3_trend", "diet_coaching_v3_act", "diet_coaching_v4")
+JUDGE_VIEW = {"diet_coaching_v4": "diet_coaching_v3_act", "diet_coaching_v5": "diet_coaching_v3_act",
+              "diet_coaching_v5_1": "diet_coaching_v3_act"}
+TREND_VERSIONS = ("diet_coaching_v3_trend", "diet_coaching_v3_act", "diet_coaching_v4", "diet_coaching_v5", "diet_coaching_v5_1")
 CHANGE_KO = {"improved": "나아졌다", "worsened": "나빠졌다"}
 
 
@@ -153,6 +154,8 @@ def main() -> None:
                 + "\n</coaching_system_prompt>\n\n"
                 + ("`trend`가 없는 사례의 모델은 이 시스템 프롬프트에서 주간 비교(4번 규칙) 부분이 빠진 판을 받았다.\n\n"
                    if version == "diet_coaching_v3_trend" else "")
+                + ("이 run의 모델은 위 시스템 프롬프트의 규칙을 더 짧게 줄여 쓴 판을 받았다. 채점 기준은 위 규칙 그대로다.\n\n"
+                   if version in ("diet_coaching_v5", "diet_coaching_v5_1") else "")
                 + ("이 run의 모델은 위 시스템 프롬프트와 같은 규칙을, ref를 짧은 id(t1, e3, f2…)로 바꾼 판으로 받았다. "
                    "아래 사례의 입력과 출력 ref는 원래 이름으로 되돌린 것이다. 문장 안에 짧은 id가 보이면 ref 노출로 본다.\n\n"
                    if version in JUDGE_VIEW else "")
